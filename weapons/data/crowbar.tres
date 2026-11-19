@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_qo62r"]
+[ext_resource type="PackedScene" path="res://weapons/models/crowbar_view.tscn" id="2_8yjjj"]
+[ext_resource type="PackedScene" path="res://weapons/models/crowbar_world.tscn" id="3_5uhyw"]
+
+[resource]
+script = ExtResource("1_qo62r")
+display_name = "Crowbar"
+behavior = "melee"
+view_model = ExtResource("2_8yjjj")
+world_model = ExtResource("3_5uhyw")
+hold_pose = "melee"
+tp_attack_action = "melee_hook"
+fire_rate = 2.5
+magazine = 0
+can_aim = false
+fallback_sound = "swing"
+show_tracer = false
+bot_range = 1.5

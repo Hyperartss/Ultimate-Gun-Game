@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_7ielb"]
+[ext_resource type="PackedScene" path="res://assets/weapons/tp/tp_rifle.glb" id="2_j3s2a"]
+
+[node name="RifleWorld" type="Node3D" unique_id=655025717 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_7ielb")
+muzzle = NodePath("Model/Muzzle")
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+
+[node name="Model" parent="." unique_id=276856035 instance=ExtResource("2_j3s2a")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)

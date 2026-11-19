@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_ykb1g"]
+[ext_resource type="PackedScene" path="res://weapons/models/gravity_gun_view.tscn" id="2_ejpeg"]
+[ext_resource type="PackedScene" path="res://weapons/models/gravity_gun_world.tscn" id="3_ubskh"]
+
+[resource]
+script = ExtResource("1_ykb1g")
+display_name = "Gravity Gun"
+behavior = "gravity"
+view_model = ExtResource("2_ejpeg")
+world_model = ExtResource("3_ubskh")
+damage = 0.0
+fire_rate = 2.0
+magazine = 0
+can_aim = false
+fallback_sound = "heavy"
+sound_pitch = 1.6
+tracer_color = Color(1, 0.6, 0.15, 1)
+show_tracer = false
+bot_range = 15.0

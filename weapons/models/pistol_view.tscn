@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_3h5j4"]
+[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_pistol.glb" id="2_qt4kj"]
+
+[node name="PistolView" type="Node3D" unique_id=1582443407 node_paths=PackedStringArray("anim_player", "muzzle")]
+script = ExtResource("1_3h5j4")
+anim_player = NodePath("FP/AnimationPlayer")
+muzzle = NodePath("FP/Pistol_01_Armature/Skeleton3D/Main/Muzzle_001")
+anim_map = {
+"ads_fire": "ads_fire",
+"ads_idle": "ads_idle",
+"ads_in": "ads_in",
+"ads_out": "ads_out",
+"ads_walk": "ads_walk",
+"crouch_idle": "crouch_idle",
+"crouch_walk": "crouch_walk",
+"draw": "draw",
+"fire": "fire",
+"idle": "idle",
+"melee": "melee",
+"reload": "reload",
+"reload_end": "reload_end",
+"reload_start": "reload_start",
+"reload_step": "reload_step",
+"sprint": "sprint",
+"walk": "walk"
+}
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+
+[node name="FP" parent="." unique_id=1460108827 instance=ExtResource("2_qt4kj")]
+transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
+
+[editable path="FP"]

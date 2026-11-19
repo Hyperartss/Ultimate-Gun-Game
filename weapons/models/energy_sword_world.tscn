@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_8dptx"]
+[ext_resource type="PackedScene" path="res://assets/weapons/props/energy_sword.glb" id="2_f6ddg"]
+
+[node name="EnergySwordWorld" type="Node3D" unique_id=51890672 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_8dptx")
+muzzle = NodePath("Model/Muzzle")
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+
+[node name="Model" parent="." unique_id=989834497 instance=ExtResource("2_f6ddg")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+
+[node name="Muzzle" type="Marker3D" parent="Model" unique_id=223844039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)

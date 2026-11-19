@@ -1,0 +1,107 @@
+## Sound playback. Uses a weapon's AudioStream if set, else procedural crunchy 8-bit 11kHz fallbacks.
+class_name Sfx
+extends RefCounted
+
+const RATE := 11025
+static var _cache := {}
+
+static func get_stream(kind: String) -> AudioStreamWAV:
+	if _cache.has(kind):
+		return _cache[kind]
+	var s := _generate(kind)
+	_cache[kind] = s
+	return s
+
+static func play(parent: Node, kind: String, pos: Vector3, pitch: float = 1.0, flat: bool = false, volume_db: float = 0.0) -> void:
+	play_stream(parent, get_stream(kind), pos, pitch, flat, volume_db)
+
+static func play_stream(parent: Node, stream: AudioStream, pos: Vector3, pitch: float = 1.0, flat: bool = false, volume_db: float = 0.0) -> void:
+	if parent == null or not parent.is_inside_tree() or stream == null:
+		return
+	if flat:
+		var a := AudioStreamPlayer.new()
+		a.stream = stream
+		a.pitch_scale = pitch * randf_range(0.95, 1.05)
+		a.volume_db = volume_db - 4.0
+		a.finished.connect(a.queue_free)
+		parent.add_child(a)
+		a.play()
+	else:
+		var a3 := AudioStreamPlayer3D.new()
+		a3.stream = stream
+		a3.pitch_scale = pitch * randf_range(0.95, 1.05)
+		a3.volume_db = volume_db
+		a3.unit_size = 6.0
+		a3.max_distance = 140.0
+		a3.finished.connect(a3.queue_free)
+		parent.add_child(a3)
+		a3.global_position = pos
+		a3.play()
+
+static func _generate(kind: String) -> AudioStreamWAV:
+	var dur := 0.3
+	match kind:
+		"shot": dur = 0.25
+		"heavy": dur = 0.5
+		"laser": dur = 0.3
+		"rail": dur = 0.7
+		"boom": dur = 1.0
+		"swing": dur = 0.22
+		"hit": dur = 0.05
+		"reload": dur = 0.3
+		"hurt": dur = 0.15
+		"kill": dur = 0.25
+	var n := int(dur * RATE)
+	var data := PackedByteArray()
+	data.resize(n)
+	var lp := 0.0
+	var lp2 := 0.0
+	var phase := 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(kind)
+	for i in n:
+		var t := float(i) / RATE
+		var noise := rng.randf_range(-1.0, 1.0)
+		var v := 0.0
+		match kind:
+			"shot":
+				lp = lerp(lp, noise, 0.6)
+				v = lp * exp(-t * 20.0) + sin(TAU * 110.0 * t) * exp(-t * 30.0) * 0.8
+			"heavy":
+				lp = lerp(lp, noise, 0.35)
+				v = lp * exp(-t * 9.0) * 1.2 + sin(TAU * 70.0 * t) * exp(-t * 14.0)
+			"laser":
+				var f := 1800.0 * exp(-t * 9.0) + 250.0
+				phase += TAU * f / RATE
+				v = (1.0 if sin(phase) > 0.0 else -1.0) * exp(-t * 10.0) * 0.6 + noise * exp(-t * 40.0) * 0.4
+			"rail":
+				var f2 := 200.0 + 2200.0 * t
+				phase += TAU * f2 / RATE
+				lp = lerp(lp, noise, 0.5)
+				v = sin(phase) * exp(-t * 4.0) * 0.6 + lp * exp(-t * 12.0) * 0.8
+			"boom":
+				lp = lerp(lp, noise, 0.15)
+				lp2 = lerp(lp2, lp, 0.3)
+				v = lp2 * 3.0 * exp(-t * 3.5) + sin(TAU * 45.0 * t) * exp(-t * 6.0) * 0.7
+			"swing":
+				lp = lerp(lp, noise, 0.2 + 0.6 * sin(PI * t / dur))
+				v = lp * sin(PI * t / dur) * 0.9
+			"hit":
+				v = (1.0 if sin(TAU * 1400.0 * t) > 0.0 else -1.0) * (1.0 - t / dur) * 0.5
+			"reload":
+				var c := fmod(t, 0.15)
+				lp = lerp(lp, noise, 0.8)
+				v = lp * exp(-c * 80.0) * 0.8
+			"hurt":
+				v = sin(TAU * (180.0 - 400.0 * t) * t) * (1.0 - t / dur) * 0.6 + noise * 0.15 * (1.0 - t / dur)
+			"kill":
+				var f3 := 600.0 if t < 0.1 else 900.0
+				v = (1.0 if sin(TAU * f3 * t) > 0.0 else -1.0) * 0.35 * (1.0 - t / dur)
+		var b := int(clampf(v, -1.0, 1.0) * 127.0)
+		data[i] = b & 0xFF
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_8_BITS
+	s.mix_rate = RATE
+	s.stereo = false
+	s.data = data
+	return s

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_f6l6j"]
+[ext_resource type="PackedScene" path="res://weapons/models/frag_grenade_view.tscn" id="2_p3ka4"]
+[ext_resource type="PackedScene" path="res://weapons/models/frag_grenade_world.tscn" id="3_l8b0a"]
+
+[resource]
+script = ExtResource("1_f6l6j")
+display_name = "Frag Grenade"
+behavior = "grenade"
+view_model = ExtResource("2_p3ka4")
+world_model = ExtResource("3_l8b0a")
+hold_pose = "throwable"
+tp_attack_action = "throw"
+fire_rate = 1.1
+magazine = 0
+can_aim = false
+projectile_speed = 17.0
+fuse_time = 1.8
+splash_radius = 5.5
+splash_damage = 180.0
+fallback_sound = "swing"
+show_tracer = false
+bot_range = 15.0

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_ir0kh"]
+[ext_resource type="PackedScene" path="res://weapons/models/energy_sword_view.tscn" id="2_so26t"]
+[ext_resource type="PackedScene" path="res://weapons/models/energy_sword_world.tscn" id="3_irk10"]
+
+[resource]
+script = ExtResource("1_ir0kh")
+display_name = "Energy Sword"
+behavior = "melee"
+view_model = ExtResource("2_so26t")
+world_model = ExtResource("3_irk10")
+hold_pose = "melee"
+tp_attack_action = "sword_attack"
+damage = 200.0
+fire_rate = 1.4
+magazine = 0
+can_aim = false
+melee_range = 2.2
+lunge_range = 6.0
+battery_per_lunge = 10.0
+fallback_sound = "swing"
+sound_pitch = 0.7
+tracer_color = Color(0.3, 0.7, 1, 1)
+show_tracer = false
+bot_range = 1.5

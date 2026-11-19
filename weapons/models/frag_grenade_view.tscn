@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_ykduv"]
+[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="2_vse7m"]
+[ext_resource type="PackedScene" path="res://assets/weapons/props/frag_grenade.glb" id="3_egdaj"]
+
+[node name="FragView" type="Node3D" unique_id=1512374808 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item")]
+script = ExtResource("1_ykduv")
+anim_player = NodePath("Arms/AnimationPlayer")
+muzzle = NodePath("Arms/ArmsRig/Skeleton3D/HandAttachment/Item/Muzzle")
+anim_map = {
+"draw": "knife_draw",
+"idle": "knife_idle",
+"melee": "jab_R",
+"sprint": "knife_idle",
+"throw": "push_R",
+"walk": "knife_idle"
+}
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+procedural_bob = true
+throwable_item = NodePath("Arms/ArmsRig/Skeleton3D/HandAttachment/Item")
+
+[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("2_vse7m")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.663, 0)
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="Arms/ArmsRig/Skeleton3D" parent_id_path=PackedInt32Array(403835564, 532289313) index="1" unique_id=555956908]
+bone_name = "hand.R"
+
+[node name="Item" parent="Arms/ArmsRig/Skeleton3D/HandAttachment" unique_id=1287904863 instance=ExtResource("3_egdaj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.03)
+
+[node name="Muzzle" type="Marker3D" parent="Arms/ArmsRig/Skeleton3D/HandAttachment/Item" unique_id=2082876380]
+
+[editable path="Arms"]

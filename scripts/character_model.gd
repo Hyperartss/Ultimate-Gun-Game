@@ -1,0 +1,378 @@
+## Third-person character: loads any humanoid model (retargeted to SkeletonProfileHumanoid),
+## drives it with the shared AnimLib library through an AnimationTree, and exposes a
+## right-hand weapon socket. Built entirely in code so any model in the catalog works.
+##
+## AnimationTree parameters (if you build your own tree, keep these names):
+##   loco_state/transition_request  idle | walk | run | sprint | crouch_idle | crouch_move | air
+##   walk|run|sprint/blend_position  Vector2(strafe, forward) in -1..1
+##   loco_speed/scale               playback speed for locomotion
+##   upper/blend_amount             0 = arms follow locomotion, 1 = weapon hold pose
+##   hold/transition_request        gun | melee | throwable
+##   aim_pitch/blend_position       -1 (down) .. 1 (up)
+##   action_select/transition_request shoot | reload | sword_attack | melee_hook | punch | throw
+##   action_speed/scale, action/request (OneShot, upper body only)
+##   life/transition_request        alive | dead
+class_name CharacterModel
+extends Node3D
+
+const TEXTURE_FALLBACKS := {
+	"Character_Female_01": "Character_Female_02",
+	"Character_Killer_10_01": "Character_Killer_10",
+}
+
+var model: Node3D
+var skeleton: Skeleton3D
+var anim_player: AnimationPlayer
+var anim_tree: AnimationTree
+var weapon_socket: Node3D
+var aim_mod: AimModifier
+var char_path := ""
+
+var _wlib: AnimationLibrary
+var _wspeed := {}
+var _state := &""
+var _dead := false
+var _hold := &""
+
+static var _tree_root: AnimationNodeBlendTree
+
+## path: character model (fbx/glb/tscn). Returns false if it couldn't be loaded.
+func setup(path: String) -> bool:
+	# Try the requested model, then other catalog models, then a placeholder mannequin,
+	# so a model that failed to import never leaves an invisible player.
+	var ps: PackedScene = _try_load(path)
+	var tries := 0
+	while ps == null and tries < 8:
+		tries += 1
+		path = Game.random_character()
+		if path == "":
+			break
+		ps = _try_load(path)
+	char_path = path
+	if ps == null:
+		push_warning("No character model could be loaded - using a placeholder mannequin.")
+		_build_placeholder()
+		return true
+	model = ps.instantiate() as Node3D
+	model.rotation.y = PI  # models face +Z, players face -Z
+	add_child(model)
+	skeleton = model.find_child("GeneralSkeleton", true, false) as Skeleton3D
+	_apply_texture(path)
+	if skeleton == null:
+		push_warning("Character has no retargeted skeleton (check its .import): " + path)
+		return true
+	anim_player = AnimationPlayer.new()
+	anim_player.name = "AnimationPlayer"
+	model.add_child(anim_player)
+	anim_player.root_node = NodePath("..")
+	anim_player.add_animation_library("", AnimLib.library())
+	# per-character "w" library: the weapon-specific hold/attack clips (see set_weapon_clips)
+	_wlib = AnimationLibrary.new()
+	for slot in WeaponAnimProfile.TP_SLOTS:
+		var a := AnimLib.get_clip(WeaponAnimProfile.TP_DEFAULT_CLIPS[slot])
+		if a:
+			_wlib.add_animation(slot, a)
+	anim_player.add_animation_library("w", _wlib)
+	anim_tree = AnimationTree.new()
+	anim_tree.name = "AnimationTree"
+	model.add_child(anim_tree)
+	anim_tree.root_node = NodePath("..")
+	anim_tree.anim_player = anim_tree.get_path_to(anim_player)
+	anim_tree.tree_root = _get_tree_root()
+	anim_tree.active = true
+	anim_tree.set("parameters/life/transition_request", "alive")
+	anim_tree.set("parameters/upper/blend_amount", 0.0)
+
+	var att := BoneAttachment3D.new()
+	att.name = "RightHandAttachment"
+	att.bone_name = "RightHand"
+	skeleton.add_child(att)
+	weapon_socket = Node3D.new()
+	weapon_socket.name = "WeaponSocket"
+	att.add_child(weapon_socket)
+
+	aim_mod = AimModifier.new()
+	skeleton.add_child(aim_mod)
+	return true
+
+static func _try_load(path: String) -> PackedScene:
+	if path == "" or Game.bad_characters.has(path) or not ResourceLoader.exists(path):
+		return null
+	var ps := load(path) as PackedScene
+	if ps == null:
+		push_warning("Character failed to load (check its import): " + path)
+		Game.bad_characters[path] = true
+	return ps
+
+## Visible stand-in used only when no character model loads at all.
+func _build_placeholder() -> void:
+	model = Node3D.new()
+	model.name = "Placeholder"
+	add_child(model)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.7, 0.62)
+	var body := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.28
+	cap.height = 1.45
+	body.mesh = cap
+	body.position.y = 0.75
+	body.material_override = mat
+	model.add_child(body)
+	var head := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 0.15
+	sph.height = 0.3
+	head.mesh = sph
+	head.position.y = 1.62
+	head.material_override = mat
+	model.add_child(head)
+	weapon_socket = Node3D.new()
+	weapon_socket.name = "WeaponSocket"
+	weapon_socket.position = Vector3(0.25, 1.15, -0.3)
+	model.add_child(weapon_socket)
+
+func _apply_texture(path: String) -> void:
+	var base := path.get_file().get_basename()
+	base = TEXTURE_FALLBACKS.get(base, base)
+	# Search upward from the model folder for a sibling "Textures" folder.
+	var tex_path := ""
+	var dir := path.get_base_dir()
+	for i in 5:
+		dir = dir.get_base_dir()
+		var cand := dir + "/Textures/" + base + ".png"
+		if ResourceLoader.exists(cand):
+			tex_path = cand
+			break
+		if dir == "res://" or dir.is_empty():
+			break
+	if tex_path.is_empty():
+		return
+	var tex := load(tex_path) as Texture2D
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.roughness = 0.9
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = mat
+
+func get_weapon_socket() -> Node3D:
+	return weapon_socket if weapon_socket else self
+
+## hold: &"gun", &"melee", &"throwable" or &"" for none.
+func set_hold(hold: StringName) -> void:
+	if anim_tree == null or hold == _hold:
+		return
+	_hold = hold
+	if hold == &"":
+		anim_tree.set("parameters/upper/blend_amount", 0.0)
+	else:
+		anim_tree.set("parameters/upper/blend_amount", 1.0)
+		anim_tree.set("parameters/hold/transition_request", String(hold))
+	if aim_mod:
+		aim_mod.yaw = deg_to_rad(AimModifier.GUN_YAW_FIX) if hold == &"gun" else 0.0
+
+func set_aim_pitch(pitch: float) -> void:
+	if anim_tree:
+		anim_tree.set("parameters/aim_pitch/blend_position", clampf(pitch / 1.1, -1.0, 1.0))
+	if aim_mod:
+		aim_mod.pitch = 0.0 if _hold == &"gun" else pitch * 0.5
+
+## local_vel: velocity in the character's local frame (x = right, z = back).
+func update_locomotion(local_vel: Vector3, on_floor: bool, crouching: bool, sprinting: bool) -> void:
+	if anim_tree == null or _dead:
+		return
+	var h := Vector2(local_vel.x, -local_vel.z)
+	var speed := h.length()
+	var dir := h / speed if speed > 0.01 else Vector2.ZERO
+	var st := &"idle"
+	var scale := 1.0
+	if not on_floor:
+		st = &"air"
+	elif crouching:
+		st = &"crouch_move" if speed > 0.4 else &"crouch_idle"
+		scale = clampf(speed / 2.8, 0.6, 1.6) if speed > 0.4 else 1.0
+	elif speed > 0.4:
+		if sprinting and speed > 6.5:
+			st = &"sprint"
+			anim_tree.set("parameters/sprint/blend_position", dir)
+			scale = speed / 8.2
+		elif speed > 4.0:
+			st = &"run"
+			anim_tree.set("parameters/run/blend_position", dir)
+			scale = speed / 5.5
+		else:
+			st = &"walk"
+			anim_tree.set("parameters/walk/blend_position", dir)
+			scale = clampf(speed / 2.0, 0.6, 1.8)
+	if st != _state:
+		anim_tree.set("parameters/loco_state/transition_request", String(st))
+		_state = st
+	anim_tree.set("parameters/loco_speed/scale", scale)
+
+## action: shoot | reload | sword_attack | melee_hook | punch | throw
+func play_action(action: StringName, duration: float = 0.0) -> void:
+	if anim_tree == null or _dead or _wlib == null or not _wlib.has_animation(action):
+		return
+	var length := _wlib.get_animation(action).length
+	var spd := float(_wspeed.get(String(action), 1.0))
+	anim_tree.set("parameters/action_select/transition_request", String(action))
+	anim_tree.set("parameters/action_speed/scale", length / duration if duration > 0.0 else spd)
+	anim_tree.set("parameters/action/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+## Weapon-specific third-person clips: slot -> clip name (any AnimLib.all_clip_names()).
+## Missing slots use WeaponAnimProfile.TP_DEFAULT_CLIPS.
+func set_weapon_clips(clips: Dictionary, speeds: Dictionary = {}) -> void:
+	if _wlib == null:
+		return
+	_wspeed = speeds.duplicate()
+	for slot in WeaponAnimProfile.TP_SLOTS:
+		var want: String = String(clips.get(slot, ""))
+		if want == "" or want == "-":
+			want = WeaponAnimProfile.TP_DEFAULT_CLIPS[slot]
+		var a := AnimLib.get_clip(want)
+		if a == null:
+			a = AnimLib.get_clip(WeaponAnimProfile.TP_DEFAULT_CLIPS[slot])
+		if a == null:
+			continue
+		if slot in WeaponAnimProfile.TP_LOOPS and a.loop_mode == Animation.LOOP_NONE:
+			a = a.duplicate()
+			a.loop_mode = Animation.LOOP_LINEAR
+		if _wlib.has_animation(slot) and _wlib.get_animation(slot) == a:
+			continue
+		if _wlib.has_animation(slot):
+			_wlib.remove_animation(slot)
+		_wlib.add_animation(slot, a)
+
+## Editor: freeze the character on a slot's clip at time t (bypasses the AnimationTree).
+func editor_pose(slot: String, t: float) -> void:
+	if anim_player == null:
+		return
+	if anim_tree:
+		anim_tree.active = false
+	var n := "w/" + slot
+	if anim_player.has_animation(n):
+		anim_player.play(n, 0.0, 1.0)
+		anim_player.seek(t, true)
+		anim_player.pause()
+
+func slot_length(slot: String) -> float:
+	return _wlib.get_animation(slot).length if _wlib and _wlib.has_animation(slot) else 0.0
+
+func die() -> bool:
+	_dead = true
+	if anim_tree == null:
+		return false
+	anim_tree.set("parameters/action/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	anim_tree.set("parameters/life/transition_request", "dead")
+	return true
+
+func revive() -> void:
+	_dead = false
+	_state = &""
+	if anim_tree:
+		anim_tree.set("parameters/life/transition_request", "alive")
+
+# ---------------------------------------------------------------- tree
+
+static func _anim(n: String) -> AnimationNodeAnimation:
+	var a := AnimationNodeAnimation.new()
+	a.animation = n
+	return a
+
+static func _space(prefix: String, extra: Dictionary = {}) -> AnimationNodeBlendSpace2D:
+	var bs := AnimationNodeBlendSpace2D.new()
+	bs.blend_mode = AnimationNodeBlendSpace2D.BLEND_MODE_INTERPOLATED
+	var pts := {"f": Vector2(0, 1), "b": Vector2(0, -1), "l": Vector2(-1, 0), "r": Vector2(1, 0),
+		"fl": Vector2(-0.7, 0.7), "fr": Vector2(0.7, 0.7), "bl": Vector2(-0.7, -0.7), "br": Vector2(0.7, -0.7)}
+	for k in pts:
+		var anim_name: String = extra.get(k, prefix + k)
+		if AnimLib.has(anim_name):
+			bs.add_blend_point(_anim(anim_name), pts[k], -1, StringName(k))
+	return bs
+
+static func _get_tree_root() -> AnimationNodeBlendTree:
+	if _tree_root:
+		return _tree_root
+	var bt := AnimationNodeBlendTree.new()
+	# locomotion
+	var loco := AnimationNodeTransition.new()
+	loco.xfade_time = 0.2
+	var states := {
+		"idle": _anim("idle"),
+		"walk": _space("walk_"),
+		"run": _space("run_", {"b": "run_b"}),
+		"sprint": _space("sprint_", {"b": "run_b", "fl": "sprint_l", "fr": "sprint_r", "bl": "run_bl", "br": "run_br"}),
+		"crouch_idle": _anim("crouch_idle"),
+		"crouch_move": _anim("crouch_f"),
+		"air": _anim("fall"),
+	}
+	var y := 0
+	for k in states:
+		loco.add_input(k)
+		bt.add_node(k, states[k], Vector2(-900, y))
+		y += 140
+	bt.add_node("loco_state", loco, Vector2(-600, 300))
+	var i := 0
+	for k in states:
+		bt.connect_node("loco_state", i, k)
+		i += 1
+	bt.add_node("loco_speed", AnimationNodeTimeScale.new(), Vector2(-400, 300))
+	bt.connect_node("loco_speed", 0, "loco_state")
+	# upper-body hold pose
+	var aim := AnimationNodeBlendSpace1D.new()
+	aim.add_blend_point(_anim("w/aim_down"), -1.0, -1, &"down")
+	aim.add_blend_point(_anim("w/aim"), 0.0, -1, &"neutral")
+	aim.add_blend_point(_anim("w/aim_up"), 1.0, -1, &"up")
+	bt.add_node("aim_pitch", aim, Vector2(-900, 1100))
+	bt.add_node("hold_melee", _anim("w/hold_melee"), Vector2(-900, 1250))
+	bt.add_node("hold_throwable", _anim("w/hold_throwable"), Vector2(-900, 1400))
+	var hold := AnimationNodeTransition.new()
+	hold.xfade_time = 0.15
+	for n in ["gun", "melee", "throwable"]:
+		hold.add_input(n)
+	bt.add_node("hold", hold, Vector2(-600, 1200))
+	bt.connect_node("hold", 0, "aim_pitch")
+	bt.connect_node("hold", 1, "hold_melee")
+	bt.connect_node("hold", 2, "hold_throwable")
+	var upper := AnimationNodeBlend2.new()
+	upper.filter_enabled = true
+	for b in AnimLib.upper_body_bones():
+		upper.set_filter_path(NodePath("%GeneralSkeleton:" + b), true)
+	bt.add_node("upper", upper, Vector2(-200, 500))
+	bt.connect_node("upper", 0, "loco_speed")
+	bt.connect_node("upper", 1, "hold")
+	# one-shot actions (upper body)
+	var sel := AnimationNodeTransition.new()
+	sel.xfade_time = 0.0
+	var actions := ["shoot", "reload", "sword_attack", "melee_hook", "punch", "throw"]
+	y = 1700
+	for a in actions:
+		sel.add_input(a)
+		bt.add_node("act_" + a, _anim("w/" + a), Vector2(-900, y))
+		y += 130
+	bt.add_node("action_select", sel, Vector2(-600, 1900))
+	for k in actions.size():
+		bt.connect_node("action_select", k, "act_" + actions[k])
+	bt.add_node("action_speed", AnimationNodeTimeScale.new(), Vector2(-400, 1900))
+	bt.connect_node("action_speed", 0, "action_select")
+	var shot := AnimationNodeOneShot.new()
+	shot.fadein_time = 0.08
+	shot.fadeout_time = 0.15
+	shot.filter_enabled = true
+	for b in AnimLib.upper_body_bones():
+		shot.set_filter_path(NodePath("%GeneralSkeleton:" + b), true)
+	bt.add_node("action", shot, Vector2(0, 700))
+	bt.connect_node("action", 0, "upper")
+	bt.connect_node("action", 1, "action_speed")
+	# death
+	var life := AnimationNodeTransition.new()
+	life.xfade_time = 0.1
+	life.add_input("alive")
+	life.add_input("dead")
+	bt.add_node("death", _anim("death"), Vector2(0, 1000))
+	bt.add_node("life", life, Vector2(250, 700))
+	bt.connect_node("life", 0, "action")
+	bt.connect_node("life", 1, "death")
+	bt.connect_node("output", 0, "life")
+	_tree_root = bt
+	return bt

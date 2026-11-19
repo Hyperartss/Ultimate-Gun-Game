@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_gn173"]
+[ext_resource type="PackedScene" path="res://assets/weapons/props/needler.glb" id="2_tb221"]
+
+[node name="NeedlerWorld" type="Node3D" unique_id=2047059421 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_gn173")
+muzzle = NodePath("Model/Muzzle")
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+
+[node name="Model" parent="." unique_id=898440454 instance=ExtResource("2_tb221")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, -0.039999995)
+
+[node name="Muzzle" type="Marker3D" parent="Model" unique_id=1518078815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)

@@ -1,0 +1,630 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/blockout_box.gd" id="1_7as6c"]
+[ext_resource type="Material" path="res://materials/dirt.tres" id="2_gvd3k"]
+[ext_resource type="Material" path="res://materials/brick.tres" id="3_pd5dd"]
+[ext_resource type="Material" path="res://materials/tile.tres" id="4_h3njt"]
+[ext_resource type="Material" path="res://materials/concrete.tres" id="5_f6ofs"]
+[ext_resource type="Material" path="res://materials/container_red.tres" id="6_cm1kb"]
+[ext_resource type="Material" path="res://materials/container_blue.tres" id="7_1mi2n"]
+[ext_resource type="Material" path="res://materials/container_green.tres" id="8_i6rto"]
+[ext_resource type="Material" path="res://materials/crate.tres" id="9_ln47t"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_uh51d"]
+sky_top_color = Color(0.25, 0.45, 0.75, 1)
+sky_horizon_color = Color(0.68, 0.76, 0.85, 1)
+ground_bottom_color = Color(0.25, 0.22, 0.18, 1)
+ground_horizon_color = Color(0.68, 0.76, 0.85, 1)
+
+[sub_resource type="Sky" id="Sky_20b8w"]
+sky_material = SubResource("ProceduralSkyMaterial_uh51d")
+
+[sub_resource type="Environment" id="Environment_fteo3"]
+background_mode = 2
+sky = SubResource("Sky_20b8w")
+ambient_light_source = 3
+ambient_light_energy = 0.45
+tonemap_mode = 2
+tonemap_exposure = 0.85
+fog_enabled = true
+fog_light_color = Color(0.68, 0.76, 0.85, 1)
+fog_density = 0.004
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_8gqw3"]
+vertices = PackedVector3Array(-21, 0.5, -9.25, -20, 0.5, -9.25, -20, 0.5, -9.5, -21.5, 0.5, -9.75, -27, 1, -9.5, -24.75, 1, -9.5, -23.666668, 0.5, -9.583334, -21.25, 0.5, -8.25, -23.75, 0.5, -9.5, -23.75, 0.5, -8, -11.25, 0.5, -19.25, -11.25, 0.5, -21, -13.25, 0.5, -25, -14.75, 0.5, -15.75, -28, 0.5, -9.5, -21.5, 0.5, -15.5, -27, 2, -7, -25, 2, -7, -31.25, 0.5, -8.25, -13.25, 0.5, -27, -12, 0.5, -31.25, -31.25, 0.5, -31.25, -28, 0.5, -8, -10.75, 0.5, -21.25, -11.25, 0.5, -24.75, -12, 0.5, -27.25, -10.75, 0.5, -25, -7.5, 0.5, -21.25, -10.75, 0.5, -27, -4, 0.5, -16, 3, 0.5, -16, 3.25, 0.5, -31.25, -7.25, 0.5, -19.25, 15.5, 0.5, -21.5, 17.75, 0.5, -21.75, 17.75, 0.5, -31.25, 4.25, 0.5, -16, 15.5, 0.5, -18.5, 23.75, 0.5, -28, 25, 0.5, -28.25, 25, 0.5, -31.25, 22.25, 0.5, -21.75, 24.25, 0.5, -25.75, 23.75, 0.5, -26, 26.25, 0.5, -28, 31.5, 0.5, -31.25, 22.75, 0.5, -21.5, 26.25, 0.5, -26, 22.75, 0.5, -20, 31.5, 0.5, -19.75, 24.75, 1.75, -27.25, 24.75, 1.75, -26.75, 25.25, 1.75, -26.75, 25.25, 1.75, -27.25, -12.25, 4.5, -26.25, -12.25, 4.5, -25.75, -11.75, 4.5, -25.75, -11.75, 4.5, -26.25, 16.5, 3, -20.75, 16.5, 3, -19.25, 21.5, 3, -19.25, 21.5, 3, -20.75, 16.75, 0.5, -20.5, 16.75, 0.5, -19.25, 21.5, 0.5, -19.25, 21.5, 0.5, -20.5, -9.5, 3.25, -20.25, -9.5, 3.25, -19.75, -9, 3.25, -19.75, -9, 3.25, -20.25, 29.25, 0.5, -4.25, 29.5, 0.5, -3.5, 31.5, 0.5, -3.5, 24.25, 0.5, -4.25, 24.5, 0.5, -3.5, 27.75, 0.5, -3.5, 28, 0.5, -4.25, 17, 0.5, -4.5, 18, 0.5, -4.25, 18, 0.5, -3.25, 22.75, 0.5, -3.25, 23, 0.5, -4.25, 22.25, 0.5, -18, 17, 0.5, -18, 22.75, 0.5, -18.5, -4.5, 0.5, -15.75, -7.5, 0.5, -18.75, -7, 0.5, -7.75, -4.75, 0.5, -7.75, -4.5, 0.5, -14.5, -11, 0.5, -18.75, -14.25, 0.5, -15.5, -14.25, 0.5, -10, 7.5, 0.5, -7.75, 8, 0.5, -6.75, 9.75, 0.5, -6.75, 9.25, 0.5, -5.25, 8, 0.5, -5.5, 8, 0.5, -2.5, 10.75, 0.5, -2.5, 16, 0.5, -4.25, 11, 0.5, -0.25, 16, 0.5, -0.25, 15.75, 0.5, -18, 4.75, 0.5, -15.75, 4.75, 0.5, -14.5, 5, 0.5, -7.75, -20.25, 0.5, -14.5, -20.25, 0.5, -13.25, -15.5, 0.5, -13.25, -15.5, 0.5, -14.5, -0.75, 0.5, -7, 1, 0.5, -6.75, 1.25, 0.5, -7.75, -1, 0.5, -7.75, 4.5, 0.5, -14, -4.25, 0.5, -14, -20.5, 5.5, -13.5, -20.5, 5.5, -11.75, -15.5, 5.5, -11.75, -15.5, 5.5, -13.5, -20.25, 3, -13.25, -20.25, 3, -12, -15.5, 3, -12, -15.5, 3, -13.25, -20.25, 0.5, -12, -20.25, 0.5, -10.75, -15.5, 0.5, -10.75, -15.5, 0.5, -12, -18.75, 0.5, -9, -14.5, 0.5, -9.5, -18.75, 0.5, -7, -19.25, 0.5, -6.75, -16, 0.5, -4, -15.75, 0.5, -4.5, -7.75, 0.5, -7.25, -14.5, 0.5, -4.5, -7.75, 0.5, -4.75, -31.25, 0.5, 3.75, -29.25, 0.5, 3.75, -29, 0.5, 2.75, -29.25, 0.5, -2.75, -27.5, 0.5, 3.5, -24.25, 0.5, 3.75, -24.25, 0.5, 3, -27.75, 0.5, 2.75, -24.25, 0.5, -2.75, -24.25, 0.5, -3.5, -27.5, 0.5, -3.5, -28, 0.5, -2.5, -29.25, 0.5, -4, -28, 0.5, -4.25, -23.25, 0.5, 2.75, -23.5, 0.5, -2.5, -21, 0.5, -6.75, -23.75, 0.5, -4.25, -22.5, 0.5, -4, -22.5, 0.5, -3, -22.75, 0.5, 2.75, -22.5, 0.5, 3.5, -16, 0.5, 3.5, -20.25, 4.5, -8.25, -20.25, 4.5, -7.75, -19.75, 4.5, -7.75, -19.75, 4.5, -8.25, 9.75, 4.25, -7.25, 7.75, 4.25, -7.25, 7.5, 4.25, -6.75, 8, 3.75, -3.5, 9.75, 3.25, -2, 9.75, 4.25, -4.625, 7.833332, 4.25, -4.583334, 8, 3, -1.75, 7, 4.25, -3.5, -0.25, 4.25, -6.75, -0.5, 4.25, -6.25, -6.75, 4.25, -6.25, -6.25, 4.25, 6.75, 6.75, 4.25, 6.25, -23.5, 3, 3.5, -23.5, 3, 2.75, -24, 3, 2.5, -28.5, 3, 3.5, -24, 3, -2.25, -23.5, 3, -2.5, -23.5, 3, -3.5, -25, 3.25, -3.75, -27, 3.25, -3.75, -28.5, 3, -3.5, 5.5, 0.5, 2, 5.75, 0.5, 3, 6.25, 0.5, 3, 6.75, 0.5, -0.75, -1, 0.5, 6.25, -0.75, 0.5, 7, 1, 0.5, 7, 1.25, 0.5, 6.25, 1.75, 0.5, 4, -7, 0.5, -0.75, -6.75, 0.5, 1, -6, 0.5, 1.25, -6, 0.5, -1.25, 1.25, 0.5, -6, -1.25, 0.5, -6, -6, 0.5, -6, 1.5, 0.5, 2.25, -6, 0.5, 6.25, 6.25, 0.5, -1, 6.25, 0.5, -6, 3.25, 0.5, 6.25, 3.5, 0.5, 4, -7.75, 0.5, 1.25, -7.75, 0.5, -1, -14, 0.5, -4.25, -14, 0.5, 4.5, -14.5, 0.5, 4.75, -7.75, 0.5, 5, 24, 3, 2.5, 23.5, 3, 2.75, 23.5, 3, 3.5, 25, 3.25, 3.75, 23.5, 3, -3.5, 23.5, 3, -2.5, 24, 3, -2.25, 28.5, 3, -3.5, 27, 3.25, 3.75, 28.5, 3, 3.5, 25, 1.75, 7.5, 27, 1.75, 7.5, 29, 0.5, -2.5, 29.5, 0.5, 3, 31.5, 0.5, 8.25, 24.25, 0.5, 2.75, 24.5, 0.5, 3.5, 27.75, 0.5, 3.5, 28, 0.5, -2.5, 28, 0.5, 2.75, 24, 0.5, -2.5, 29.5, 0.5, 4, 28.25, 0.5, 4.5, 28.25, 0.5, 8, 23.5, 0.5, -2.5, 23.75, 0.5, 2.75, 18, 0.5, 4.5, 17.5, 0.5, 4.75, 19.25, 0.5, 6.75, 21, 0.5, 6.75, 21.25, 0.5, 8, 24, 0.5, 7.75, 24, 0.5, 4.5, 22.75, 0.5, 4.25, 22.75, 0.5, 3, 22.75, 0.5, -2.75, 18.75, 0.5, 7, 16, 0.5, 4.5, 19.25, 0.5, 12.5, 19.5, 0.5, 9.25, 18.75, 0.5, 9, 16.75, 0.5, 12.5, 8, 0.5, 7.25, 11, 0.5, 3.5, 10, 1, 3.75, 7, 0.5, 8, 8, 0.5, 4.6785736, 5.5, 0.5, 4, 6.25, 0.5, 6.25, -29, 0.5, 4.5, -24, 0.5, 4.5, -28, 0.5, 4.5, -14.75, 0.5, 4.75, -23, 0.5, 4.5, -23, 0.5, 24.75, -22.75, 0.5, 25.25, -18.25, 0.5, 22.25, -19.75, 0.5, 20.25, -31.25, 0.5, 26, -25.25, 0.5, 26, -25, 0.5, 24.75, -16, 0.5, 4.5, -19.75, 0.5, 19, -14.5, 0.5, 15.75, -13.5, 0.5, 15.75, -7.75, 0.5, 7.25, -13.25, 0.5, 16.25, 1.25, 0.5, 8, -1.25, 0.5, 8, -2.75, 0.5, 14, 3, 0.5, 14, -2.75, 0.5, 8, 3, 0.5, 8, -4.5, 0.5, 14.25, -7.25, 0.5, 8, -12.25, 0.5, 18, -4.25, 0.5, 16, 25, 1, 9.5, 27.25, 1, 9.75, 20, 0.5, 12.75, 24, 0.5, 9.5, 21, 0.5, 9.25, 31.5, 0.5, 17.25, 28.25, 0.5, 9.5, 20, 0.5, 17.25, 19.75, 4.5, 7.75, 19.75, 4.5, 8.25, 20.25, 4.5, 8.25, 20.25, 4.5, 7.75, 4.75, 0.5, 15.75, 3.5, 0.5, 16, 3.75, 0.5, 18.75, 6.5, 0.5, 18.75, 16.25, 0.5, 12.75, 4.75, 0.5, 14.25, 12.75, 0.5, 24.75, 16.75, 0.5, 19.75, 16.25, 0.5, 19.5, 6.75, 0.5, 20.75, 11.25, 0.5, 24.75, 17.25, 3, 13.5, 17.25, 3, 18.5, 18.75, 3, 18.5, 18.75, 3, 13.5, 17.5, 0.5, 13.75, 17.5, 0.5, 18.5, 18.75, 0.5, 18.5, 18.75, 0.5, 13.75, 2.75, 0.5, 19, -22.75, 0.5, 27, -24, 0.5, 27.25, -24, 0.5, 31.5, -17.5, 0.5, 22.25, -12.75, 0.5, 19.5, 4.25, 0.5, 31.5, 2.75, 0.5, 21, 4.5, 0.5, 21.25, -14.5, 3, 17, -18.75, 3, 19.5, -18, 3, 21, -17.5, 3, 21, -13.25, 3, 18.5, -14, 3, 17, 13.25, 0.5, 27, 12, 0.5, 27.25, 12, 0.5, 31.5, 13.25, 0.5, 25, 19.5, 0.5, 19.75, 20, 0.5, 19.25, 31.5, 0.5, 31.5, -14.75, 0.5, 17.5, -18, 0.5, 19.5, -18, 0.5, 20.25, -17.25, 0.5, 20.5, -14, 0.5, 18.5, -14, 0.5, 17.75, 4.5, 3.25, 19.75, 4.5, 3.25, 20.25, 5, 3.25, 20.25, 5, 3.25, 19.75, 10.75, 0.5, 27, 10.75, 0.5, 25, 6.5, 0.5, 21.25, -24.25, 1.75, 25.75, -24.25, 1.75, 26.25, -23.75, 1.75, 26.25, -23.75, 1.75, 25.75, 11.75, 4.5, 25.75, 11.75, 4.5, 26.25, 12.25, 4.5, 26.25, 12.25, 4.5, 25.75, -25.25, 0.5, 27, -31.25, 0.5, 31.5)
+polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(5, 4, 6), PackedInt32Array(6, 4, 3), PackedInt32Array(0, 7, 3), PackedInt32Array(3, 7, 8), PackedInt32Array(8, 7, 9), PackedInt32Array(11, 10, 12), PackedInt32Array(12, 10, 13), PackedInt32Array(4, 14, 3), PackedInt32Array(3, 14, 15), PackedInt32Array(16, 4, 17), PackedInt32Array(17, 4, 5), PackedInt32Array(14, 18, 15), PackedInt32Array(15, 18, 19), PackedInt32Array(19, 18, 20), PackedInt32Array(20, 18, 21), PackedInt32Array(5, 6, 8), PackedInt32Array(8, 6, 3), PackedInt32Array(14, 22, 18), PackedInt32Array(23, 11, 24), PackedInt32Array(24, 11, 12), PackedInt32Array(20, 25, 19), PackedInt32Array(12, 13, 19), PackedInt32Array(19, 13, 15), PackedInt32Array(24, 26, 23), PackedInt32Array(23, 26, 27), PackedInt32Array(28, 25, 20), PackedInt32Array(28, 20, 27), PackedInt32Array(27, 20, 29), PackedInt32Array(29, 20, 30), PackedInt32Array(30, 20, 31), PackedInt32Array(29, 32, 27), PackedInt32Array(27, 26, 28), PackedInt32Array(35, 34, 33), PackedInt32Array(33, 37, 36), PackedInt32Array(36, 30, 33), PackedInt32Array(33, 30, 31), PackedInt32Array(33, 31, 35), PackedInt32Array(39, 38, 40), PackedInt32Array(40, 38, 35), PackedInt32Array(43, 42, 41), PackedInt32Array(43, 41, 38), PackedInt32Array(38, 41, 34), PackedInt32Array(38, 34, 35), PackedInt32Array(39, 40, 44), PackedInt32Array(44, 40, 45), PackedInt32Array(41, 42, 46), PackedInt32Array(46, 42, 47), PackedInt32Array(45, 47, 44), PackedInt32Array(46, 47, 48), PackedInt32Array(48, 47, 49), PackedInt32Array(49, 47, 45), PackedInt32Array(53, 52, 50), PackedInt32Array(50, 52, 51), PackedInt32Array(57, 56, 54), PackedInt32Array(54, 56, 55), PackedInt32Array(61, 60, 58), PackedInt32Array(58, 60, 59), PackedInt32Array(65, 64, 62), PackedInt32Array(62, 64, 63), PackedInt32Array(69, 68, 66), PackedInt32Array(66, 68, 67), PackedInt32Array(72, 71, 70), PackedInt32Array(74, 73, 75), PackedInt32Array(75, 73, 76), PackedInt32Array(73, 77, 76), PackedInt32Array(80, 79, 78), PackedInt32Array(80, 78, 81), PackedInt32Array(81, 78, 77), PackedInt32Array(76, 77, 70), PackedInt32Array(70, 77, 82), PackedInt32Array(82, 77, 83), PackedInt32Array(73, 81, 77), PackedInt32Array(84, 48, 49), PackedInt32Array(84, 49, 82), PackedInt32Array(82, 49, 70), PackedInt32Array(70, 49, 72), PackedInt32Array(86, 32, 85), PackedInt32Array(85, 32, 29), PackedInt32Array(87, 89, 88), PackedInt32Array(91, 13, 90), PackedInt32Array(90, 13, 10), PackedInt32Array(90, 86, 91), PackedInt32Array(91, 86, 89), PackedInt32Array(91, 89, 92), PackedInt32Array(92, 89, 87), PackedInt32Array(86, 85, 89), PackedInt32Array(95, 94, 93), PackedInt32Array(97, 96, 98), PackedInt32Array(98, 96, 99), PackedInt32Array(77, 100, 95), PackedInt32Array(96, 95, 99), PackedInt32Array(99, 95, 100), PackedInt32Array(101, 99, 102), PackedInt32Array(102, 99, 100), PackedInt32Array(95, 93, 77), PackedInt32Array(77, 93, 104), PackedInt32Array(77, 104, 103), PackedInt32Array(77, 103, 83), PackedInt32Array(103, 104, 37), PackedInt32Array(37, 104, 36), PackedInt32Array(105, 104, 106), PackedInt32Array(106, 104, 93), PackedInt32Array(110, 109, 107), PackedInt32Array(107, 109, 108), PackedInt32Array(111, 114, 112), PackedInt32Array(112, 114, 113), PackedInt32Array(114, 116, 113), PackedInt32Array(113, 116, 115), PackedInt32Array(115, 105, 106), PackedInt32Array(88, 89, 116), PackedInt32Array(115, 106, 113), PackedInt32Array(114, 88, 116), PackedInt32Array(120, 119, 117), PackedInt32Array(117, 119, 118), PackedInt32Array(124, 123, 121), PackedInt32Array(121, 123, 122), PackedInt32Array(128, 127, 125), PackedInt32Array(125, 127, 126), PackedInt32Array(1, 2, 129), PackedInt32Array(129, 2, 130), PackedInt32Array(134, 133, 131), PackedInt32Array(131, 133, 132), PackedInt32Array(135, 92, 87), PackedInt32Array(130, 92, 136), PackedInt32Array(136, 92, 135), PackedInt32Array(136, 135, 137), PackedInt32Array(134, 131, 136), PackedInt32Array(136, 131, 129), PackedInt32Array(136, 129, 130), PackedInt32Array(139, 138, 140), PackedInt32Array(140, 138, 141), PackedInt32Array(141, 138, 18), PackedInt32Array(143, 142, 144), PackedInt32Array(144, 142, 145), PackedInt32Array(147, 146, 148), PackedInt32Array(148, 146, 149), PackedInt32Array(145, 140, 149), PackedInt32Array(149, 140, 141), PackedInt32Array(18, 150, 141), PackedInt32Array(151, 150, 22), PackedInt32Array(22, 150, 18), PackedInt32Array(144, 145, 152), PackedInt32Array(152, 145, 153), PackedInt32Array(153, 145, 146), PackedInt32Array(146, 145, 149), PackedInt32Array(7, 154, 9), PackedInt32Array(9, 154, 156), PackedInt32Array(9, 156, 155), PackedInt32Array(158, 157, 159), PackedInt32Array(159, 157, 160), PackedInt32Array(160, 157, 133), PackedInt32Array(133, 157, 132), PackedInt32Array(152, 153, 158), PackedInt32Array(158, 153, 157), PackedInt32Array(156, 154, 157), PackedInt32Array(157, 154, 132), PackedInt32Array(164, 163, 161), PackedInt32Array(161, 163, 162), PackedInt32Array(166, 165, 167), PackedInt32Array(167, 165, 171), PackedInt32Array(171, 165, 170), PackedInt32Array(171, 170, 168), PackedInt32Array(168, 170, 169), PackedInt32Array(169, 172, 168), PackedInt32Array(168, 173, 171), PackedInt32Array(171, 173, 167), PackedInt32Array(167, 173, 174), PackedInt32Array(174, 173, 175), PackedInt32Array(175, 173, 176), PackedInt32Array(176, 173, 178), PackedInt32Array(176, 178, 177), PackedInt32Array(180, 179, 181), PackedInt32Array(181, 179, 182), PackedInt32Array(184, 183, 185), PackedInt32Array(185, 183, 186), PackedInt32Array(187, 186, 188), PackedInt32Array(188, 186, 183), PackedInt32Array(188, 183, 181), PackedInt32Array(188, 181, 182), PackedInt32Array(186, 187, 17), PackedInt32Array(17, 187, 16), PackedInt32Array(190, 189, 191), PackedInt32Array(191, 189, 192), PackedInt32Array(194, 193, 195), PackedInt32Array(195, 193, 196), PackedInt32Array(196, 193, 197), PackedInt32Array(199, 198, 200), PackedInt32Array(200, 198, 201), PackedInt32Array(112, 202, 111), PackedInt32Array(111, 202, 203), PackedInt32Array(201, 204, 203), PackedInt32Array(197, 193, 205), PackedInt32Array(205, 193, 206), PackedInt32Array(205, 206, 200), PackedInt32Array(202, 208, 207), PackedInt32Array(210, 209, 197), PackedInt32Array(197, 209, 196), PackedInt32Array(203, 202, 201), PackedInt32Array(201, 202, 200), PackedInt32Array(200, 202, 205), PackedInt32Array(205, 202, 207), PackedInt32Array(192, 189, 207), PackedInt32Array(207, 189, 205), PackedInt32Array(198, 199, 212), PackedInt32Array(212, 199, 211), PackedInt32Array(212, 211, 213), PackedInt32Array(213, 211, 214), PackedInt32Array(216, 215, 214), PackedInt32Array(213, 136, 137), PackedInt32Array(211, 216, 214), PackedInt32Array(213, 137, 212), PackedInt32Array(218, 217, 219), PackedInt32Array(219, 217, 220), PackedInt32Array(222, 221, 223), PackedInt32Array(223, 221, 224), PackedInt32Array(220, 217, 225), PackedInt32Array(225, 217, 226), PackedInt32Array(226, 217, 223), PackedInt32Array(226, 223, 224), PackedInt32Array(220, 225, 227), PackedInt32Array(227, 225, 228), PackedInt32Array(71, 72, 229), PackedInt32Array(229, 72, 230), PackedInt32Array(230, 72, 231), PackedInt32Array(234, 233, 232), PackedInt32Array(74, 75, 235), PackedInt32Array(234, 232, 236), PackedInt32Array(236, 232, 235), PackedInt32Array(235, 232, 237), PackedInt32Array(235, 237, 74), PackedInt32Array(231, 238, 230), PackedInt32Array(239, 238, 240), PackedInt32Array(240, 238, 231), PackedInt32Array(235, 229, 236), PackedInt32Array(236, 229, 230), PackedInt32Array(232, 242, 237), PackedInt32Array(237, 242, 241), PackedInt32Array(244, 243, 245), PackedInt32Array(245, 243, 246), PackedInt32Array(247, 246, 248), PackedInt32Array(248, 246, 250), PackedInt32Array(248, 250, 249), PackedInt32Array(252, 241, 79), PackedInt32Array(79, 241, 251), PackedInt32Array(79, 251, 243), PackedInt32Array(243, 251, 246), PackedInt32Array(241, 242, 251), PackedInt32Array(79, 80, 252), PackedInt32Array(250, 246, 251), PackedInt32Array(245, 253, 244), PackedInt32Array(244, 253, 254), PackedInt32Array(256, 255, 257), PackedInt32Array(257, 255, 258), PackedInt32Array(261, 260, 259), PackedInt32Array(259, 260, 254), PackedInt32Array(101, 102, 260), PackedInt32Array(260, 102, 254), PackedInt32Array(253, 257, 254), PackedInt32Array(254, 257, 258), PackedInt32Array(254, 258, 259), PackedInt32Array(259, 258, 262), PackedInt32Array(259, 263, 261), PackedInt32Array(261, 263, 172), PackedInt32Array(261, 172, 169), PackedInt32Array(190, 191, 264), PackedInt32Array(264, 191, 265), PackedInt32Array(210, 264, 209), PackedInt32Array(209, 264, 265), PackedInt32Array(138, 139, 266), PackedInt32Array(143, 267, 142), PackedInt32Array(142, 267, 268), PackedInt32Array(267, 270, 269), PackedInt32Array(272, 271, 273), PackedInt32Array(273, 271, 274), PackedInt32Array(268, 267, 269), PackedInt32Array(277, 276, 275), PackedInt32Array(159, 160, 278), PackedInt32Array(274, 271, 279), PackedInt32Array(279, 271, 277), PackedInt32Array(159, 278, 270), PackedInt32Array(270, 278, 269), PackedInt32Array(277, 275, 279), PackedInt32Array(279, 275, 266), PackedInt32Array(266, 275, 138), PackedInt32Array(268, 269, 266), PackedInt32Array(266, 269, 280), PackedInt32Array(266, 280, 279), PackedInt32Array(215, 216, 269), PackedInt32Array(269, 216, 282), PackedInt32Array(269, 282, 281), PackedInt32Array(269, 281, 280), PackedInt32Array(282, 283, 281), PackedInt32Array(194, 195, 284), PackedInt32Array(194, 284, 285), PackedInt32Array(285, 284, 286), PackedInt32Array(286, 284, 287), PackedInt32Array(286, 288, 285), PackedInt32Array(284, 289, 287), PackedInt32Array(286, 290, 288), PackedInt32Array(288, 290, 291), PackedInt32Array(291, 290, 282), PackedInt32Array(282, 290, 293), PackedInt32Array(282, 293, 283), PackedInt32Array(283, 293, 292), PackedInt32Array(227, 228, 294), PackedInt32Array(294, 228, 295), PackedInt32Array(255, 256, 296), PackedInt32Array(296, 256, 298), PackedInt32Array(296, 298, 297), PackedInt32Array(247, 248, 298), PackedInt32Array(298, 248, 297), PackedInt32Array(295, 300, 296), PackedInt32Array(296, 300, 301), PackedInt32Array(301, 300, 299), PackedInt32Array(294, 295, 297), PackedInt32Array(297, 295, 296), PackedInt32Array(240, 231, 300), PackedInt32Array(300, 231, 299), PackedInt32Array(305, 304, 302), PackedInt32Array(302, 304, 303), PackedInt32Array(307, 306, 308), PackedInt32Array(308, 306, 309), PackedInt32Array(262, 258, 310), PackedInt32Array(309, 306, 311), PackedInt32Array(314, 313, 312), PackedInt32Array(287, 289, 311), PackedInt32Array(311, 289, 262), PackedInt32Array(311, 262, 309), PackedInt32Array(309, 262, 310), PackedInt32Array(309, 310, 314), PackedInt32Array(309, 314, 312), PackedInt32Array(316, 315, 312), PackedInt32Array(312, 315, 309), PackedInt32Array(320, 319, 317), PackedInt32Array(317, 319, 318), PackedInt32Array(324, 323, 321), PackedInt32Array(321, 323, 322), PackedInt32Array(308, 325, 307), PackedInt32Array(307, 325, 293), PackedInt32Array(328, 327, 326), PackedInt32Array(273, 329, 272), PackedInt32Array(272, 329, 326), PackedInt32Array(330, 293, 329), PackedInt32Array(329, 293, 332), PackedInt32Array(329, 332, 331), PackedInt32Array(329, 331, 328), PackedInt32Array(328, 326, 329), PackedInt32Array(293, 325, 332), PackedInt32Array(330, 292, 293), PackedInt32Array(332, 333, 331), PackedInt32Array(339, 338, 334), PackedInt32Array(334, 338, 337), PackedInt32Array(334, 337, 336), PackedInt32Array(334, 336, 335), PackedInt32Array(342, 341, 340), PackedInt32Array(343, 312, 313), PackedInt32Array(343, 313, 340), PackedInt32Array(340, 313, 344), PackedInt32Array(345, 301, 299), PackedInt32Array(344, 345, 340), PackedInt32Array(340, 345, 342), PackedInt32Array(342, 345, 299), PackedInt32Array(342, 299, 346), PackedInt32Array(352, 351, 347), PackedInt32Array(347, 351, 350), PackedInt32Array(347, 350, 349), PackedInt32Array(347, 349, 348), PackedInt32Array(356, 355, 353), PackedInt32Array(353, 355, 354), PackedInt32Array(342, 357, 341), PackedInt32Array(359, 315, 358), PackedInt32Array(358, 315, 316), PackedInt32Array(359, 357, 333), PackedInt32Array(333, 357, 342), PackedInt32Array(333, 342, 331), PackedInt32Array(359, 358, 357), PackedInt32Array(363, 362, 360), PackedInt32Array(360, 362, 361), PackedInt32Array(367, 366, 364), PackedInt32Array(364, 366, 365), PackedInt32Array(327, 328, 368), PackedInt32Array(368, 328, 369), PackedInt32Array(368, 369, 275), PackedInt32Array(275, 276, 368)]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_height = 2.0
+agent_max_climb = 0.5
+agent_max_slope = 40.0
+
+[node name="TestYard" type="Node3D" unique_id=130451707]
+metadata/spawn_mode = "placed"
+metadata/kill_height = -30.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=416244754]
+environment = SubResource("Environment_fteo3")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=134947200]
+transform = Transform3D(0.81915206, -0.43938506, 0.36868784, 0, 0.64278764, 0.76604444, -0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="SpectatorCamera" type="Camera3D" parent="." unique_id=721370044]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 22, 34)
+current = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=172672883]
+navigation_mesh = SubResource("NavigationMesh_8gqw3")
+
+[node name="Geometry" type="Node3D" parent="NavigationRegion3D" unique_id=1513759456]
+
+[node name="Ground" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=215141050]
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Ground" unique_id=1176181572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(66, 1, 66)
+material = ExtResource("2_gvd3k")
+
+[node name="PerimeterWalls" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=388403336]
+
+[node name="WallNorth" type="StaticBody3D" parent="NavigationRegion3D/Geometry/PerimeterWalls" unique_id=1419255183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -32.5)
+script = ExtResource("1_7as6c")
+size = Vector3(66, 5, 1)
+material = ExtResource("3_pd5dd")
+
+[node name="WallSouth" type="StaticBody3D" parent="NavigationRegion3D/Geometry/PerimeterWalls" unique_id=1021653373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 32.5)
+script = ExtResource("1_7as6c")
+size = Vector3(66, 5, 1)
+material = ExtResource("3_pd5dd")
+
+[node name="WallWest" type="StaticBody3D" parent="NavigationRegion3D/Geometry/PerimeterWalls" unique_id=32777264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.5, 2.5, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(1, 5, 66)
+material = ExtResource("3_pd5dd")
+
+[node name="WallEast" type="StaticBody3D" parent="NavigationRegion3D/Geometry/PerimeterWalls" unique_id=2041181518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 2.5, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(1, 5, 66)
+material = ExtResource("3_pd5dd")
+
+[node name="Building" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=716141985]
+
+[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=170107313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(13.5, 0.04, 13.5)
+material = ExtResource("4_h3njt")
+
+[node name="WallN_A" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=80057101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 1.75, -7)
+script = ExtResource("1_7as6c")
+size = Vector3(5.5, 3.5, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="WallN_B" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=2139449221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.75, -7)
+script = ExtResource("1_7as6c")
+size = Vector3(5.5, 3.5, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="LintelN" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1651338687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -7)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 1, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="WallW_A" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=2003316566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.75, -4.25)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 3.5, 5.5)
+material = ExtResource("5_f6ofs")
+
+[node name="WallW_B" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=19322677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.75, 4.25)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 3.5, 5.5)
+material = ExtResource("5_f6ofs")
+
+[node name="LintelW" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=2035331846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 3, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 1, 3)
+material = ExtResource("5_f6ofs")
+
+[node name="WallS_A" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1840536507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 1.75, 7)
+script = ExtResource("1_7as6c")
+size = Vector3(5.5, 3.5, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="WallS_B" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1335659254]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.75, 7)
+script = ExtResource("1_7as6c")
+size = Vector3(5.5, 3.5, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="LintelS" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=294499540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 7)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 1, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="WallE_A" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1790210976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.75, -4.25)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 3.5, 5.5)
+material = ExtResource("5_f6ofs")
+
+[node name="WallE_B" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=909853657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.75, 4.25)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 3.5, 5.5)
+material = ExtResource("5_f6ofs")
+
+[node name="LintelE" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=612153652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 1, 3)
+material = ExtResource("5_f6ofs")
+
+[node name="Roof" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=911973090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.7, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(14.5, 0.4, 14.5)
+material = ExtResource("5_f6ofs")
+
+[node name="RoofCoverN" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=388174867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.4, -7)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 1, 0.4)
+material = ExtResource("5_f6ofs")
+
+[node name="RoofCoverS" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1029379340]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.4, 7)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 1, 0.4)
+material = ExtResource("5_f6ofs")
+
+[node name="RoofCoverW" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=902086233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 4.4, 3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.4, 1, 6)
+material = ExtResource("5_f6ofs")
+
+[node name="InsideWall" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=112168078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.6, 3)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 1.2, 0.6)
+material = ExtResource("3_pd5dd")
+
+[node name="RampLanding" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1039327332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 3.7, -6.25)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 0.4, 2.6)
+material = ExtResource("5_f6ofs")
+
+[node name="LandingPost" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=1934868369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.75, -6.25)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 3.5, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="RoofRamp" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Building" unique_id=795824876]
+transform = Transform3D(1, 0, 0, 0, 0.9316546, -0.3633453, 0, 0.3633453, 0.9316546, 8.75, 1.7636691, -0.07266906)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 0.4, 11.133592)
+material = ExtResource("5_f6ofs")
+
+[node name="SniperNestWest" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=491908739]
+
+[node name="Platform" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=1209317626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 2.5, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 0.4, 8)
+material = ExtResource("5_f6ofs")
+
+[node name="Post0" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=1424102454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 1.15, -3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Post1" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=1668180623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 1.15, 3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Post2" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=267949770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 1.15, -3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Post3" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=1599533250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 1.15, 3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Parapet" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=90293863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.2, 3.2, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(0.4, 1, 4)
+material = ExtResource("3_pd5dd")
+
+[node name="Ramp" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestWest" unique_id=2090120186]
+transform = Transform3D(-1, 0, 0, 0, 0.9330017, -0.35987207, 0, -0.3598721, -0.93300164, -26, 1.1633997, -7.4280257)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 0.4, 7.9026666)
+material = ExtResource("5_f6ofs")
+
+[node name="SniperNestEast" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=1121533048]
+
+[node name="Platform" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=112102662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2.5, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 0.4, 8)
+material = ExtResource("5_f6ofs")
+
+[node name="Post0" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=1534477590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 1.15, -3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Post1" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=1671578434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 1.15, 3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Post2" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=1484348269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 1.15, -3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Post3" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=673232692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 1.15, 3.5)
+script = ExtResource("1_7as6c")
+size = Vector3(0.5, 2.3, 0.5)
+material = ExtResource("5_f6ofs")
+
+[node name="Parapet" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=48627465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 3.2, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(0.4, 1, 4)
+material = ExtResource("3_pd5dd")
+
+[node name="Ramp" type="StaticBody3D" parent="NavigationRegion3D/Geometry/SniperNestEast" unique_id=302548122]
+transform = Transform3D(1, 0, 0, 0, 0.9330017, -0.35987207, 0, 0.3598721, 0.93300164, 26, 1.1633997, 7.4280257)
+script = ExtResource("1_7as6c")
+size = Vector3(3, 0.4, 7.9026666)
+material = ExtResource("5_f6ofs")
+
+[node name="Containers" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=913193065]
+
+[node name="ContainerA" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Containers" unique_id=1058548469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.3, -14)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 2.6, 2.5)
+material = ExtResource("6_cm1kb")
+
+[node name="ContainerB" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Containers" unique_id=838999090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.3, -11.4)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 2.6, 2.5)
+material = ExtResource("7_1mi2n")
+
+[node name="ContainerC" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Containers" unique_id=1989266042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3.9, -12.7)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 2.6, 2.5)
+material = ExtResource("8_i6rto")
+
+[node name="ContainerD" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Containers" unique_id=752943619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.3, 16)
+script = ExtResource("1_7as6c")
+size = Vector3(2.5, 2.6, 6)
+material = ExtResource("7_1mi2n")
+
+[node name="ContainerE" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Containers" unique_id=1056803645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.3, -20)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 2.6, 2.5)
+material = ExtResource("8_i6rto")
+
+[node name="ContainerF" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Containers" unique_id=1037333773]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -16, 1.3, 19)
+script = ExtResource("1_7as6c")
+size = Vector3(6, 2.6, 2.5)
+material = ExtResource("6_cm1kb")
+
+[node name="Cover" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=1992649027]
+
+[node name="LowWallN" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=494073393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -15)
+script = ExtResource("1_7as6c")
+size = Vector3(8, 1.2, 0.6)
+material = ExtResource("3_pd5dd")
+
+[node name="LowWallS" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=1075173297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 15)
+script = ExtResource("1_7as6c")
+size = Vector3(8, 1.2, 0.6)
+material = ExtResource("3_pd5dd")
+
+[node name="LowWallW" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=346376109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.6, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(0.6, 1.2, 8)
+material = ExtResource("3_pd5dd")
+
+[node name="LowWallE" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=1306955077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.6, 0)
+script = ExtResource("1_7as6c")
+size = Vector3(0.6, 1.2, 8)
+material = ExtResource("3_pd5dd")
+
+[node name="Pillar1" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=867382799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, -26)
+script = ExtResource("1_7as6c")
+size = Vector3(1.2, 4, 1.2)
+material = ExtResource("5_f6ofs")
+
+[node name="Pillar2" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=642593931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2, 26)
+script = ExtResource("1_7as6c")
+size = Vector3(1.2, 4, 1.2)
+material = ExtResource("5_f6ofs")
+
+[node name="Pillar3" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=1765307127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 2, 8)
+script = ExtResource("1_7as6c")
+size = Vector3(1.2, 4, 1.2)
+material = ExtResource("5_f6ofs")
+
+[node name="Pillar4" type="StaticBody3D" parent="NavigationRegion3D/Geometry/Cover" unique_id=1408702164]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 2, -8)
+script = ExtResource("1_7as6c")
+size = Vector3(1.2, 4, 1.2)
+material = ExtResource("5_f6ofs")
+
+[node name="StaticCrates" type="Node3D" parent="NavigationRegion3D/Geometry" unique_id=1552083191]
+
+[node name="Crate01" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=1603553863]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.7, -20)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate02" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=2045481341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.7, -20)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate03" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=1613055592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 2.1, -20)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate04" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=21873951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.7, 20)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate05" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=565620389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.7, 20)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate06" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=1771941374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 2.1, 20)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate07" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=1432456942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.7, 26)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="Crate08" type="StaticBody3D" parent="NavigationRegion3D/Geometry/StaticCrates" unique_id=2082702565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0.7, -27)
+script = ExtResource("1_7as6c")
+size = Vector3(1.4, 1.4, 1.4)
+material = ExtResource("9_ln47t")
+
+[node name="SpawnPoints" type="Node3D" parent="." unique_id=619295419]
+
+[node name="Spawn01" type="Marker3D" parent="SpawnPoints" unique_id=1441049796 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.1, -28)
+gizmo_extents = 0.6
+
+[node name="Spawn02" type="Marker3D" parent="SpawnPoints" unique_id=172853068 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -29)
+gizmo_extents = 0.6
+
+[node name="Spawn03" type="Marker3D" parent="SpawnPoints" unique_id=99481137 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.1, -29)
+gizmo_extents = 0.6
+
+[node name="Spawn04" type="Marker3D" parent="SpawnPoints" unique_id=1732790168 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.1, 29)
+gizmo_extents = 0.6
+
+[node name="Spawn05" type="Marker3D" parent="SpawnPoints" unique_id=1919646425 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 29)
+gizmo_extents = 0.6
+
+[node name="Spawn06" type="Marker3D" parent="SpawnPoints" unique_id=1823529610 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.1, 29)
+gizmo_extents = 0.6
+
+[node name="Spawn07" type="Marker3D" parent="SpawnPoints" unique_id=14123082 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.1, -14)
+gizmo_extents = 0.6
+
+[node name="Spawn08" type="Marker3D" parent="SpawnPoints" unique_id=2072572610 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0.1, 14)
+gizmo_extents = 0.6
+
+[node name="Spawn09" type="Marker3D" parent="SpawnPoints" unique_id=948921331 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0.1, 10)
+gizmo_extents = 0.6
+
+[node name="Spawn10" type="Marker3D" parent="SpawnPoints" unique_id=508033805 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.1, -9)
+gizmo_extents = 0.6
+
+[node name="Spawn11" type="Marker3D" parent="SpawnPoints" unique_id=229576232 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.1, 3)
+gizmo_extents = 0.6
+
+[node name="Spawn12" type="Marker3D" parent="SpawnPoints" unique_id=1087140278 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.1, -9)
+gizmo_extents = 0.6
+
+[node name="Spawn13" type="Marker3D" parent="SpawnPoints" unique_id=1813260144 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.1, 11)
+gizmo_extents = 0.6
+
+[node name="Spawn14" type="Marker3D" parent="SpawnPoints" unique_id=1213760924 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.1, 18)
+gizmo_extents = 0.6
+
+[node name="Spawn15" type="Marker3D" parent="SpawnPoints" unique_id=701001133 groups=["spawn_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0.1, -16)
+gizmo_extents = 0.6
+
+[node name="PatrolPoints" type="Node3D" parent="." unique_id=847912805]
+
+[node name="Patrol01" type="Marker3D" parent="PatrolPoints" unique_id=763870116 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -3)
+
+[node name="Patrol02" type="Marker3D" parent="PatrolPoints" unique_id=234455938 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 2.8, 0)
+
+[node name="Patrol03" type="Marker3D" parent="PatrolPoints" unique_id=1172275374 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2.8, 0)
+
+[node name="Patrol04" type="Marker3D" parent="PatrolPoints" unique_id=1345571348 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -10)
+
+[node name="Patrol05" type="Marker3D" parent="PatrolPoints" unique_id=295181209 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
+
+[node name="Patrol06" type="Marker3D" parent="PatrolPoints" unique_id=798551721 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.1, 3)
+
+[node name="Patrol07" type="Marker3D" parent="PatrolPoints" unique_id=159729281 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.1, -16)
+
+[node name="Patrol08" type="Marker3D" parent="PatrolPoints" unique_id=222006535 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.1, -20)
+
+[node name="Patrol09" type="Marker3D" parent="PatrolPoints" unique_id=795453631 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.1, 20)
+
+[node name="Patrol10" type="Marker3D" parent="PatrolPoints" unique_id=431876622 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.1, 22)
+
+[node name="Patrol11" type="Marker3D" parent="PatrolPoints" unique_id=1877221979 groups=["patrol_point"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.1, -24)
+
+[node name="PhysicsProps" type="Node3D" parent="." unique_id=1495481440]
+
+[node name="Crate01" type="Marker3D" parent="PhysicsProps" unique_id=2038237252 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.5, -12)
+metadata/prop = "crate"
+
+[node name="Crate02" type="Marker3D" parent="PhysicsProps" unique_id=2061705703 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.5, 4)
+metadata/prop = "crate"
+
+[node name="Crate03" type="Marker3D" parent="PhysicsProps" unique_id=1703427555 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.5, 4)
+metadata/prop = "crate"
+
+[node name="Crate04" type="Marker3D" parent="PhysicsProps" unique_id=1191743614 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.5, 5.2)
+metadata/prop = "crate"
+
+[node name="Crate05" type="Marker3D" parent="PhysicsProps" unique_id=1459639719 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -24)
+metadata/prop = "crate"
+
+[node name="Crate06" type="Marker3D" parent="PhysicsProps" unique_id=1461041404 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.5, -5)
+metadata/prop = "crate"
+
+[node name="Crate07" type="Marker3D" parent="PhysicsProps" unique_id=1649023306 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.5, 24)
+metadata/prop = "crate"
+
+[node name="Crate08" type="Marker3D" parent="PhysicsProps" unique_id=1389664315 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.5, 12)
+metadata/prop = "crate"
+
+[node name="Crate09" type="Marker3D" parent="PhysicsProps" unique_id=1852457838 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.5, -3.5)
+metadata/prop = "crate"
+
+[node name="Crate10" type="Marker3D" parent="PhysicsProps" unique_id=657014729 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+metadata/prop = "crate"
+
+[node name="Barrel11" type="Marker3D" parent="PhysicsProps" unique_id=2107292631 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.55, -8)
+metadata/prop = "barrel"
+
+[node name="Barrel12" type="Marker3D" parent="PhysicsProps" unique_id=865761870 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.55, 8)
+metadata/prop = "barrel"
+
+[node name="Barrel13" type="Marker3D" parent="PhysicsProps" unique_id=999569564 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.55, 4)
+metadata/prop = "barrel"
+
+[node name="Barrel14" type="Marker3D" parent="PhysicsProps" unique_id=56085036 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.55, -2)
+metadata/prop = "barrel"
+
+[node name="ExplosiveBarrel15" type="Marker3D" parent="PhysicsProps" unique_id=1140108095 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.55, -12)
+metadata/prop = "explosive_barrel"
+
+[node name="ExplosiveBarrel16" type="Marker3D" parent="PhysicsProps" unique_id=1137947579 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.55, 14)
+metadata/prop = "explosive_barrel"
+
+[node name="ExplosiveBarrel17" type="Marker3D" parent="PhysicsProps" unique_id=1477179722 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.55, -9)
+metadata/prop = "explosive_barrel"
+
+[node name="ExplosiveBarrel18" type="Marker3D" parent="PhysicsProps" unique_id=1706921897 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.55, -18)
+metadata/prop = "explosive_barrel"
+
+[node name="ExplosiveBarrel19" type="Marker3D" parent="PhysicsProps" unique_id=598045931 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.55, -3)
+metadata/prop = "explosive_barrel"
+
+[node name="ExplosiveBarrel20" type="Marker3D" parent="PhysicsProps" unique_id=1905531933 groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 3.3, 2)
+metadata/prop = "explosive_barrel"

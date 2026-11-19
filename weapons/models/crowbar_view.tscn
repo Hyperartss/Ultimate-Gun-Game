@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_q587i"]
+[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="2_qq5jb"]
+[ext_resource type="PackedScene" path="res://assets/weapons/props/crowbar.glb" id="3_nule8"]
+
+[node name="CrowbarView" type="Node3D" unique_id=98277068 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item")]
+script = ExtResource("1_q587i")
+anim_player = NodePath("Arms/AnimationPlayer")
+muzzle = NodePath("Arms/ArmsRig/Skeleton3D/HandAttachment/Item/Muzzle")
+anim_map = {
+"draw": "knife_draw",
+"idle": "knife_idle",
+"lunge": "knife_hit_02",
+"melee": "knife_hit_01",
+"sprint": "knife_idle",
+"swing": "knife_hit_01",
+"swing_alt": "knife_hit_02",
+"walk": "knife_idle"
+}
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+procedural_bob = true
+throwable_item = NodePath("Arms/ArmsRig/Skeleton3D/HandAttachment/Item")
+
+[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("2_qq5jb")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.663, 0)
+
+[node name="HandAttachment" type="BoneAttachment3D" parent="Arms/ArmsRig/Skeleton3D" parent_id_path=PackedInt32Array(403835564, 532289313) index="1" unique_id=1559002813]
+bone_name = "hand.R"
+
+[node name="Item" parent="Arms/ArmsRig/Skeleton3D/HandAttachment" unique_id=1900060219 instance=ExtResource("3_nule8")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.35, 0)
+
+[node name="Muzzle" type="Marker3D" parent="Arms/ArmsRig/Skeleton3D/HandAttachment/Item" unique_id=1820807580]
+
+[editable path="Arms"]

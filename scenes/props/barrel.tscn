@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/barrel_blue.tres" id="1_i1o76"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mvosc"]
+height = 1.0
+radius = 0.32
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_nhfpi"]
+material = ExtResource("1_i1o76")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 1.0
+
+[node name="Barrel" type="RigidBody3D" unique_id=1178195120]
+collision_layer = 4
+collision_mask = 7
+mass = 20.0
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=390973719]
+shape = SubResource("CylinderShape3D_mvosc")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=689944206]
+mesh = SubResource("CylinderMesh_nhfpi")

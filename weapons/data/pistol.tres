@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_qe5c2"]
+[ext_resource type="PackedScene" path="res://weapons/models/pistol_view.tscn" id="2_peks8"]
+[ext_resource type="PackedScene" path="res://weapons/models/pistol_world.tscn" id="3_1mcix"]
+
+[resource]
+script = ExtResource("1_qe5c2")
+display_name = "Pistol"
+view_model = ExtResource("2_peks8")
+world_model = ExtResource("3_1mcix")
+damage = 34.0
+fire_rate = 5.5
+spread = 1.4
+magazine = 12
+recoil = 1.6
+zoom_fov = 60.0
+sound_pitch = 1.3
+bot_range = 13.0

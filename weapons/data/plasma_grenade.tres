@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_4a6oj"]
+[ext_resource type="PackedScene" path="res://weapons/models/plasma_grenade_view.tscn" id="2_5ylv1"]
+[ext_resource type="PackedScene" path="res://weapons/models/plasma_grenade_world.tscn" id="3_6752y"]
+
+[resource]
+script = ExtResource("1_4a6oj")
+display_name = "Plasma Grenade"
+behavior = "grenade"
+view_model = ExtResource("2_5ylv1")
+world_model = ExtResource("3_6752y")
+hold_pose = "throwable"
+tp_attack_action = "throw"
+fire_rate = 1.1
+magazine = 0
+can_aim = false
+projectile_speed = 16.0
+fuse_time = 2.5
+max_fuse = 4.5
+sticky = true
+splash_radius = 4.5
+splash_damage = 200.0
+fallback_sound = "swing"
+sound_pitch = 0.9
+show_tracer = false

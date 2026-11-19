@@ -1,0 +1,158 @@
+## Autoload "Game": settings shared between menus and matches (saved to user://settings.cfg),
+## character catalog, bot roster, map list and input setup.
+extends Node
+
+const DEFAULT_PORT := 7777
+const SETTINGS_PATH := "user://settings.cfg"
+const BUILTIN_MAPS_DIR := "res://scenes/maps"
+const CUSTOM_MAPS_DIR := "user://maps"
+const RECEIVED_MAPS_DIR := "user://maps_received"
+const CATALOG_PATH := "res://characters/catalog.json"
+const BOT_NAMES := ["Viper", "Rook", "Nomad", "Havoc", "Jinx", "Wraith", "Sarge", "Dusty", "Ember", "Tank", "Gizmo", "Blitz"]
+
+var mode := "solo"          # "solo", "host", "join"
+## Animation Editor "Test in game": start on this weapon level (-1 = normal) and return here.
+var test_weapon_level := -1
+var return_scene := ""
+var map_path := "res://scenes/maps/test_yard.tscn"
+var join_ip := "127.0.0.1"
+var port := DEFAULT_PORT
+var bot_count := 5
+var bot_skill := 1          # 0 easy, 1 normal, 2 hard
+var player_name := "Player"
+var character := "random"   # catalog path or "random"
+## Bot roster: [{name, character ("random" or path), skill (-1 = use bot_skill)}]
+var bots: Array = []
+var mouse_sens := 0.0025
+var fov := 80.0
+var last_error := ""
+var autotest := ""
+var autotest_time := 0.0
+
+var _catalog: Array = []
+
+func _ready() -> void:
+	_setup_input()
+	load_settings()
+	for a in OS.get_cmdline_user_args():
+		if a == "--autosolo": autotest = "solo"
+		elif a == "--autohost": autotest = "host"
+		elif a == "--autojoin": autotest = "join"
+		elif a.begins_with("--bots="): bot_count = int(a.substr(7))
+		elif a.begins_with("--name="): player_name = a.substr(7)
+		elif a.begins_with("--time="): autotest_time = float(a.substr(7))
+		elif a.begins_with("--ip="): join_ip = a.substr(5)
+		elif a.begins_with("--map="): map_path = a.substr(6)
+		elif a.begins_with("--speed="): Engine.time_scale = float(a.substr(8))
+
+# ---------------------------------------------------------------- settings
+
+func load_settings() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_PATH) == OK:
+		player_name = cf.get_value("player", "name", player_name)
+		character = cf.get_value("player", "character", character)
+		mouse_sens = cf.get_value("player", "mouse_sens", mouse_sens)
+		fov = cf.get_value("player", "fov", fov)
+		bot_count = cf.get_value("match", "bot_count", bot_count)
+		bot_skill = cf.get_value("match", "bot_skill", bot_skill)
+		map_path = cf.get_value("match", "map", map_path)
+		join_ip = cf.get_value("net", "ip", join_ip)
+		port = cf.get_value("net", "port", port)
+		bots = cf.get_value("bots", "roster", [])
+	ensure_bot_roster(12)
+
+func save_settings() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("player", "name", player_name)
+	cf.set_value("player", "character", character)
+	cf.set_value("player", "mouse_sens", mouse_sens)
+	cf.set_value("player", "fov", fov)
+	cf.set_value("match", "bot_count", bot_count)
+	cf.set_value("match", "bot_skill", bot_skill)
+	cf.set_value("match", "map", map_path)
+	cf.set_value("net", "ip", join_ip)
+	cf.set_value("net", "port", port)
+	cf.set_value("bots", "roster", bots)
+	cf.save(SETTINGS_PATH)
+
+func ensure_bot_roster(n: int) -> void:
+	while bots.size() < n:
+		var i := bots.size()
+		bots.append({"name": BOT_NAMES[i % BOT_NAMES.size()], "character": "random", "skill": -1})
+
+# ---------------------------------------------------------------- characters
+
+## Models that failed to load this session (e.g. a broken import); skipped everywhere.
+var bad_characters := {}
+
+func catalog() -> Array:
+	if _catalog.is_empty() and FileAccess.file_exists(CATALOG_PATH):
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH))
+		if parsed is Array:
+			for e in parsed:
+				if ResourceLoader.exists(e["path"]):
+					_catalog.append(e)
+	return _catalog
+
+func random_character() -> String:
+	var c := catalog().filter(func(e): return not bad_characters.has(e["path"]))
+	return c[randi() % c.size()]["path"] if not c.is_empty() else ""
+
+func resolve_character(c: String) -> String:
+	return random_character() if c == "" or c == "random" or not ResourceLoader.exists(c) else c
+
+func character_name(path: String) -> String:
+	for e in catalog():
+		if e["path"] == path:
+			return e["name"]
+	return "Random" if path == "random" else path.get_file().get_basename()
+
+# ---------------------------------------------------------------- maps
+
+## [{name, path, custom}] — built-in scenes plus maps made in the map editor.
+func list_maps() -> Array:
+	var out := []
+	for f in ResourceLoader.list_directory(BUILTIN_MAPS_DIR):
+		if f.ends_with(".tscn") or f.ends_with(".scn"):
+			out.append({"name": f.get_basename().capitalize(), "path": BUILTIN_MAPS_DIR.path_join(f), "custom": false})
+	DirAccess.make_dir_recursive_absolute(CUSTOM_MAPS_DIR)
+	for d in DirAccess.get_directories_at(CUSTOM_MAPS_DIR):
+		var p := CUSTOM_MAPS_DIR.path_join(d).path_join("map.json")
+		if FileAccess.file_exists(p):
+			var data = JSON.parse_string(FileAccess.get_file_as_string(p))
+			var nm: String = data.get("name", d) if data is Dictionary else d
+			out.append({"name": nm + "  (custom)", "path": p, "custom": true})
+	return out
+
+static func is_custom_map(path: String) -> bool:
+	return path.ends_with(".json")
+
+# ---------------------------------------------------------------- input
+
+func _add_action(action: String, keys: Array = [], mouse_buttons: Array = []) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	for k in keys:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		InputMap.action_add_event(action, ev)
+	for b in mouse_buttons:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = b
+		InputMap.action_add_event(action, mb)
+
+func _setup_input() -> void:
+	_add_action("move_forward", [KEY_W, KEY_UP])
+	_add_action("move_back", [KEY_S, KEY_DOWN])
+	_add_action("move_left", [KEY_A, KEY_LEFT])
+	_add_action("move_right", [KEY_D, KEY_RIGHT])
+	_add_action("jump", [KEY_SPACE])
+	_add_action("sprint", [KEY_SHIFT])
+	_add_action("crouch", [KEY_CTRL, KEY_C])
+	_add_action("reload", [KEY_R])
+	_add_action("melee", [KEY_V, KEY_F])
+	_add_action("scoreboard", [KEY_TAB])
+	_add_action("pause", [KEY_ESCAPE])
+	_add_action("fire", [], [MOUSE_BUTTON_LEFT])
+	_add_action("aim", [], [MOUSE_BUTTON_RIGHT])

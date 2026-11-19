@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://uvelb7duawg4"
+path="res://.godot/imported/Energy Sword.obj-893cde9eb0926c0d34f4343dc1ca16fb.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Energy Sword.obj-893cde9eb0926c0d34f4343dc1ca16fb.mesh"]
+
+source_file="res://myassets/weapons/halo guns/Energy Sword/Energy Sword.obj"
+dest_files=["res://.godot/imported/Energy Sword.obj-893cde9eb0926c0d34f4343dc1ca16fb.mesh", "res://.godot/imported/Energy Sword.obj-893cde9eb0926c0d34f4343dc1ca16fb.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

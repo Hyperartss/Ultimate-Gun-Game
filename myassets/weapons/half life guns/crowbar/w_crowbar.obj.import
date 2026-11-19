@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bayolx37jqy1r"
+path="res://.godot/imported/w_crowbar.obj-602101a81c73b9d533b1974b73441eac.mesh"
+
+[deps]
+
+files=["res://.godot/imported/w_crowbar.obj-602101a81c73b9d533b1974b73441eac.mesh"]
+
+source_file="res://myassets/weapons/half life guns/crowbar/w_crowbar.obj"
+dest_files=["res://.godot/imported/w_crowbar.obj-602101a81c73b9d533b1974b73441eac.mesh", "res://.godot/imported/w_crowbar.obj-602101a81c73b9d533b1974b73441eac.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

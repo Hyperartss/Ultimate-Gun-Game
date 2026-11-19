@@ -1,0 +1,772 @@
+## Match controller (res://scenes/world.tscn): loads the map, runs networking, spawns players
+## and owns the gun game rules on the host (damage, kills, levels, respawns, win).
+##
+## Maps are either scenes (res://scenes/maps/*.tscn) or maps made in the in-game map editor
+## (user://maps/<id>/map.json). Scene maps need:
+##  * Marker3D nodes in group "spawn_point" (player spawns), or meta "spawn_mode" = "random"
+##    on the map root to spawn anywhere on the navmesh
+##  * optional Marker3D nodes in group "patrol_point" (bot wander targets)
+##  * optional Marker3D nodes in group "physics_prop" with meta "prop" (crate|barrel|explosive_barrel)
+##  * a NavigationRegion3D with geometry under it for bots (baked at load if empty)
+##  * their own WorldEnvironment / lights
+extends Node3D
+
+const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
+const CustomMap := preload("res://scripts/custom_map.gd")
+const MapTransfer := preload("res://scripts/map_transfer.gd")
+
+const RESPAWN_TIME := 3.0
+const REGEN_DELAY := 4.0
+const MATCH_END_TIME := 8.0
+const MAX_PLAYERS := 16
+
+@onready var map_slot: Node3D = $MapSlot
+@onready var entities: Node3D = $Entities
+@onready var fx_root: Node3D = $FX
+@onready var props: Node3D = $Props
+@onready var projectiles: Node3D = $Projectiles
+@onready var hud: CanvasLayer = $HUD
+@onready var spec_cam: Camera3D = $SpectatorCamera
+
+var map: Node = null
+var map_path_loaded := ""
+var spawns: Array = []
+var patrol: Array = []
+var random_spawns := false
+var kill_height := -40.0
+var nav_region: NavigationRegion3D
+var local_player: Node = null
+## Host only: peers that have loaded the map and received the initial state.
+var joined_peers: Array[int] = []
+var match_over := false
+var leaving := false
+var _regen_t := 0.0
+var _clock := 0.0
+var _test_t := 0.0
+var _transfer := MapTransfer.new()
+
+func clock() -> float:
+	return _clock
+
+func _ready() -> void:
+	spec_cam.current = true
+	hud.world = self
+	props.world = self
+	projectiles.world = self
+
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	match Game.mode:
+		"host":
+			var peer := ENetMultiplayerPeer.new()
+			var err := peer.create_server(Game.port, MAX_PLAYERS)
+			if err != OK:
+				_abort("Could not host on port %d (error %d)" % [Game.port, err])
+				return
+			multiplayer.multiplayer_peer = peer
+			print("[net] hosting on port %d" % Game.port)
+			if not load_map(Game.map_path):
+				return
+			_server_start()
+		"join":
+			var peer := ENetMultiplayerPeer.new()
+			var err := peer.create_client(Game.join_ip, Game.port)
+			if err != OK:
+				_abort("Could not connect to %s:%d (error %d)" % [Game.join_ip, Game.port, err])
+				return
+			multiplayer.multiplayer_peer = peer
+			hud.center_message("CONNECTING TO %s..." % Game.join_ip, 15.0)
+		_:
+			multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+			if not load_map(Game.map_path):
+				return
+			_server_start()
+
+func has_peers() -> bool:
+	return multiplayer.has_multiplayer_peer() and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) \
+		and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED \
+		and multiplayer.get_peers().size() > 0
+
+## Host: run a call_local RPC here and send it to every joined peer.
+func _all(method: StringName, args: Array) -> void:
+	callv(method, args)
+	for id in joined_peers:
+		callv("rpc_id", [id, method] + args)
+
+func input_blocked() -> bool:
+	return hud.is_paused()
+
+func get_entities() -> Array:
+	var out := []
+	for c in entities.get_children():
+		if not c.is_queued_for_deletion():
+			out.append(c)
+	return out
+
+func get_entity(n: String) -> Node:
+	if n == "":
+		return null
+	return entities.get_node_or_null(NodePath(n))
+
+# ---------------------------------------------------------------- map loading
+
+## Loads a scene map (.tscn) or an editor map (map.json) into MapSlot.
+func load_map(path: String) -> bool:
+	if map:
+		return true
+	if Game.is_custom_map(path):
+		if not FileAccess.file_exists(path):
+			_abort("Map not found: %s" % path)
+			return false
+		map = CustomMap.build(path)
+	else:
+		var ps: PackedScene = load(path) as PackedScene if ResourceLoader.exists(path) else null
+		if ps == null:
+			_abort("Map not found: %s" % path)
+			return false
+		map = ps.instantiate()
+	map_path_loaded = path
+	map_slot.add_child(map)
+	random_spawns = String(map.get_meta("spawn_mode", "placed")) == "random"
+	kill_height = float(map.get_meta("kill_height", -40.0))
+	spawns.clear()
+	patrol.clear()
+	for n in get_tree().get_nodes_in_group("spawn_point"):
+		spawns.append((n as Node3D).global_position)
+	for n in get_tree().get_nodes_in_group("patrol_point"):
+		patrol.append((n as Node3D).global_position)
+	var cam := map.find_child("SpectatorCamera", true, false) as Camera3D
+	if cam:
+		spec_cam.global_transform = cam.global_transform
+	for r in map.find_children("*", "NavigationRegion3D", true, false):
+		nav_region = r
+		var region := r as NavigationRegion3D
+		if multiplayer.is_server() and region.navigation_mesh and region.navigation_mesh.get_polygon_count() == 0:
+			region.bake_navigation_mesh(false)
+	if spawns.is_empty() and not random_spawns:
+		random_spawns = true
+	if patrol.is_empty():
+		patrol = spawns.duplicate()
+	var markers := get_tree().get_nodes_in_group("physics_prop")
+	markers.sort_custom(func(a, b): return String(a.get_path()) < String(b.get_path()))
+	props.spawn_from_markers(markers)
+	props.remember_homes()
+	return true
+
+func _random_nav_point() -> Vector3:
+	if nav_region == null:
+		return Vector3(0, 1, 0)
+	var m := nav_region.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(m) == 0:
+		NavigationServer3D.map_force_update(m)
+	return NavigationServer3D.map_get_random_point(m, 1, true)
+
+func pick_spawn(for_e: Node) -> Vector3:
+	var candidates: Array = []
+	if random_spawns:
+		for i in 12:
+			var p := _random_nav_point()
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.3, 0), p + Vector3(0, 2.2, 0), 1)
+			if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+				candidates.append(p + Vector3(0, 0.1, 0))
+	else:
+		candidates = spawns
+	if candidates.is_empty():
+		return spawns[0] if not spawns.is_empty() else Vector3(0, 1, 0)
+	var best: Vector3 = candidates[0]
+	var best_score := -1.0
+	for s in candidates:
+		var md := 60.0
+		for e in get_entities():
+			if e != for_e and e.alive:
+				md = minf(md, e.global_position.distance_to(s))
+		md += randf() * 8.0
+		if md > best_score:
+			best_score = md
+			best = s
+	return best
+
+func random_patrol_point() -> Vector3:
+	if random_spawns or patrol.is_empty():
+		return _random_nav_point()
+	return patrol[randi() % patrol.size()]
+
+# ---------------------------------------------------------------- per frame
+
+func _physics_process(delta: float) -> void:
+	_clock += delta
+	if Game.autotest != "" and Game.autotest_time > 0.0:
+		_test_t += delta
+		if _test_t > Game.autotest_time:
+			_print_test_summary()
+			get_tree().quit()
+	if not multiplayer.is_server():
+		return
+	_regen_t -= delta
+	if _regen_t <= 0.0:
+		_regen_t = 0.25
+		for e in get_entities():
+			if e.alive and e.health < 100.0 and _clock - e.last_hurt > REGEN_DELAY:
+				_all(&"cl_health", [String(e.name), minf(100.0, e.health + 12.0), false])
+			if e.alive and e.global_position.y < kill_height:
+				server_damage(String(e.name), 999.0, "", false, false, "Fell")
+
+func _print_test_summary() -> void:
+	print("[test] summary (%s, id %d):" % [Game.autotest, multiplayer.get_unique_id()])
+	for e in get_entities():
+		print("  %s (%s) lvl=%d k=%d d=%d alive=%s char=%s pos=%s" % [e.display_name, e.name, e.level, e.kills, e.deaths, e.alive, e.character.get_file(), e.global_position.snapped(Vector3(0.1, 0.1, 0.1))])
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		hud.toggle_pause()
+		return
+	if event is InputEventMouseButton and event.pressed and not hud.is_paused() \
+			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# ---------------------------------------------------------------- connection
+
+func _server_start() -> void:
+	var p1 := {"name": "P1", "peer": 1, "bot": false, "dname": Game.player_name,
+		"char": Game.resolve_character(Game.character), "pos": pick_spawn(null)}
+	var nbots := Game.bot_count
+	if Game.test_weapon_level >= 0:
+		p1["level"] = Game.test_weapon_level
+		nbots = mini(nbots, 3)
+	_server_spawn(p1)
+	Game.ensure_bot_roster(nbots)
+	for i in nbots:
+		var b: Dictionary = Game.bots[i]
+		var skill: int = b.get("skill", -1)
+		_server_spawn({"name": "B%d" % (i + 1), "peer": 1, "bot": true, "dname": String(b.get("name", "Bot%d" % (i + 1))),
+			"char": Game.resolve_character(String(b.get("character", "random"))),
+			"skill": Game.bot_skill if skill < 0 else skill, "pos": pick_spawn(null)})
+
+func _on_connected() -> void:
+	print("[net] connected as %d" % multiplayer.get_unique_id())
+	hud.center_message("LOADING MAP...", 30.0)
+	srv_hello.rpc_id(1)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_hello() -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	var info := _transfer.map_info(map_path_loaded)
+	cl_map_info.rpc_id(id, info)
+
+## Client: is the host's map available locally? If not, ask for it.
+@rpc("authority", "call_remote", "reliable")
+func cl_map_info(info: Dictionary) -> void:
+	var local := _transfer.find_local(info)
+	if local != "":
+		_finish_join(local)
+	else:
+		hud.center_message("DOWNLOADING MAP \"%s\"..." % info.get("name", "?"), 120.0)
+		srv_request_map.rpc_id(1)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_request_map() -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	var chunks := _transfer.pack_chunks(map_path_loaded)
+	for i in chunks.size():
+		cl_map_chunk.rpc_id(id, i, chunks.size(), chunks[i])
+
+@rpc("authority", "call_remote", "reliable")
+func cl_map_chunk(index: int, total: int, data: PackedByteArray) -> void:
+	var done := _transfer.receive_chunk(index, total, data)
+	hud.center_message("DOWNLOADING MAP... %d%%" % int(100.0 * (index + 1) / total), 120.0)
+	if done != "":
+		_finish_join(done)
+
+func _finish_join(path: String) -> void:
+	if not load_map(path):
+		return
+	hud.center_message("", 0.0)
+	request_join.rpc_id(1, Game.player_name, Game.resolve_character(Game.character))
+
+func _on_connection_failed() -> void:
+	_abort("Connection failed (%s:%d)" % [Game.join_ip, Game.port])
+
+func _on_server_disconnected() -> void:
+	_abort("Lost connection to host")
+
+func _on_peer_disconnected(id: int) -> void:
+	joined_peers.erase(id)
+	if leaving or not multiplayer.is_server():
+		return
+	var e := get_entity("P%d" % id)
+	if e:
+		var held: int = props.holder_of(String(e.name))
+		if held >= 0:
+			props.release(held)
+		_all(&"cl_feed", ["%s left" % e.display_name])
+		_all(&"cl_despawn", [String(e.name)])
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_join(pname: String, character: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	for e in get_entities():
+		cl_spawn.rpc_id(id, e.to_data())
+	if match_over:
+		cl_match_over.rpc_id(id, "")
+	joined_peers.append(id)
+	pname = pname.strip_edges().substr(0, 16)
+	if pname == "":
+		pname = "Player%d" % (id % 1000)
+	_server_spawn({"name": "P%d" % id, "peer": id, "bot": false, "dname": pname,
+		"char": Game.resolve_character(character), "pos": pick_spawn(null)})
+	_all(&"cl_feed", ["%s joined" % pname])
+
+func leave() -> void:
+	leaving = true
+	if multiplayer.multiplayer_peer and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var back := Game.return_scene if Game.return_scene != "" else "res://scenes/menu.tscn"
+	Game.return_scene = ""
+	Game.test_weapon_level = -1
+	get_tree().change_scene_to_file(back)
+
+func _abort(msg: String) -> void:
+	push_warning(msg)
+	Game.last_error = msg
+	if Game.autotest != "":
+		print("[test] abort: ", msg)
+		get_tree().quit(1)
+		return
+	call_deferred("leave")
+
+# ---------------------------------------------------------------- spawning
+
+func _server_spawn(data: Dictionary) -> void:
+	_all(&"cl_spawn", [data])
+
+@rpc("authority", "call_local", "reliable")
+func cl_spawn(data: Dictionary) -> void:
+	if entities.has_node(NodePath(String(data["name"]))):
+		return
+	var e: CharacterBody3D = PLAYER_SCENE.instantiate()
+	e.world = self
+	e.setup(data)
+	entities.add_child(e)
+	if e.is_local_human():
+		local_player = e
+		spec_cam.current = false
+
+@rpc("authority", "call_local", "reliable")
+func cl_despawn(ename: String) -> void:
+	var e := get_entity(ename)
+	if e:
+		if e == local_player:
+			local_player = null
+		e.queue_free()
+
+# ---------------------------------------------------------------- requests from players
+
+func _is_server_call() -> bool:
+	return multiplayer.is_server()
+
+func _sender_owns(aname: String) -> bool:
+	var a := get_entity(aname)
+	return a != null and not a.is_bot and a.peer_id == multiplayer.get_remote_sender_id()
+
+func request_damage(tname: String, dmg: float, aname: String, melee: bool, headshot: bool) -> void:
+	if multiplayer.is_server():
+		server_damage(tname, dmg, aname, melee, headshot)
+	else:
+		srv_damage.rpc_id(1, tname, dmg, aname, melee, headshot)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_damage(tname: String, dmg: float, aname: String, melee: bool, headshot: bool) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		server_damage(tname, clampf(dmg, 0.0, 400.0), aname, melee, headshot)
+
+## Props hit by hitscan / melee (explosive barrels, nudges).
+func request_prop_hit(index: int, dmg: float, dir: Vector3, aname: String) -> void:
+	if multiplayer.is_server():
+		_server_prop_hit(index, dmg, dir, aname)
+	else:
+		srv_prop_hit.rpc_id(1, index, dmg, dir, aname)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_prop_hit(index: int, dmg: float, dir: Vector3, aname: String) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_server_prop_hit(index, clampf(dmg, 0.0, 400.0), dir.normalized(), aname)
+
+func _server_prop_hit(index: int, dmg: float, dir: Vector3, aname: String) -> void:
+	var p: RigidBody3D = props.get_prop(index)
+	if p:
+		p.apply_central_impulse(dir * minf(dmg, 60.0) * 0.08 * p.mass)
+		props.damage_prop(index, dmg, aname)
+
+## Needles and grenades are simulated by the host.
+func request_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String) -> void:
+	if multiplayer.is_server():
+		_server_projectile(kind, aname, pos, dir, target)
+	else:
+		srv_projectile.rpc_id(1, kind, aname, pos, dir, target)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_server_projectile(kind, aname, pos, dir.normalized(), target)
+
+func _server_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String) -> void:
+	var a := get_entity(aname)
+	if a == null or not a.alive or match_over:
+		return
+	var w: WeaponData = a.weapon()
+	var vel := dir * w.projectile_speed
+	if kind != "needle":
+		vel += Vector3.UP * 2.5 + Vector3(a.velocity.x, 0, a.velocity.z) * 0.5
+	projectiles.server_spawn(kind, aname, w, pos, vel, target)
+
+## Gravity gun: action = grab | drop | launch | punt
+func request_gravity(action: String, aname: String, index: int, dir: Vector3) -> void:
+	if multiplayer.is_server():
+		_server_gravity(action, aname, index, dir)
+	else:
+		srv_gravity.rpc_id(1, action, aname, index, dir)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_gravity(action: String, aname: String, index: int, dir: Vector3) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_server_gravity(action, aname, index, dir.normalized())
+
+func _server_gravity(action: String, aname: String, index: int, dir: Vector3) -> void:
+	var a := get_entity(aname)
+	if a == null or not a.alive:
+		return
+	var w: WeaponData = a.weapon()
+	var held: int = props.holder_of(aname)
+	match action:
+		"grab":
+			if held < 0 and index >= 0 and not props.held.has(index):
+				var p: RigidBody3D = props.get_prop(index)
+				if p and p.global_position.distance_to(a.head.global_position) <= w.pull_range + 1.0:
+					props.grab(index, aname)
+		"drop":
+			if held >= 0:
+				props.release(held)
+		"launch":
+			if held >= 0:
+				props.launch(held, dir, w.launch_speed, aname)
+		"punt":
+			if index >= 0:
+				props.punt(index, dir, w.punt_impulse, aname)
+	_all(&"cl_gravity_fx", [aname, action])
+
+@rpc("authority", "call_local", "reliable")
+func cl_gravity_fx(aname: String, action: String) -> void:
+	var a := get_entity(aname)
+	if a:
+		a.on_gravity_fx(action)
+
+## Gravity gun punt on a player: knockback, no damage (as in HL2DM).
+func request_knockback(tname: String, vel: Vector3, aname: String) -> void:
+	if multiplayer.is_server():
+		_all(&"cl_knockback", [tname, vel])
+	else:
+		srv_knockback.rpc_id(1, tname, vel, aname)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_knockback(tname: String, vel: Vector3, aname: String) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_all(&"cl_knockback", [tname, vel.limit_length(20.0)])
+
+@rpc("authority", "call_local", "reliable")
+func cl_knockback(tname: String, vel: Vector3) -> void:
+	var e := get_entity(tname)
+	if e and e.is_sim():
+		e.velocity += vel
+
+# ---------------------------------------------------------------- server rules
+
+func server_explosion(pos: Vector3, dmg: float, radius: float, aname: String, label: String = "", fx: bool = true, color: Color = Color(1.0, 0.55, 0.15)) -> void:
+	if fx:
+		_all(&"cl_explosion", [pos, radius, color])
+	for e in get_entities():
+		if not e.alive:
+			continue
+		var d: float = (e.global_position + Vector3(0, 0.9, 0)).distance_to(pos)
+		if d < radius and has_los(pos + Vector3(0, 0.2, 0), e.global_position + Vector3(0, 1.0, 0)):
+			var amount := dmg * lerpf(1.0, 0.25, d / radius)
+			if String(e.name) == aname:
+				amount *= 0.5
+			server_damage(String(e.name), amount, aname, false, false, label)
+	for p in props.props:
+		var d: float = p.global_position.distance_to(pos)
+		if d < radius and d > 0.01:
+			p.apply_central_impulse((p.global_position - pos).normalized() * (1.0 - d / radius) * 12.0 * p.mass)
+			if p.get_meta("kind") == "explosive_barrel" and d < radius * 0.7:
+				props.damage_prop(p.get_meta("index"), 999.0, aname)
+
+func server_fx_impact(pos: Vector3, color: Color) -> void:
+	_all(&"cl_impact", [pos, color])
+
+func server_feed(text: String) -> void:
+	_all(&"cl_feed", [text])
+
+func server_damage(tname: String, dmg: float, aname: String, melee: bool, headshot: bool, label: String = "") -> void:
+	if match_over:
+		return
+	var t := get_entity(tname)
+	var a := get_entity(aname)
+	if t == null or not t.alive:
+		return
+	t.last_hurt = _clock
+	if t.is_bot and a and a != t and (t.bot_target == null or not is_instance_valid(t.bot_target)):
+		t.bot_target = a
+		t.bot_react_t = 0.3
+	var hp := maxf(0.0, t.health - dmg)
+	_all(&"cl_health", [tname, hp, true])
+	if hp <= 0.0:
+		_server_kill(t, a, melee, headshot, label)
+
+func _server_kill(t: Node, a: Node, melee: bool, headshot: bool, label: String) -> void:
+	t.deaths += 1
+	var held: int = props.holder_of(String(t.name))
+	if held >= 0:
+		props.release(held)
+	var wname := label if label != "" else "World"
+	var humiliation := false
+	var winner: Node = null
+	if a and a != t:
+		var aw: WeaponData = a.weapon()
+		if label == "":
+			wname = aw.display_name
+		a.kills += 1
+		var new_level: int = a.level
+		if melee and not aw.is_melee():
+			wname = "Melee"
+			humiliation = true
+			t.level = maxi(0, t.level - 1)
+		else:
+			new_level += 1
+			if new_level >= Weapons.count():
+				winner = a
+				new_level = Weapons.count() - 1
+		_all(&"cl_stats", [String(a.name), new_level, a.kills, a.deaths])
+	_all(&"cl_stats", [String(t.name), t.level, t.kills, t.deaths])
+	_all(&"cl_death", [String(t.name), String(a.name) if a else "", wname, headshot, humiliation])
+	if winner:
+		_server_match_over(winner)
+	else:
+		get_tree().create_timer(RESPAWN_TIME).timeout.connect(_server_respawn.bind(String(t.name)))
+
+func _server_respawn(ename: String) -> void:
+	var e := get_entity(ename)
+	if e == null or e.alive or match_over:
+		return
+	_all(&"cl_respawn", [ename, pick_spawn(e)])
+
+func _server_match_over(winner: Node) -> void:
+	match_over = true
+	projectiles.clear_all()
+	_all(&"cl_match_over", [winner.display_name])
+	get_tree().create_timer(MATCH_END_TIME).timeout.connect(_server_reset)
+
+func _server_reset() -> void:
+	if not multiplayer.is_server():
+		return
+	for e in get_entities():
+		_all(&"cl_stats", [String(e.name), 0, 0, 0])
+	_all(&"cl_match_reset", [])
+	for e in get_entities():
+		_all(&"cl_respawn", [String(e.name), pick_spawn(e)])
+
+func bot_find_target(bot: Node) -> Node:
+	var best: Node = null
+	var best_d := 1e9
+	var fwd: Vector3 = -bot.global_transform.basis.z
+	for e in get_entities():
+		if e == bot or not e.alive:
+			continue
+		var to: Vector3 = e.global_position - bot.global_position
+		var d := to.length()
+		if d > 70.0:
+			continue
+		if d > 8.0 and fwd.angle_to(Vector3(to.x, 0, to.z)) > deg_to_rad(80):
+			continue
+		if not has_los(bot.head.global_position, e.global_position + Vector3(0, 1.3, 0)):
+			continue
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+func has_los(from: Vector3, to: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+# ---------------------------------------------------------------- client events
+
+@rpc("authority", "call_local", "reliable")
+func cl_health(ename: String, hp: float, hurt: bool) -> void:
+	var e := get_entity(ename)
+	if e == null:
+		return
+	var was: float = e.health
+	e.health = hp
+	if hurt and e == local_player and hp < was:
+		hud.damage_flash()
+		Sfx.play(self, "hurt", e.global_position, 1.0, true, -6.0)
+
+@rpc("authority", "call_local", "reliable")
+func cl_stats(ename: String, lvl: int, k: int, d: int) -> void:
+	var e := get_entity(ename)
+	if e:
+		e.set_stats(lvl, k, d)
+
+@rpc("authority", "call_local", "reliable")
+func cl_death(vname: String, kname: String, wname: String, headshot: bool, humiliation: bool) -> void:
+	var v := get_entity(vname)
+	var k := get_entity(kname)
+	if v == null:
+		return
+	v.health = 0.0
+	v.die()
+	var kd: String = k.display_name if k else ""
+	hud.add_kill(kd, v.display_name, wname, headshot, humiliation)
+	if Game.autotest != "":
+		print("[kill] %s -> %s (%s)%s" % [kd, v.display_name, wname, " HS" if headshot else ""])
+	if v == local_player:
+		if k and k != v:
+			hud.center_message(("KILLED BY %s" % kd.to_upper() if kd != "" else "YOU DIED") + ("\nHUMILIATED - DEMOTED" if humiliation else ""), RESPAWN_TIME)
+		else:
+			hud.center_message("YOU DIED", RESPAWN_TIME)
+	elif k == local_player:
+		Sfx.play(self, "kill", k.global_position, 1.0, true, -4.0)
+		if humiliation:
+			hud.banner("HUMILIATION! %s DEMOTED" % v.display_name.to_upper())
+		elif not match_over:
+			hud.banner("+1  %s" % Weapons.get_weapon(k.level).display_name.to_upper())
+
+@rpc("authority", "call_local", "reliable")
+func cl_respawn(ename: String, pos: Vector3) -> void:
+	var e := get_entity(ename)
+	if e:
+		e.respawn_at(pos)
+
+@rpc("authority", "call_local", "reliable")
+func cl_feed(text: String) -> void:
+	hud.add_feed(text)
+
+@rpc("authority", "call_local", "reliable")
+func cl_match_over(winner_name: String) -> void:
+	match_over = true
+	if winner_name != "":
+		hud.center_message("%s WINS!" % winner_name.to_upper(), MATCH_END_TIME)
+	if Game.autotest != "":
+		print("[test] match over, winner: ", winner_name)
+
+@rpc("authority", "call_local", "reliable")
+func cl_match_reset() -> void:
+	match_over = false
+	hud.center_message("NEW MATCH", 2.0)
+
+@rpc("authority", "call_local", "reliable")
+func cl_explosion(pos: Vector3, radius: float, color: Color) -> void:
+	fx_explosion(pos, radius, color)
+
+@rpc("authority", "call_local", "unreliable")
+func cl_impact(pos: Vector3, color: Color) -> void:
+	fx_impact(pos, color)
+
+# ---------------------------------------------------------------- effects
+
+const MUZZLE_TEX := preload("res://myassets/weapons/basic guns/RetroWeaponsPack/FX/Textures/MuzzleFlash.png")
+
+func _fx_free(n: Node, t: float) -> void:
+	get_tree().create_timer(t).timeout.connect(n.queue_free)
+
+func fx_tracer(a: Vector3, b: Vector3, col: Color, thick: bool) -> void:
+	var length := a.distance_to(b)
+	if length < 0.5:
+		return
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	var w := 0.03 if thick else 0.012
+	bm.size = Vector3(w, w, minf(length, 6.0))
+	bm.material = Psx.unshaded(Color(col.r, col.g, col.b, 0.8))
+	mi.mesh = bm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fx_root.add_child(mi)
+	var dir := (b - a) / length
+	var up := Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT
+	mi.look_at_from_position(a + dir * minf(length, 6.0) * 0.5, b, up)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "global_position", b - dir * minf(length, 6.0) * 0.5, clampf(length / 250.0, 0.02, 0.15))
+	tw.tween_callback(mi.queue_free)
+
+## Muzzle flash sprite + light at the barrel. In first person it's drawn in the view-model world.
+func fx_flash(p: Vector3, col: Color, parent: Node3D = null) -> void:
+	var root: Node3D = parent if parent else fx_root
+	var s := Sprite3D.new()
+	s.texture = MUZZLE_TEX
+	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	s.pixel_size = 0.004 if parent == null else 0.0015
+	s.shaded = false
+	s.modulate = col.lightened(0.4)
+	s.rotation.z = randf() * TAU
+	root.add_child(s)
+	s.global_position = p
+	_fx_free(s, 0.05)
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = 2.0
+	l.omni_range = 4.0
+	fx_root.add_child(l)
+	l.global_position = p if parent == null else (local_player.head.global_position - local_player.head.global_transform.basis.z * 0.5 if local_player else p)
+	_fx_free(l, 0.05)
+
+func fx_impact(p: Vector3, col: Color = Color(0.9, 0.85, 0.6)) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.05
+	sm.height = 0.1
+	sm.radial_segments = 6
+	sm.rings = 3
+	sm.material = Psx.unshaded(col)
+	mi.mesh = sm
+	fx_root.add_child(mi)
+	mi.global_position = p
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE * 2.5, 0.12)
+	tw.tween_callback(mi.queue_free)
+
+func fx_explosion(p: Vector3, radius: float = 4.0, col: Color = Color(1.0, 0.55, 0.15)) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	sm.radial_segments = 12
+	sm.rings = 6
+	sm.material = Psx.unshaded(Color(col.r, col.g, col.b, 0.85))
+	mi.mesh = sm
+	fx_root.add_child(mi)
+	mi.global_position = p
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE * radius * 1.4, 0.25)
+	tw.parallel().tween_property(mi, "transparency", 1.0, 0.25)
+	tw.tween_callback(mi.queue_free)
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = 5.0
+	l.omni_range = radius * 2.5
+	fx_root.add_child(l)
+	l.global_position = p + Vector3(0, 0.5, 0)
+	_fx_free(l, 0.2)
+	Sfx.play(self, "boom", p, 1.0, false, 4.0)
+	if local_player and local_player.head.global_position.distance_to(p) < radius * 3.0:
+		local_player.add_shake(clampf(1.0 - local_player.head.global_position.distance_to(p) / (radius * 3.0), 0.0, 1.0) * 0.6)

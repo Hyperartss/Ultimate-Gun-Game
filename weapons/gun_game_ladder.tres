@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponLadder" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_ladder.gd" id="1_c3qmj"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_xv3gw"]
+[ext_resource type="Resource" path="res://weapons/data/pistol.tres" id="3_jo6fh"]
+[ext_resource type="Resource" path="res://weapons/data/smg.tres" id="4_xg2e4"]
+[ext_resource type="Resource" path="res://weapons/data/shotgun.tres" id="5_luqr0"]
+[ext_resource type="Resource" path="res://weapons/data/assault_rifle.tres" id="6_4wpfn"]
+[ext_resource type="Resource" path="res://weapons/data/needler.tres" id="7_y23by"]
+[ext_resource type="Resource" path="res://weapons/data/gravity_gun.tres" id="8_cbeir"]
+[ext_resource type="Resource" path="res://weapons/data/frag_grenade.tres" id="9_46laj"]
+[ext_resource type="Resource" path="res://weapons/data/plasma_grenade.tres" id="10_abink"]
+[ext_resource type="Resource" path="res://weapons/data/crowbar.tres" id="11_dfuqi"]
+[ext_resource type="Resource" path="res://weapons/data/energy_sword.tres" id="12_dmbs6"]
+
+[resource]
+script = ExtResource("1_c3qmj")
+weapons = Array[ExtResource("2_xv3gw")]([ExtResource("3_jo6fh"), ExtResource("4_xg2e4"), ExtResource("5_luqr0"), ExtResource("6_4wpfn"), ExtResource("7_y23by"), ExtResource("8_cbeir"), ExtResource("9_46laj"), ExtResource("10_abink"), ExtResource("11_dfuqi"), ExtResource("12_dmbs6")])

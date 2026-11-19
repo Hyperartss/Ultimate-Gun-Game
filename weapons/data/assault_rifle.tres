@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_4otbp"]
+[ext_resource type="PackedScene" path="res://weapons/models/assault_rifle_view.tscn" id="2_5sm7k"]
+[ext_resource type="PackedScene" path="res://weapons/models/assault_rifle_world.tscn" id="3_14sr4"]
+
+[resource]
+script = ExtResource("1_4otbp")
+display_name = "Assault Rifle"
+view_model = ExtResource("2_5sm7k")
+world_model = ExtResource("3_14sr4")
+damage = 28.0
+fire_rate = 10.0
+automatic = true
+spread = 1.8
+recoil = 0.9
+zoom_fov = 50.0
+bot_range = 16.0

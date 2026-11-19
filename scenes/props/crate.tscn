@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://materials/crate.tres" id="1_c2erc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yyq4m"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ou5ok"]
+material = ExtResource("1_c2erc")
+size = Vector3(0.9, 0.9, 0.9)
+
+[node name="Crate" type="RigidBody3D" unique_id=1704834590]
+collision_layer = 4
+collision_mask = 7
+mass = 15.0
+continuous_cd = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=382060209]
+shape = SubResource("BoxShape3D_yyq4m")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=721155498]
+mesh = SubResource("BoxMesh_ou5ok")

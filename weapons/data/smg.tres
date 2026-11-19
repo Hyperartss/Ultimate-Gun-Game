@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_sgrlh"]
+[ext_resource type="PackedScene" path="res://weapons/models/smg_view.tscn" id="2_jlgvq"]
+[ext_resource type="PackedScene" path="res://weapons/models/smg_world.tscn" id="3_c4wn5"]
+
+[resource]
+script = ExtResource("1_sgrlh")
+display_name = "SMG"
+view_model = ExtResource("2_jlgvq")
+world_model = ExtResource("3_c4wn5")
+damage = 22.0
+fire_rate = 13.0
+automatic = true
+spread = 2.6
+magazine = 32
+max_range = 70.0
+recoil = 0.6
+zoom_fov = 60.0
+sound_pitch = 1.25
+bot_range = 10.0

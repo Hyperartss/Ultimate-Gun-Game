@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world.gd" id="1_k0juu"]
+[ext_resource type="Script" path="res://scripts/props.gd" id="2_71j4m"]
+[ext_resource type="Script" path="res://scripts/projectiles.gd" id="3_qfnet"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="4_i7141"]
+
+[node name="World" type="Node3D" unique_id=1139362129]
+script = ExtResource("1_k0juu")
+
+[node name="MapSlot" type="Node3D" parent="." unique_id=409864192]
+
+[node name="Entities" type="Node3D" parent="." unique_id=109190492]
+
+[node name="FX" type="Node3D" parent="." unique_id=314486790]
+
+[node name="Props" type="Node3D" parent="." unique_id=983772758]
+script = ExtResource("2_71j4m")
+
+[node name="Projectiles" type="Node3D" parent="." unique_id=1020492829]
+script = ExtResource("3_qfnet")
+
+[node name="SpectatorCamera" type="Camera3D" parent="." unique_id=2055282253]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 22, 34)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=811785752]
+script = ExtResource("4_i7141")

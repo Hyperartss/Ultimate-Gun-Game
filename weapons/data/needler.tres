@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_rnsfa"]
+[ext_resource type="PackedScene" path="res://weapons/models/needler_view.tscn" id="2_6i5ui"]
+[ext_resource type="PackedScene" path="res://weapons/models/needler_world.tscn" id="3_d01mi"]
+
+[resource]
+script = ExtResource("1_rnsfa")
+display_name = "Needler"
+behavior = "needler"
+view_model = ExtResource("2_6i5ui")
+world_model = ExtResource("3_d01mi")
+damage = 9.0
+fire_rate = 8.6
+automatic = true
+magazine = 19
+reload_time = 2.4
+recoil = 0.3
+can_aim = false
+projectile_speed = 26.0
+homing = 3.5
+fallback_sound = "laser"
+sound_pitch = 1.9
+tracer_color = Color(1, 0.35, 0.9, 1)
+show_tracer = false
+bot_range = 18.0

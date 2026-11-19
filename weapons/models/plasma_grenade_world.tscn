@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_l1pen"]
+[ext_resource type="PackedScene" path="res://assets/weapons/props/plasma_grenade.glb" id="2_d0jm8"]
+
+[node name="PlasmaWorld" type="Node3D" unique_id=469482015 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_l1pen")
+muzzle = NodePath("Model/Muzzle")
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+
+[node name="Model" parent="." unique_id=697207606 instance=ExtResource("2_d0jm8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Muzzle" type="Marker3D" parent="Model" unique_id=282285874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_xctwh"]
+[ext_resource type="PackedScene" path="res://weapons/models/shotgun_view.tscn" id="2_j03wp"]
+[ext_resource type="PackedScene" path="res://weapons/models/shotgun_world.tscn" id="3_6ldti"]
+
+[resource]
+script = ExtResource("1_xctwh")
+display_name = "Pump Shotgun"
+view_model = ExtResource("2_j03wp")
+world_model = ExtResource("3_6ldti")
+damage = 14.0
+fire_rate = 1.1
+spread = 6.0
+ads_spread_mult = 0.7
+pellets = 9
+magazine = 6
+shell_reload = true
+max_range = 35.0
+recoil = 5.0
+zoom_fov = 65.0
+fallback_sound = "heavy"
+sound_pitch = 0.8
+bot_range = 7.0
