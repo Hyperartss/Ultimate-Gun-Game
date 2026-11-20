@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795133667
+::res://::1795136334
 README.md::TextFile::-1::1795132988::0::1::::<><><>0<>0<><>::
 ::res://assets/::1795123317
 ::res://assets/weapons/::1795123372
@@ -939,7 +939,7 @@ weapons.gd::GDScript::3912816076588881820::1795123625::0::1::::Weapons<>RefCount
 weapon_anim_profile.gd::GDScript::7835690452825674743::1795130381::0::1::::WeaponAnimProfile<>Resource<><>0<>0<><>::
 weapon_data.gd::GDScript::4952455507578018613::1795123623::0::1::::WeaponData<>Resource<><>0<>0<><>::
 weapon_ladder.gd::GDScript::520317486846907012::1795123624::0::1::::WeaponLadder<>Resource<><>0<>0<><>::
-weapon_model.gd::GDScript::1211420198810467793::1795130277::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
+weapon_model.gd::GDScript::1211420198810467793::1795135834::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
 world.gd::GDScript::4536108313284676655::1795125599::0::1::::<>Node3D<><>0<>0<><>::
 ::res://shaders/::1795123626
 psx_lit.gdshader::Shader::8332133566873729409::1795123626::0::1::::<><><>0<>0<><>::
@@ -957,8 +957,14 @@ retarget_setup.gd::GDScript::4388861419831727172::1795123630::0::1::::<>SceneTre
 ::res://tools/blender/::1795128213
 ::res://weapons/::1795128959
 gun_game_ladder.tres::Resource/WeaponLadder::-1::1795123674::0::1::::<><><>0<>0<><>::res://scripts/weapon_ladder.gd<>res://scripts/weapon_data.gd<>res://weapons/data/pistol.tres<>res://weapons/data/smg.tres<>res://weapons/data/shotgun.tres<>res://weapons/data/assault_rifle.tres<>res://weapons/data/needler.tres<>res://weapons/data/gravity_gun.tres<>res://weapons/data/frag_grenade.tres<>res://weapons/data/plasma_grenade.tres<>res://weapons/data/crowbar.tres<>res://weapons/data/energy_sword.tres
-::res://weapons/anim/::1795128959
-pistol.tres::Resource/WeaponAnimProfile::-1::1795130034::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
+::res://weapons/anim/::1795135686
+pistol.tres::Resource/WeaponAnimProfile::-1::1795134256::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
+shotgun.tres::Resource/WeaponAnimProfile::-1::1795135229::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
+smg.tres::Resource/WeaponAnimProfile::-1::1795135729::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
+::res://weapons/anim/_backup_before_arm_fix/::1795135686
+pistol.tres::Resource/WeaponAnimProfile::-1::1795135686::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
+shotgun.tres::Resource/WeaponAnimProfile::-1::1795135686::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
+smg.tres::Resource/WeaponAnimProfile::-1::1795135686::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
 ::res://weapons/data/::1795123674
 01_service_pistol.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
 02_magnum_revolver.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::

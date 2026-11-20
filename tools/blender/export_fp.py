@@ -115,6 +115,64 @@ def length_of(spec):
             n = max(n, int(round(a.frame_range[1])))
     return n
 
+# Pose/constraint state to start every clip from. Baking a clip leaves the rig on that clip's
+# last frame, so without this anything the next clip does not animate (constraint influences,
+# unkeyed bones) is inherited from the previous clip - which is what baked a dead-straight left
+# arm into the shotgun's draw even though that clip is fine on its own.
+SAVED_POSE = {}
+SAVED_CONS = {}
+
+
+def save_pose():
+    for o in objs.values():
+        if o.type != 'ARMATURE':
+            continue
+        SAVED_POSE[o.name] = {pb.name: (tuple(pb.location), tuple(pb.rotation_quaternion),
+                                        tuple(pb.rotation_euler), tuple(pb.scale))
+                              for pb in o.pose.bones}
+        SAVED_CONS[o.name] = {(pb.name, c.name): (c.influence, c.mute)
+                              for pb in o.pose.bones for c in pb.constraints}
+
+
+def restore_pose():
+    for o in objs.values():
+        if o.type != 'ARMATURE':
+            continue
+        bones = SAVED_POSE.get(o.name, {})
+        for pb in o.pose.bones:
+            v = bones.get(pb.name)
+            if v is not None:
+                pb.location, pb.rotation_quaternion, pb.rotation_euler, pb.scale = v
+        cons = SAVED_CONS.get(o.name, {})
+        for pb in o.pose.bones:
+            for c in pb.constraints:
+                v = cons.get((pb.name, c.name))
+                if v is not None:
+                    c.influence, c.mute = v
+
+
+# The left-hand IK control has two "Child Of" gun-parent constraints and the pack's clips animate
+# them inconsistently. arms_ReloadStep animates only "Child Of.001", so "Child Of" keeps the
+# default (1.0), the gun transform is applied twice, the control lands ~87 cm from the shoulder
+# and the IK chain bakes a dead-straight arm (the pump reload). Only that clip needs the fix.
+ARM_CONSTRAINT_FIX = {"arms_ReloadStep": {"Child Of": 0.0}}
+
+
+def apply_constraint_fix():
+    ad = arms.animation_data
+    if ad is None or ad.action is None:
+        return
+    fix = ARM_CONSTRAINT_FIX.get(ad.action.name)
+    if not fix:
+        return
+    pb = arms.pose.bones.get("ctrl_HandIK_l")
+    if pb is None:
+        return
+    for cname, value in fix.items():
+        c = pb.constraints.get(cname)
+        if c is not None:
+            c.influence = value
+
 # Materials: arms texture + flat colours for guns (pack textures missing).
 img = bpy.data.images.load(arms_tex)
 for o in bpy.data.objects:
@@ -213,11 +271,15 @@ fpm.matrix_world = Matrix.Translation(tip)
 fpm.matrix_basis = bone_world.inverted() @ Matrix.Translation(tip)
 fpm.matrix_parent_inverse = Matrix.Identity(4)
 
+save_pose()
+
 baked = {}  # anim -> {objkey: action}
 for anim, spec in T["anims"].items():
     for k, o in objs.items():
         set_layers(o, spec.get(k, []) or [None]) if spec.get(k) else clear_anim(o)
+    restore_pose()
     end = max(2, length_of(spec))
+    apply_constraint_fix()
     scn.frame_start, scn.frame_end = 1, end
     result = {}
     for k, o in objs.items():
