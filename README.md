@@ -173,10 +173,10 @@ scripts/
   map_editor.gd      the map editor
   customize.gd       the customization screen
   menu.gd, hud.gd
-scenes/              menu, customize, map_editor, world, player, props, maps/test_yard
+scenes/              menu, customize, map_editor, world, player, props, maps/dust2
 weapons/             ladder + WeaponData .tres + view/world model scenes
 assets/weapons/      baked FP/TP weapon glbs and prop models
-tools/build_assets.gd          regenerates materials, weapon scenes, .tres, scenes, test map
+tools/build_assets.gd          regenerates materials, weapon scenes, .tres, scenes
 tools/retarget_setup.gd        writes retarget import settings for animation/character files
 tools/blender/                 Blender scripts used to bake the FP animations
 ```

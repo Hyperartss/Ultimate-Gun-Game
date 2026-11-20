@@ -2,7 +2,7 @@
 ## godot --headless --path . --script tools/check_maps.gd
 extends SceneTree
 
-const MAPS := ["beaver_creek", "snark_pit", "ratrace", "dust2", "ice_fields"]
+const MAPS := ["beaver_creek", "snark_pit", "dust2"]
 
 var _done := false
 

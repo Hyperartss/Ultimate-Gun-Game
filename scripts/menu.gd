@@ -5,6 +5,9 @@ var name_edit: LineEdit
 var bots_spin: SpinBox
 var skill_opt: OptionButton
 var map_opt: OptionButton
+var audio_opt: OptionButton
+var audio_devices: Array = []
+var vol_slider: HSlider
 var ip_edit: LineEdit
 var port_edit: LineEdit
 var status: Label
@@ -62,6 +65,31 @@ func _ready() -> void:
 	map_opt = OptionButton.new()
 	_fill_maps()
 	vb.add_child(_row("Map", map_opt))
+
+	audio_devices = AudioServer.get_output_device_list()
+	audio_opt = OptionButton.new()
+	for d in audio_devices:
+		audio_opt.add_item(_device_label(d))
+	audio_opt.selected = maxi(audio_devices.find(Game.audio_device), 0)
+	audio_opt.item_selected.connect(_pick_device)
+	var aud := HBoxContainer.new()
+	aud.add_theme_constant_override("separation", 8)
+	audio_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	aud.add_child(audio_opt)
+	var test := Button.new()
+	test.text = "TEST"
+	test.pressed.connect(func() -> void: Sfx.play(self, "heavy", Vector3.ZERO, 1.0, true, 0.0))
+	aud.add_child(test)
+	vb.add_child(_row("Audio out", aud))
+	vol_slider = HSlider.new()
+	vol_slider.min_value = -30
+	vol_slider.max_value = 6
+	vol_slider.step = 1
+	vol_slider.value = Game.audio_db
+	vol_slider.value_changed.connect(func(v: float) -> void:
+		Game.audio_db = v
+		AudioServer.set_bus_volume_db(0, v))
+	vb.add_child(_row("Volume (dB)", vol_slider))
 	vb.add_child(_spacer(6))
 
 	vb.add_child(_button("PLAY OFFLINE (BOTS)", _play_solo))
@@ -122,6 +150,21 @@ func _fill_maps() -> void:
 		map_opt.add_item(maps[i]["name"])
 		if maps[i]["path"] == Game.map_path:
 			map_opt.selected = i
+
+## "plughw:CARD=Generic,DEV=0;HD-Audio Generic, ALCS1200A Analog\nHardware device..." -> the
+## readable part, so the list is usable.
+func _device_label(d: String) -> String:
+	var s := d.split("\n")[0]
+	if s.contains(";"):
+		s = s.split(";")[1]
+	return s.strip_edges()
+
+func _pick_device(i: int) -> void:
+	if i < 0 or i >= audio_devices.size():
+		return
+	Game.audio_device = audio_devices[i]
+	AudioServer.set_output_device(Game.audio_device)
+	Sfx.play(self, "heavy", Vector3.ZERO, 1.0, true, 0.0)
 
 func _spacer(h: int) -> Control:
 	var c := Control.new()

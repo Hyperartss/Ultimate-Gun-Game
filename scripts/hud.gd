@@ -54,6 +54,24 @@ class Crosshair extends Control:
 
 func _ready() -> void:
 	layer = 2
+	# corner vignette, under the HUD so it never draws over the crosshair or menus
+	var vig := ColorRect.new()
+	vig.name = "Vignette"
+	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vmat := ShaderMaterial.new()
+	vmat.shader = preload("res://shaders/vignette.gdshader")
+	vig.material = vmat
+	add_child(vig)
+	# dither + grain over the 3D view only (under the HUD), so gradients never read as smooth
+	var grit := ColorRect.new()
+	grit.name = "Grit"
+	grit.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gmat := ShaderMaterial.new()
+	gmat.shader = preload("res://shaders/grit.gdshader")
+	grit.material = gmat
+	add_child(grit)
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE

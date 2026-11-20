@@ -14,6 +14,7 @@ extends Node3D
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const CustomMap := preload("res://scripts/custom_map.gd")
 const MapTransfer := preload("res://scripts/map_transfer.gd")
+const MapLighting := preload("res://scripts/lighting.gd")
 
 const RESPAWN_TIME := 3.0
 const REGEN_DELAY := 4.0
@@ -131,6 +132,11 @@ func load_map(path: String) -> bool:
 		map = ps.instantiate()
 	map_path_loaded = path
 	map_slot.add_child(map)
+	if not Game.is_custom_map(path):
+		# editor maps carry their own lighting settings; scene maps get the game's look
+		var root := map as Node3D
+		if root:
+			MapLighting.apply(root)
 	random_spawns = String(map.get_meta("spawn_mode", "placed")) == "random"
 	kill_height = float(map.get_meta("kill_height", -40.0))
 	spawns.clear()
@@ -157,6 +163,9 @@ func load_map(path: String) -> bool:
 	markers.sort_custom(func(a, b): return String(a.get_path()) < String(b.get_path()))
 	props.spawn_from_markers(markers)
 	props.remember_homes()
+	# Barrels and crates are spawned here rather than authored in the map, so they need the same
+	# flat, specular-free shading the map itself got.
+	MapLighting.flatten(props)
 	return true
 
 ## Polygon centres of the largest connected piece of the baked navmesh. Imported maps bake into
@@ -312,7 +321,7 @@ func _physics_process(delta: float) -> void:
 				server_damage(String(e.name), 999.0, "", false, false, "Fell")
 
 func _print_test_summary() -> void:
-	print("[test] summary (%s, id %d): props=%d nav_points=%d" % [Game.autotest, multiplayer.get_unique_id(), props.props.size(), _nav_points.size()])
+	print("[test] summary (%s, id %d): props=%d nav_points=%d sfx=%d" % [Game.autotest, multiplayer.get_unique_id(), props.props.size(), _nav_points.size(), Sfx.plays])
 	for e in get_entities():
 		print("  %s (%s) lvl=%d k=%d d=%d alive=%s char=%s pos=%s" % [e.display_name, e.name, e.level, e.kills, e.deaths, e.alive, e.character.get_file(), e.global_position.snapped(Vector3(0.1, 0.1, 0.1))])
 

@@ -4,6 +4,9 @@ extends RefCounted
 
 const RATE := 11025
 static var _cache := {}
+## How many sounds have been started this session (shown in the autotest summary, handy when the
+## machine's audio output is the thing that's silent rather than the game).
+static var plays := 0
 
 static func get_stream(kind: String) -> AudioStreamWAV:
 	if _cache.has(kind):
@@ -18,11 +21,12 @@ static func play(parent: Node, kind: String, pos: Vector3, pitch: float = 1.0, f
 static func play_stream(parent: Node, stream: AudioStream, pos: Vector3, pitch: float = 1.0, flat: bool = false, volume_db: float = 0.0) -> void:
 	if parent == null or not parent.is_inside_tree() or stream == null:
 		return
+	plays += 1
 	if flat:
 		var a := AudioStreamPlayer.new()
 		a.stream = stream
 		a.pitch_scale = pitch * randf_range(0.95, 1.05)
-		a.volume_db = volume_db - 4.0
+		a.volume_db = volume_db
 		a.finished.connect(a.queue_free)
 		parent.add_child(a)
 		a.play()
@@ -31,8 +35,9 @@ static func play_stream(parent: Node, stream: AudioStream, pos: Vector3, pitch: 
 		a3.stream = stream
 		a3.pitch_scale = pitch * randf_range(0.95, 1.05)
 		a3.volume_db = volume_db
-		a3.unit_size = 6.0
-		a3.max_distance = 140.0
+		# Loud enough to read as a firefight across the map instead of a whisper at 5 m.
+		a3.unit_size = 11.0
+		a3.max_distance = 220.0
 		a3.finished.connect(a3.queue_free)
 		parent.add_child(a3)
 		a3.global_position = pos

@@ -95,10 +95,7 @@ func setup(path: String) -> bool:
 	add_child(weapon_socket)
 	_socket_bone = skeleton.find_bone(weapon_bone)
 	if _socket_bone < 0:
-		for n in ["RightHand", "mixamorig_RightHand", "Hand.R", "hand_r", "Bip01_R_Hand"]:
-			_socket_bone = skeleton.find_bone(n)
-			if _socket_bone >= 0:
-				break
+		_socket_bone = _find_bone(["RightHand", "mixamorig_RightHand", "Hand.R", "hand_r", "Bip01_R_Hand"])
 	if _socket_bone < 0:
 		push_warning("Character has no '%s' bone - holding the weapon in front of the body." % weapon_bone)
 		weapon_socket.position = Vector3(0.25, 1.15, -0.3)
@@ -130,6 +127,7 @@ func _build_placeholder() -> void:
 	add_child(model)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.75, 0.7, 0.62)
+	_flatten(mat)
 	var body := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()
 	cap.radius = 0.28
@@ -171,8 +169,16 @@ func _apply_texture(path: String) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = tex
 	mat.roughness = 0.9
+	_flatten(mat)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_override = mat
+
+## Bots are shaded like the level: matte, hard diffuse falloff, no specular highlight.
+static func _flatten(mat: StandardMaterial3D) -> void:
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat.metallic_specular = 0.0
+	mat.roughness = 1.0
+	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT
 
 func get_weapon_socket() -> Node3D:
 	return weapon_socket if weapon_socket else self
@@ -205,9 +211,38 @@ func set_hold(hold: StringName) -> void:
 
 func set_aim_pitch(pitch: float) -> void:
 	if anim_tree:
-		anim_tree.set("parameters/aim_pitch/blend_position", clampf(pitch / 1.1, -1.0, 1.0))
+		# Only part of the pitch goes to the clips (the aim_down clip folds the whole body over);
+		# the aim modifier turns the rest of the way onto the shot.
+		anim_tree.set("parameters/aim_pitch/blend_position", clampf(pitch / 1.8, -1.0, 1.0))
 	if aim_mod:
 		aim_mod.pitch = 0.0 if _hold == &"gun" else pitch * 0.5
+	if _hold == &"gun" and not _dead:
+		_calibrate_aim()
+
+## World-space direction the character is shooting in; the gun is turned onto it.
+func set_aim_world_dir(dir: Vector3) -> void:
+	if aim_mod:
+		aim_mod.target_world = dir if not _dead else Vector3.ZERO
+
+## Learns where the barrel sits inside the hand bone, so the aim modifier can turn the character
+## exactly onto its shots. Everything is measured from the weapon's own transforms (muzzle in
+## gun space, gun in socket space), so it does not depend on the pose the aim modifier applies
+## and never goes stale while a hold clip is still blending or the weapon animates.
+func _calibrate_aim() -> void:
+	if skeleton == null or aim_mod == null or not is_inside_tree():
+		return
+	aim_mod.hand_bone = _socket_bone
+	var gun: Node = weapon_socket.get_child(0) if weapon_socket and weapon_socket.get_child_count() > 0 else null
+	if not (gun is WeaponModel) or _socket_bone < 0:
+		aim_mod.enabled = false
+		return
+	var wm := gun as WeaponModel
+	var muzzle := wm.global_transform.affine_inverse() * wm.get_muzzle_position()
+	if muzzle.length() < 0.01:
+		aim_mod.enabled = false
+		return
+	aim_mod.barrel_local = (weapon_offset.basis * wm.transform.basis * muzzle.normalized()).normalized()
+	aim_mod.enabled = true
 
 ## local_vel: velocity in the character's local frame (x = right, z = back).
 func update_locomotion(local_vel: Vector3, on_floor: bool, crouching: bool, sprinting: bool) -> void:
@@ -292,6 +327,15 @@ func set_bone_source(src: Object) -> void:
 	if bone_mod:
 		bone_mod.source = src
 
+func _find_bone(names: Array) -> int:
+	if skeleton == null:
+		return -1
+	for n in names:
+		var i := skeleton.find_bone(String(n))
+		if i >= 0:
+			return i
+	return -1
+
 func bone_names() -> PackedStringArray:
 	var out := PackedStringArray()
 	if skeleton:
@@ -304,6 +348,10 @@ func slot_length(slot: String) -> float:
 
 func die() -> bool:
 	_dead = true
+	if aim_mod:
+		# the corpse plays its death clip untouched
+		aim_mod.enabled = false
+		aim_mod.target_world = Vector3.ZERO
 	if anim_tree == null:
 		return false
 	anim_tree.set("parameters/action/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)

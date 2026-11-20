@@ -5,6 +5,33 @@
 class_name WeaponModel
 extends Node3D
 
+static var _body_tex: ImageTexture
+
+## The RetroWeapons pack ships a diffuse map per gun, but its glTF export drops them: the
+## material references nothing, so every gun body rendered as one flat slab of the material's
+## grey. Keyed by the FBX material name ("Pistol_01_MI" -> "Pistol_01").
+const PACK_ALBEDO := {
+	"Pistol_01": "res://myassets/weapons/basic guns/RetroWeaponsPack/Guns/Pistol_01/Textures/Pistol_01_Albedo.png",
+	"Rifle_01": "res://myassets/weapons/basic guns/RetroWeaponsPack/Guns/Rifle_01/Textures/Rifle_01_Albedo.png",
+	"Shotgun_01": "res://myassets/weapons/basic guns/RetroWeaponsPack/Guns/Shotgun_01/Textures/Shotgun_01_Albedo.png",
+	"SMG_01": "res://myassets/weapons/basic guns/RetroWeaponsPack/Guns/SMG_01/Textures/SMG_01_Albedo.png",
+	"Projectiles": "res://myassets/weapons/basic guns/RetroWeaponsPack/Guns/AdditionalMeshes/Projectiles/Texture/Projectiles_Albedo.png",
+}
+
+const FINGER_BONES := ["index", "middle", "ring", "pinky", "thumb"]
+
+## Gun finishes. Only surfaces with no map in the pack use these: tints are multiplied by the
+## grain (mean ~0.74), so parts that would otherwise all be the same grey stay distinguishable.
+const METAL_TINTS := [
+	Color(0.74, 0.76, 0.78),   # bright steel
+	Color(0.52, 0.56, 0.62),   # cold blued steel
+	Color(0.58, 0.5, 0.38),    # desert tan
+	Color(0.46, 0.5, 0.4),     # olive drab
+	Color(0.4, 0.42, 0.45),    # plain gunmetal
+	Color(0.62, 0.42, 0.32),   # worn copper
+	Color(0.44, 0.47, 0.5),    # parkerised
+]
+
 signal action_finished(action: StringName)
 
 @export var anim_player: AnimationPlayer
@@ -17,7 +44,7 @@ signal action_finished(action: StringName)
 @export var anim_map: Dictionary = {}
 ## Base loops that should repeat.
 @export var loop_states: PackedStringArray = ["idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk"]
-@export var blend_time := 0.12
+@export var blend_time := 0.2
 ## Adds procedural bob/sway when walking (turn off if the animations already have it).
 @export var procedural_bob := false
 ## Nodes shown only while the weapon is "loaded" (e.g. a grenade in hand), hidden after throwing.
@@ -27,6 +54,7 @@ var _base := &"idle"
 var _busy := &""
 
 # --- animation profile layer (see WeaponAnimProfile / the Animation Editor)
+var _locks: Array[GripLock] = []
 var _orig := Transform3D.IDENTITY
 var _orig_map := {}
 var _rest := [Vector3.ZERO, Vector3.ZERO, 1.0]
@@ -50,12 +78,113 @@ var _bone_out := {}       # final: bone -> [pos, Quaternion]  (read by BoneOffse
 ## When true the editor drives the pose (editor_pose) and nothing advances on its own.
 var editor_mode := false
 
+## The gun meshes in this pack ship with flat-colour materials: only the arms have an albedo
+## texture, so the weapon itself read as one solid slab. Give those surfaces the tiled metal
+## grain (the pack's colour stays as a tint) instead of inventing new art per weapon.
+## The hands' albedo is one flat peach image, so in this bright flat grade they came out as the
+## brightest, smoothest thing on screen. Pull them down a little to sit in the scene's values.
+func _tint_hands() -> void:
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			if not (m is StandardMaterial3D):
+				continue
+			var s := m as StandardMaterial3D
+			if s.albedo_texture == null or not s.albedo_texture.resource_path.contains("Arms"):
+				continue
+			if s.albedo_color.is_equal_approx(Color.WHITE):
+				s.albedo_color = Color(0.82, 0.8, 0.78)
+
+func _texture_gun_bodies() -> void:
+	var seen := {}
+	var tint := _body_tint()
+	for n in find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		_texture_body_mat(mi.material_override, seen, tint)
+		for i in mi.mesh.get_surface_count():
+			_texture_body_mat(mi.mesh.surface_get_material(i), seen, tint)
+
+## Stable finish per weapon: first-person and third-person scenes of the same gun hash the same,
+## because the _view/_world suffix is dropped before hashing.
+func _body_tint() -> Color:
+	var key := get_scene_file_path().get_file().get_basename()
+	key = key.trim_suffix("_view").trim_suffix("_world")
+	if key == "":
+		key = String(name)
+	return METAL_TINTS[absi(key.hash()) % METAL_TINTS.size()]
+
+func _texture_body_mat(m: Material, seen: Dictionary, tint: Color) -> void:
+	if m == null or not (m is StandardMaterial3D):
+		return
+	var id := m.get_instance_id()
+	if seen.has(id):
+		return
+	seen[id] = true
+	var s := m as StandardMaterial3D
+	if s.albedo_texture != null or s.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+		return
+	var tex := pack_albedo(String(s.resource_name))
+	if tex != null:
+		# real diffuse map: keep the UVs as the model authored them (no tiling), and drop the
+		# pack's metallic so the map's own shading survives this flat, sky-lit grade.
+		s.albedo_texture = tex
+		s.albedo_color = Color.WHITE
+		s.metallic = 0.0
+		s.roughness = 0.85
+		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		return
+	# no map for this surface: the pack ships these parts as a metal, and with a high metallic
+	# factor the sky reflection swallows the diffuse colour, which is exactly why they read as
+	# one solid slab. Keep only a hint of metal so the grain (and the part's own colour) shows.
+	s.albedo_texture = _body_texture()
+	s.albedo_color = Color(tint.r, tint.g, tint.b, s.albedo_color.a)
+	s.metallic = 0.0
+	s.roughness = 0.85
+	s.uv1_scale = s.uv1_scale * 5.0
+
+## The pack's diffuse map for this material, if it ships one (cached by the resource loader).
+static func pack_albedo(mat_name: String) -> Texture2D:
+	for key in PACK_ALBEDO:
+		if mat_name.begins_with(key):
+			return load(PACK_ALBEDO[key]) as Texture2D
+	return null
+
+## Worn steel, built once: isotropic grain with a few brighter scratches, so the gun bodies stop
+## being one flat slab of colour without turning into stripes along the mesh's UV seams.
+static func _body_texture() -> ImageTexture:
+	if _body_tex != null:
+		return _body_tex
+	var size := 64
+	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20251120
+	for y in size:
+		for x in size:
+			var v := 0.74 + (rng.randf() - 0.5) * 0.16
+			if rng.randf() < 0.01:
+				v = minf(1.0, v + 0.12)
+			img.set_pixel(x, y, Color(v, v, v))
+	# a couple of darker pits so the grain has some depth
+	for i in 14:
+		var px := rng.randi_range(0, size - 1)
+		var py := rng.randi_range(0, size - 1)
+		img.set_pixel(px, py, Color(0.58, 0.58, 0.58))
+	_body_tex = ImageTexture.create_from_image(img)
+	return _body_tex
+
 func _enter_tree() -> void:
 	if _orig_map.is_empty():
 		_orig = transform
 		_orig_map = anim_map.duplicate()
 
 func _ready() -> void:
+	_texture_gun_bodies()
+	_tint_hands()
 	if muzzle == null:
 		muzzle = find_child("Muzzle*", true, false) as Node3D
 	if anim_player == null:
@@ -67,6 +196,7 @@ func _ready() -> void:
 				anim_player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 		anim_player.animation_finished.connect(_on_finished)
 	_ensure_bone_modifiers()
+	_lock_fingers()
 	if editor_mode:
 		return
 	if not play_action(&"draw"):
@@ -271,6 +401,48 @@ func _apply_offset() -> void:
 func get_bone_offsets() -> Dictionary:
 	return _bone_out
 
+## Pins the fingers to the idle clip's grip. The pack's walk/sprint clips hold the hand open,
+## so blending between base loops made the fingers snap through ~170 degrees.
+func _lock_fingers() -> void:
+	if anim_player == null:
+		return
+	var clip := _clip(&"idle")
+	if clip == &"" or not anim_player.has_animation(clip):
+		return
+	var anim := anim_player.get_animation(clip)
+	var poses := {}
+	for t in anim.get_track_count():
+		# rotations only: see GripLock. The clips never key a finger's position, so writing
+		# one at all would collapse the finger chain onto its parent and wreck the hand.
+		if anim.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+			continue
+		var bone := String(anim.track_get_path(t)).get_slice(":", 1)
+		var is_finger := false
+		for k in FINGER_BONES:
+			if bone.contains(k):
+				is_finger = true
+				break
+		if not is_finger:
+			continue
+		poses[bone] = anim.track_get_key_value(t, 0)
+	if poses.is_empty():
+		return
+	for sk in find_children("*", "Skeleton3D", true, false):
+		var skel := sk as Skeleton3D
+		var usable := {}
+		for b in poses:
+			if skel.find_bone(String(b)) >= 0:
+				usable[b] = poses[b]
+		if usable.is_empty():
+			continue
+		var lock := GripLock.new()
+		lock.name = "GripLock"
+		lock.bones = usable
+		skel.add_child(lock)
+		# before BoneOffsetModifier, so profile finger offsets still land on top of the grip
+		skel.move_child(lock, 0)
+		_locks.append(lock)
+
 ## Every skeleton in this model gets a modifier that applies bone offsets keyed as "<path>:<bone>".
 func _ensure_bone_modifiers() -> void:
 	for sk in find_children("*", "Skeleton3D", true, false):
@@ -299,6 +471,8 @@ func bone_names() -> PackedStringArray:
 ## Editor: show `action` frozen at time t (clip time). Pass a profile to preview unsaved edits.
 func editor_pose(action: StringName, t: float, p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> void:
 	editor_mode = true
+	for l in _locks:
+		l.enabled = false
 	apply_profile(p, fp, base_alias)
 	_apply_rest(String(action))
 	var key := action

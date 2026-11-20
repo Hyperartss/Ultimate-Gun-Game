@@ -106,7 +106,7 @@ func _update_held(delta: float) -> void:
 		p.sleeping = false
 
 func _radius(p: RigidBody3D) -> float:
-	return 0.6 if p.get_meta("kind") == "crate" else 0.45
+	return 0.7 if p.get_meta("kind") == "crate" else 0.5
 
 func holder_of(entity_name: String) -> int:
 	for i in held:

@@ -594,7 +594,9 @@ func _map() -> void:
 		props.add_child(m)
 		m.add_to_group("physics_prop", true)
 	_own(root, root)
-	_save_scene(root, "res://scenes/maps/test_yard.tscn")
+	# test_yard was removed from the game; the builder stays for the props it exercises but no
+	# longer writes that scene.
+	# _save_scene(root, "res://scenes/maps/test_yard.tscn")
 	root.queue_free()
 
 func _world() -> void:

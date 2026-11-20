@@ -1,23 +1,23 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795146678
-README.md::TextFile::-1::1795132988::0::1::::<><><>0<>0<><>::
+::res://::1795194099
+README.md::TextFile::-1::1795157664::0::1::::<><><>0<>0<><>::
 ::res://assets/::1795145791
-::res://assets/maps/::1795146019
+::res://assets/maps/::1795153578
 beaver_creek.glb::PackedScene::824811349739446853::1795146010::1795146017::1::::<><><>0<>0<>d456812a33bd3f6176b00610320a4bf9<>res://.godot/imported/beaver_creek.glb-0e582fe00d4abe2a1db134aa65222dc1.scn::uid://y1lpylow6ho0::::res://assets/maps/beaver_creek_beavercreek cliffs.png<>uid://bjycxgu41gm8w::::res://assets/maps/beaver_creek_beavercreek boulder.png<>uid://bwlueoj1i3s0h::::res://assets/maps/beaver_creek_beavercreek ground.png<>uid://bcvcceaccmneq::::res://assets/maps/beaver_creek_metal panels generic.png<>uid://2ex06cry47hd::::res://assets/maps/beaver_creek_beavercreek bridge.png<>uid://c5gorhy1cjgvp::::res://assets/maps/beaver_creek_beaver ladder.png<>uid://fhl6r5en5ipr::::res://assets/maps/beaver_creek_metal flat generic.png<>uid://b2xftbm8j24a0::::res://assets/maps/beaver_creek_metal strips narrow ext.png<>uid://xo15jjfr82g5::::res://assets/maps/beaver_creek_metal panels generic ext.png<>uid://basok4knr4u5e::::res://assets/maps/beaver_creek_metal panels ext unearthed.png<>uid://cnyw5nun8n87j::::res://assets/maps/beaver_creek_metal strips wide.png<>uid://0qxwwu3y2c3u::::res://assets/maps/beaver_creek_lights small strips.png<>uid://6p3q7cnt5csb::::res://assets/maps/beaver_creek_beavercreek_flow.png<>uid://dnf5itwg5ypx7::::res://assets/maps/beaver_creek_c10_inv.png
-beaver_creek_beaver ladder.png::CompressedTexture2D::6891773745369758105::1795146016::1795146016::1::::<><><>0<>0<>52fa9611bed5ab90a06f233eff2e3b91<>res://.godot/imported/beaver_creek_beaver ladder.png-d01b78f6d0cc5a79abd098b03a66ca77.ctex::
-beaver_creek_beavercreek boulder.png::CompressedTexture2D::3067828197166984728::1795146016::1795146016::1::::<><><>0<>0<>22057333c7abe8cf1631d8edb60a5afd<>res://.godot/imported/beaver_creek_beavercreek boulder.png-f5ab26695c24e434c299065b0b862342.ctex::
-beaver_creek_beavercreek bridge.png::CompressedTexture2D::1904799057043479161::1795146016::1795146016::1::::<><><>0<>0<>f44e72ec3b0798dc7d2c2e7560c02d80<>res://.godot/imported/beaver_creek_beavercreek bridge.png-55c4daf79e9eb898cc42935965a0856f.ctex::
-beaver_creek_beavercreek cliffs.png::CompressedTexture2D::1738902020967310313::1795146016::1795146016::1::::<><><>0<>0<>d3c89eca530dec1c15ac1234a3ff4914<>res://.godot/imported/beaver_creek_beavercreek cliffs.png-646708c5c204ae7bc616b3820cb1f018.ctex::
-beaver_creek_beavercreek ground.png::CompressedTexture2D::3954505632478695553::1795146016::1795146016::1::::<><><>0<>0<>8ddd8ce372f9533c4711565f4be7d1a2<>res://.godot/imported/beaver_creek_beavercreek ground.png-7effe681248be140eaf8775b9e79edef.ctex::
-beaver_creek_beavercreek_flow.png::CompressedTexture2D::2208550152043886253::1795146016::1795146016::1::::<><><>0<>0<>3b216e37a397754e528b67a4807b0237<>res://.godot/imported/beaver_creek_beavercreek_flow.png-a6e3645f4c5eaa7bed0f9f86cd280b5e.ctex::
-beaver_creek_c10_inv.png::CompressedTexture2D::8083875735521270090::1795146016::1795146016::1::::<><><>0<>0<>d377baa835f24993f2996a7c12e63262<>res://.godot/imported/beaver_creek_c10_inv.png-9ab8f3da2df823b7a167d096300eac35.ctex::
-beaver_creek_lights small strips.png::CompressedTexture2D::1789188101030422316::1795146016::1795146016::1::::<><><>0<>0<>4995003cde5eef01afe070467cf8b488<>res://.godot/imported/beaver_creek_lights small strips.png-5618a836b9743cd23f4c9bb509175907.ctex::
-beaver_creek_metal flat generic.png::CompressedTexture2D::366119048441451119::1795146016::1795146016::1::::<><><>0<>0<>33f6104386d60b613d30ad359d71f1c6<>res://.godot/imported/beaver_creek_metal flat generic.png-81f7eb77ca255b9437addd81d226043f.ctex::
-beaver_creek_metal panels ext unearthed.png::CompressedTexture2D::2424448918343697000::1795146016::1795146016::1::::<><><>0<>0<>a9e2ca9f28ad179edbd8a569286881fb<>res://.godot/imported/beaver_creek_metal panels ext unearthed.png-340dde64411da1d2d3a0ddbecbcbeb94.ctex::
-beaver_creek_metal panels generic ext.png::CompressedTexture2D::1644877394725270990::1795146016::1795146016::1::::<><><>0<>0<>ab489b5444ec437d86c5e1e2efb2de85<>res://.godot/imported/beaver_creek_metal panels generic ext.png-fe013bcb4e8b95dfe98abe86712a2760.ctex::
-beaver_creek_metal panels generic.png::CompressedTexture2D::2570275519565194764::1795146016::1795146016::1::::<><><>0<>0<>0c5de4b8619d64782af56bc44578a920<>res://.godot/imported/beaver_creek_metal panels generic.png-a02cd75964880844fc33f8eb84eda0cf.ctex::
-beaver_creek_metal strips narrow ext.png::CompressedTexture2D::4329337737884869525::1795146016::1795146016::1::::<><><>0<>0<>09c702576f091717662a7ba55fed9605<>res://.godot/imported/beaver_creek_metal strips narrow ext.png-01f13b41f66c4b7206601c2098c8aa32.ctex::
-beaver_creek_metal strips wide.png::CompressedTexture2D::5736231462771016805::1795146016::1795146016::1::::<><><>0<>0<>403d3798cd1a9957c1623e0866c1baa5<>res://.godot/imported/beaver_creek_metal strips wide.png-5f90ce76b93133d57ca6f2de7abb8eca.ctex::
+beaver_creek_beaver ladder.png::CompressedTexture2D::6891773745369758105::1795146016::1795153578::1::::<><><>0<>0<>f8e4913e62df6295d5c6d6872cca97d8<>res://.godot/imported/beaver_creek_beaver ladder.png-d01b78f6d0cc5a79abd098b03a66ca77.s3tc.ctex::
+beaver_creek_beavercreek boulder.png::CompressedTexture2D::3067828197166984728::1795146016::1795153578::1::::<><><>0<>0<>1b431ca1b0f3e1c940dda68f0df01af5<>res://.godot/imported/beaver_creek_beavercreek boulder.png-f5ab26695c24e434c299065b0b862342.s3tc.ctex::
+beaver_creek_beavercreek bridge.png::CompressedTexture2D::1904799057043479161::1795146016::1795153578::1::::<><><>0<>0<>8ec894bc2979dce471c5816b98e8fab8<>res://.godot/imported/beaver_creek_beavercreek bridge.png-55c4daf79e9eb898cc42935965a0856f.s3tc.ctex::
+beaver_creek_beavercreek cliffs.png::CompressedTexture2D::1738902020967310313::1795146016::1795153578::1::::<><><>0<>0<>47854a55db186480c86f735531c33bf1<>res://.godot/imported/beaver_creek_beavercreek cliffs.png-646708c5c204ae7bc616b3820cb1f018.s3tc.ctex::
+beaver_creek_beavercreek ground.png::CompressedTexture2D::3954505632478695553::1795146016::1795153578::1::::<><><>0<>0<>df2c776a77bf5473adfe68ee3316d915<>res://.godot/imported/beaver_creek_beavercreek ground.png-7effe681248be140eaf8775b9e79edef.s3tc.ctex::
+beaver_creek_beavercreek_flow.png::CompressedTexture2D::2208550152043886253::1795146016::1795153578::1::::<><><>0<>0<>aee6139fe13085d1ed0949e8d8b5b0e1<>res://.godot/imported/beaver_creek_beavercreek_flow.png-a6e3645f4c5eaa7bed0f9f86cd280b5e.s3tc.ctex::
+beaver_creek_c10_inv.png::CompressedTexture2D::8083875735521270090::1795146016::1795153578::1::::<><><>0<>0<>a7fff7ff947f94c1462339ab789f3cad<>res://.godot/imported/beaver_creek_c10_inv.png-9ab8f3da2df823b7a167d096300eac35.s3tc.ctex::
+beaver_creek_lights small strips.png::CompressedTexture2D::1789188101030422316::1795146016::1795153578::1::::<><><>0<>0<>a67d969380437424e689b6a181cd73e2<>res://.godot/imported/beaver_creek_lights small strips.png-5618a836b9743cd23f4c9bb509175907.s3tc.ctex::
+beaver_creek_metal flat generic.png::CompressedTexture2D::366119048441451119::1795146016::1795153578::1::::<><><>0<>0<>dc1fe20e3db824127e9b4b2a4447875d<>res://.godot/imported/beaver_creek_metal flat generic.png-81f7eb77ca255b9437addd81d226043f.s3tc.ctex::
+beaver_creek_metal panels ext unearthed.png::CompressedTexture2D::2424448918343697000::1795146016::1795153578::1::::<><><>0<>0<>cba57609bcff66d63dbba10a6732d0e6<>res://.godot/imported/beaver_creek_metal panels ext unearthed.png-340dde64411da1d2d3a0ddbecbcbeb94.s3tc.ctex::
+beaver_creek_metal panels generic ext.png::CompressedTexture2D::1644877394725270990::1795146016::1795153578::1::::<><><>0<>0<>38b177dffc8ff64bc72c8dcd2adb46fe<>res://.godot/imported/beaver_creek_metal panels generic ext.png-fe013bcb4e8b95dfe98abe86712a2760.s3tc.ctex::
+beaver_creek_metal panels generic.png::CompressedTexture2D::2570275519565194764::1795146016::1795153578::1::::<><><>0<>0<>20203faba0608daea1c64c9579d8c73e<>res://.godot/imported/beaver_creek_metal panels generic.png-a02cd75964880844fc33f8eb84eda0cf.s3tc.ctex::
+beaver_creek_metal strips narrow ext.png::CompressedTexture2D::4329337737884869525::1795146016::1795153578::1::::<><><>0<>0<>f8021bba4ee04e5ba467a7bd6f122954<>res://.godot/imported/beaver_creek_metal strips narrow ext.png-01f13b41f66c4b7206601c2098c8aa32.s3tc.ctex::
+beaver_creek_metal strips wide.png::CompressedTexture2D::5736231462771016805::1795146016::1795153578::1::::<><><>0<>0<>1bf11ae7b2e649e5bb4b2ddb7ba3286a<>res://.godot/imported/beaver_creek_metal strips wide.png-5f90ce76b93133d57ca6f2de7abb8eca.s3tc.ctex::
 dust2.glb::PackedScene::4217731684916118086::1795146011::1795146017::1::::<><><>0<>0<>a316fbdce30d9e33d4b25af4b27c385b<>res://.godot/imported/dust2.glb-dba5951b59101c42e82c48f097a0ab90.scn::uid://rj16pkeljlq8::::res://assets/maps/dust2_Dust2_material_32.png<>uid://f0qnslg5sxu6::::res://assets/maps/dust2_Dust2_material_33.png<>uid://bvdv8ryxu3jk8::::res://assets/maps/dust2_Dust2_material_31.png<>uid://difc016jdt1j1::::res://assets/maps/dust2_Dust2_material_21.png<>uid://c7xesjcrcrmvi::::res://assets/maps/dust2_Dust2_material_1.png<>uid://bm32xyosq675r::::res://assets/maps/dust2_Dust2_material_24.png<>uid://dy5d27ppkhaow::::res://assets/maps/dust2_Dust2_material_0.png<>uid://bn24t3iq0bl6c::::res://assets/maps/dust2_Dust2_material_28.png<>uid://4y15hop565gl::::res://assets/maps/dust2_Dust2_material_2.png<>uid://b8kooc7j0bsjb::::res://assets/maps/dust2_Dust2_material_26.png<>uid://cjm53efxelfa7::::res://assets/maps/dust2_Dust2_material_29.png<>uid://b5h7lvxwgkmmv::::res://assets/maps/dust2_Dust2_material_9.png<>uid://c2fts1ykj2k30::::res://assets/maps/dust2_Dust2_material_11.png<>uid://bk77su8ma2due::::res://assets/maps/dust2_Dust2_material_4.png<>uid://dhxf2wlo0ai6h::::res://assets/maps/dust2_Dust2_material_5.png<>uid://dqibh5egi4tmu::::res://assets/maps/dust2_Dust2_material_19.png<>uid://cvycs087x4wel::::res://assets/maps/dust2_Dust2_material_16.png<>uid://dmpkfl8q7yyrg::::res://assets/maps/dust2_Dust2_material_18.png<>uid://c2m384s6mmuk6::::res://assets/maps/dust2_Dust2_material_6.png<>uid://rver2siyf24y::::res://assets/maps/dust2_Dust2_material_27.png<>uid://ckyfrtea7bh52::::res://assets/maps/dust2_Dust2_material_23.png<>uid://dokny1sgneh7f::::res://assets/maps/dust2_Dust2_material_12.png<>uid://38jbvok4mumr::::res://assets/maps/dust2_Dust2_material_15.png<>uid://pf5la4ceuc04::::res://assets/maps/dust2_Dust2_material_13.png<>uid://c2dt03fyhjtjf::::res://assets/maps/dust2_Dust2_material_14.png<>uid://cmxr70eqx1fqy::::res://assets/maps/dust2_Dust2_material_3.png<>uid://dut01ajjvq4eb::::res://assets/maps/dust2_Dust2_material_25.png<>uid://bhiatmyrp1qsn::::res://assets/maps/dust2_Dust2_material_8.png<>uid://du5oyek4ybin8::::res://assets/maps/dust2_Dust2_material_10.png<>uid://cg56b0gysntk2::::res://assets/maps/dust2_Dust2_material_20.png<>uid://cliu2535wv6h5::::res://assets/maps/dust2_Dust2_material_30.png<>uid://b44f1igkhyj5t::::res://assets/maps/dust2_Dust2_material_22.png<>uid://dviw3ri2yh6w2::::res://assets/maps/dust2_Dust2_material_17.png<>uid://j25sv6lobt8v::::res://assets/maps/dust2_Dust2_material_7.png
 dust2_Dust2_material_0.png::CompressedTexture2D::8905957703042046442::1795146017::1795146017::1::::<><><>0<>0<>de15c37e4f87df1a02510189558455b8<>res://.godot/imported/dust2_Dust2_material_0.png-bbdab0a0dd86b7b544ad43ee082ab3d9.ctex::
 dust2_Dust2_material_1.png::CompressedTexture2D::7066640540983485002::1795146017::1795146017::1::::<><><>0<>0<>1ee3adccedd825fa3bb118dc71f75b24<>res://.godot/imported/dust2_Dust2_material_1.png-91113c514612354c1439ecc23b4dbc8e.ctex::
@@ -835,51 +835,52 @@ customize.tscn::PackedScene::-1::1795123584::0::1::::<><><>0<>0<><>::res://scrip
 map_editor.tscn::PackedScene::-1::1795123584::0::1::::<><><>0<>0<><>::res://scripts/map_editor.gd
 menu.tscn::PackedScene::-1::1795123584::0::1::::<><><>0<>0<><>::res://scripts/menu.gd
 world.tscn::PackedScene::-1::1795123586::0::1::::<><><>0<>0<><>::res://scripts/world.gd<>res://scripts/props.gd<>res://scripts/projectiles.gd<>res://scripts/hud.gd
-::res://scenes/maps/::1795145946
+::res://scenes/maps/::1795157665
 beaver_creek.tscn::PackedScene::-1::1795146577::0::1::::<><><>0<>0<><>::res://assets/maps/beaver_creek.glb<>res://scripts/map_geometry.gd
 dust2.tscn::PackedScene::-1::1795146577::0::1::::<><><>0<>0<><>::res://assets/maps/dust2.glb<>res://scripts/map_geometry.gd
-ice_fields.tscn::PackedScene::-1::1795146577::0::1::::<><><>0<>0<><>::res://assets/maps/ice_fields.glb<>res://scripts/map_geometry.gd
-ratrace.tscn::PackedScene::-1::1795146577::0::1::::<><><>0<>0<><>::res://assets/maps/ratrace.glb<>res://scripts/map_geometry.gd
 snark_pit.tscn::PackedScene::-1::1795146577::0::1::::<><><>0<>0<><>::res://assets/maps/snark_pit.glb<>res://scripts/map_geometry.gd
-test_yard.tscn::PackedScene::-1::1795123584::0::1::::<><><>0<>0<><>::res://scripts/blockout_box.gd<>res://materials/dirt.tres<>res://materials/brick.tres<>res://materials/tile.tres<>res://materials/concrete.tres<>res://materials/container_red.tres<>res://materials/container_blue.tres<>res://materials/container_green.tres<>res://materials/crate.tres
 ::res://scenes/player/::1795123585
 character_placeholder.tscn::PackedScene::-1::1795123585::0::1::::<><><>0<>0<><>::
 player.tscn::PackedScene::-1::1795123585::0::1::::<><><>0<>0<><>::res://scripts/player.gd
 ::res://scenes/props/::1795123586
-barrel.tscn::PackedScene::-1::1795123585::0::1::::<><><>0<>0<><>::res://materials/barrel_blue.tres
-crate.tscn::PackedScene::-1::1795123585::0::1::::<><><>0<>0<><>::res://materials/crate.tres
-explosive_barrel.tscn::PackedScene::-1::1795123586::0::1::::<><><>0<>0<><>::res://materials/barrel_red.tres
-::res://scripts/::1795145964
-aim_modifier.gd::GDScript::3000023125426897593::1795123586::0::1::::AimModifier<>SkeletonModifier3D<><>0<>0<><>::
+barrel.tscn::PackedScene::-1::1795156192::0::1::::<><><>0<>0<><>::res://materials/barrel_blue.tres
+crate.tscn::PackedScene::-1::1795156192::0::1::::<><><>0<>0<><>::res://materials/crate.tres
+explosive_barrel.tscn::PackedScene::-1::1795156192::0::1::::<><><>0<>0<><>::res://materials/barrel_red.tres
+::res://scripts/::1795193630
+aim_modifier.gd::GDScript::3000023125426897593::1795152131::0::1::::AimModifier<>SkeletonModifier3D<><>0<>0<><>::
 anim_editor.gd::GDScript::9001871074090897369::1795133471::0::1::::<>Node<><>0<>0<><>::
 anim_lib.gd::GDScript::7055169387663801159::1795125598::0::1::::<>Node<><>0<>0<><>::
 blockout_box.gd::GDScript::1753013468565472289::1795123587::0::1::::BlockoutBox<>StaticBody3D<><>0<>1<><>::
 bone_offset_modifier.gd::GDScript::8926779231159286905::1795129796::0::1::::BoneOffsetModifier<>SkeletonModifier3D<><>0<>0<><>::
-character_model.gd::GDScript::1484051849192795532::1795129829::0::1::::CharacterModel<>Node3D<><>0<>0<><>::
+character_model.gd::GDScript::1484051849192795532::1795153735::0::1::::CharacterModel<>Node3D<><>0<>0<><>::
 customize.gd::GDScript::5039196635129749208::1795123588::0::1::::<>Control<><>0<>0<><>::
 custom_map.gd::GDScript::7838099581985374928::1795123588::0::1::::<>RefCounted<><>0<>0<><>::
-game.gd::GDScript::3984646837391334599::1795125598::0::1::::<>Node<><>0<>0<><>::
-hud.gd::GDScript::415051082279396054::1795123589::0::1::::<>CanvasLayer<><>0<>0<><>::
+game.gd::GDScript::3984646837391334599::1795157643::0::1::::<>Node<><>0<>0<><>::
+grip_lock.gd::GDScript::546934196590470807::1795193595::0::1::::GripLock<>SkeletonModifier3D<><>0<>0<><>::
+hud.gd::GDScript::415051082279396054::1795154088::0::1::::<>CanvasLayer<><>0<>0<><>::
+lighting.gd::GDScript::7076596106400717995::1795156445::0::1::::MapLighting<>RefCounted<><>0<>0<><>::
 map_builder.gd::GDScript::3140332157491317452::1795123589::0::1::::<>RefCounted<><>0<>0<><>::
 map_editor.gd::GDScript::650218744166685250::1795123590::0::1::::<>Node3D<><>0<>0<><>::
 map_geometry.gd::GDScript::5701639435809717307::1795145943::0::1::::<>Node3D<><>0<>0<><>::
 map_transfer.gd::GDScript::5001113666483237497::1795123590::0::1::::<>RefCounted<><>0<>0<><>::
-menu.gd::GDScript::4446639106440057350::1795125599::0::1::::<>Control<><>0<>0<><>::
-player.gd::GDScript::6789710762105499571::1795129809::0::1::::<>CharacterBody3D<><>0<>0<><>::
+menu.gd::GDScript::4446639106440057350::1795152183::0::1::::<>Control<><>0<>0<><>::
+player.gd::GDScript::6789710762105499571::1795157642::0::1::::<>CharacterBody3D<><>0<>0<><>::
 projectiles.gd::GDScript::7947021075708131306::1795123591::0::1::::<>Node3D<><>0<>0<><>::
-props.gd::GDScript::1286131594764697711::1795123592::0::1::::<>Node3D<><>0<>0<><>::
+props.gd::GDScript::1286131594764697711::1795156191::0::1::::<>Node3D<><>0<>0<><>::
 psx.gd::GDScript::2628649804492730122::1795145060::0::1::::Psx<>RefCounted<><>0<>0<><>::
-sfx.gd::GDScript::5266259325891943166::1795123623::0::1::::Sfx<>RefCounted<><>0<>0<><>::
+sfx.gd::GDScript::5266259325891943166::1795152283::0::1::::Sfx<>RefCounted<><>0<>0<><>::
 weapons.gd::GDScript::3912816076588881820::1795123625::0::1::::Weapons<>RefCounted<><>0<>0<><>::
 weapon_anim_profile.gd::GDScript::7835690452825674743::1795130381::0::1::::WeaponAnimProfile<>Resource<><>0<>0<><>::
 weapon_data.gd::GDScript::4952455507578018613::1795123623::0::1::::WeaponData<>Resource<><>0<>0<><>::
 weapon_ladder.gd::GDScript::520317486846907012::1795123624::0::1::::WeaponLadder<>Resource<><>0<>0<><>::
-weapon_model.gd::GDScript::1211420198810467793::1795135834::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
-world.gd::GDScript::4536108313284676655::1795146670::0::1::::<>Node3D<><>0<>0<><>::
-::res://shaders/::1795145557
+weapon_model.gd::GDScript::1211420198810467793::1795193725::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
+world.gd::GDScript::4536108313284676655::1795153736::0::1::::<>Node3D<><>0<>0<><>::
+::res://shaders/::1795155843
+grit.gdshader::Shader::2916728138269834241::1795154088::0::1::::<><><>0<>0<><>::
 muzzle_flash.gdshader::Shader::1629520182479501601::1795145060::0::1::::<><><>0<>0<><>::
 psx_lit.gdshader::Shader::8332133566873729409::1795123626::0::1::::<><><>0<>0<><>::
 psx_post.gdshader::Shader::259906819707456449::1795123626::0::1::::<><><>0<>0<><>::
+vignette.gdshader::Shader::1106103444828045511::1795153736::0::1::::<><><>0<>0<><>::
 ::res://textures/::1795123704
 brick.png::CompressedTexture2D::4525941314876667770::1795123626::1795123704::1::::<><><>0<>0<>5dea29c9425874c0e80f44fb4ad3c719<>res://.godot/imported/brick.png-a862f8fe817e29f6d92f427a7f45acbc.ctex::
 concrete.png::CompressedTexture2D::6985854491717262501::1795123627::1795123704::1::::<><><>0<>0<>6b9f4b93ca7797e993f70e3cf559cc3e<>res://.godot/imported/concrete.png-8f9f059bf109dbd4461c6d6a89a5897b.ctex::
@@ -887,11 +888,23 @@ crate.png::CompressedTexture2D::7145298930212087852::1795123627::1795123704::1::
 dirt.png::CompressedTexture2D::4999518640088739925::1795123628::1795123704::1::::<><><>0<>0<>91a4aaa1506445edcce9f4ea7cf20335<>res://.godot/imported/dirt.png-8f3447f5703c4d1ffe16a06c7c96ba03.ctex::
 metal.png::CompressedTexture2D::6486611270009923480::1795123628::1795123704::1::::<><><>0<>0<>db28f211a75653db6bee4171ae68255e<>res://.godot/imported/metal.png-9741d6c86524c0d6f8de2fc968cc73c2.ctex::
 tile.png::CompressedTexture2D::3386620891754367503::1795123629::1795123704::1::::<><><>0<>0<>cbc1fcb71561827ae6f1389bc4b63de1<>res://.godot/imported/tile.png-8644383a6c109d9e066d6d3d1e5f8130.ctex::
-::res://tools/::1795146558
-build_assets.gd::GDScript::6106880538261522301::1795144911::0::1::::<>SceneTree<><>0<>0<><>::
-check_maps.gd::GDScript::8402202021255865564::1795146672::0::1::::<>SceneTree<><>0<>0<><>::
-make_map_props.gd::GDScript::2562492607795063391::1795146573::0::1::::<>SceneTree<><>0<>0<><>::
+::res://tools/::1795193714
+aim_check.gd::GDScript::3944690977238109866::1795152151::0::1::::<>Node3D<><>0<>0<><>::
+aim_check.tscn::PackedScene::-1::1795150289::0::1::::<><><>0<>0<><>::res://tools/aim_check.gd
+audio_check.gd::GDScript::2491928747844295864::1795152027::0::1::::<>Node3D<><>0<>0<><>::
+audio_check.tscn::PackedScene::-1::1795151996::0::1::::<><><>0<>0<><>::res://tools/audio_check.gd
+build_assets.gd::GDScript::6106880538261522301::1795157662::0::1::::<>SceneTree<><>0<>0<><>::
+check_maps.gd::GDScript::8402202021255865564::1795157663::0::1::::<>SceneTree<><>0<>0<><>::
+make_map_props.gd::GDScript::2562492607795063391::1795157663::0::1::::<>SceneTree<><>0<>0<><>::
 retarget_setup.gd::GDScript::4388861419831727172::1795123630::0::1::::<>SceneTree<><>0<>0<><>::
+shot_aim.gd::GDScript::4702846145040893153::1795148709::0::1::::<>Node3D<><>0<>0<><>::
+shot_aim.tscn::PackedScene::-1::1795148214::0::1::::<><><>0<>0<><>::res://tools/shot_aim.gd
+shot_map.gd::GDScript::7774620696875954124::1795154122::0::1::::<>Node3D<><>0<>0<><>::
+shot_map.tscn::PackedScene::-1::1795150920::0::1::::<><><>0<>0<><>::res://tools/shot_map.gd
+shot_pose.gd::GDScript::1772996116256173289::1795152184::0::1::::<>Node3D<><>0<>0<><>::
+shot_pose.tscn::PackedScene::-1::1795150388::0::1::::<><><>0<>0<><>::res://tools/shot_pose.gd
+shot_weapon.gd::GDScript::2753251339015715661::1795157724::0::1::::<>Node3D<><>0<>0<><>::
+shot_weapon.tscn::PackedScene::-1::1795156446::0::1::::<><><>0<>0<><>::res://tools/shot_weapon.gd
 ::res://tools/blender/::1795145783
 ::res://weapons/::1795128959
 gun_game_ladder.tres::Resource/WeaponLadder::-1::1795123674::0::1::::<><><>0<>0<><>::res://scripts/weapon_ladder.gd<>res://scripts/weapon_data.gd<>res://weapons/data/pistol.tres<>res://weapons/data/smg.tres<>res://weapons/data/shotgun.tres<>res://weapons/data/assault_rifle.tres<>res://weapons/data/needler.tres<>res://weapons/data/gravity_gun.tres<>res://weapons/data/frag_grenade.tres<>res://weapons/data/plasma_grenade.tres<>res://weapons/data/crowbar.tres<>res://weapons/data/energy_sword.tres

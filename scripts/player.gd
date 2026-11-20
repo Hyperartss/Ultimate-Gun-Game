@@ -64,6 +64,9 @@ var ads := false
 var ads_blend := 0.0
 var recoil := 0.0
 var bob_t := 0.0
+# view-model walk/idle state with hysteresis (see _update_view)
+var vm_moving := false
+var vm_move_t := 0.0
 var crouching := false
 var sprinting := false
 var grenades := GRENADE_MAX
@@ -98,6 +101,15 @@ var bot_goal_t := 0.0
 var bot_strafe := 1.0
 var bot_strafe_t := 0.0
 var bot_stuck_t := 0.0
+var bot_aim_t := 0.0
+var bot_burst_left := 5
+var bot_pause_t := 0.0
+
+## How far a bot's aim wanders off the target (metres at 10 m, scaled with range) per skill.
+const BOT_AIM_SLOP := [1.3, 0.65, 0.3]
+## Shots per burst, then the pause after it, per skill: they stop shooting instead of tracking
+## like a laser.
+const BOT_BURST := [[3, 0.55], [5, 0.35], [8, 0.2]]
 
 func is_entity() -> bool:
 	return true
@@ -310,6 +322,7 @@ func _update_model(delta: float) -> void:
 	var local_vel := global_transform.basis.inverse() * vel
 	model.update_locomotion(local_vel, grounded, crouching, sprinting)
 	model.set_aim_pitch(head.rotation.x)
+	model.set_aim_world_dir(-head.global_transform.basis.z)
 
 func _tick_weapon(delta: float) -> void:
 	fire_cd -= delta
@@ -411,7 +424,20 @@ func _update_view(delta: float) -> void:
 	if viewmodel == null:
 		return
 	var hspeed := Vector2(velocity.x, velocity.z).length()
-	var moving := is_on_floor() and hspeed > 0.5
+	# Hysteresis: with a single speed threshold the base state flaps between walk and idle every
+	# few frames while you creep or push against something, and each flap crossfades the hand
+	# clips, which reads as the fingers twitching.
+	vm_move_t -= delta
+	var want_move := vm_moving
+	if is_on_floor():
+		if vm_moving and hspeed < 0.45:
+			want_move = false
+		elif not vm_moving and hspeed > 0.95:
+			want_move = true
+	if want_move != vm_moving and vm_move_t <= 0.0:
+		vm_moving = want_move
+		vm_move_t = 0.15
+	var moving := vm_moving and is_on_floor()
 	if moving:
 		bob_t += delta * hspeed * 1.4
 	var base := &"idle"
@@ -1023,6 +1049,8 @@ func _bot_physics(delta: float) -> void:
 		_move(Vector3.ZERO, 0.0, false, delta)
 		return
 	var w := weapon()
+	bot_pause_t -= delta
+	bot_aim_t += delta
 	bot_think_t -= delta
 	if bot_think_t <= 0.0:
 		bot_think_t = 0.2
@@ -1030,6 +1058,7 @@ func _bot_physics(delta: float) -> void:
 		if t != null and t != bot_target:
 			bot_target = t
 			bot_react_t = [0.65, 0.4, 0.2][bot_skill] + randf() * 0.2
+			bot_burst_left = int(BOT_BURST[bot_skill][0])
 		elif t == null and bot_target != null:
 			if not is_instance_valid(bot_target) or not bot_target.alive or global_position.distance_to(bot_target.global_position) > 35.0:
 				bot_target = null
@@ -1044,8 +1073,12 @@ func _bot_physics(delta: float) -> void:
 	elif bot_target != null and is_instance_valid(bot_target) and bot_target.alive:
 		var aim_h: float = 0.9 if bot_target.crouching else 1.2
 		var aim: Vector3 = bot_target.global_position + Vector3(0, aim_h, 0)
+		var dist := aim.distance_to(head.global_position)
+		# Not an aimbot: the aim point wanders off by a skill-sized amount, and the wander grows
+		# with range, so close fights stay lethal while long shots miss like a human's would.
+		var slop: float = BOT_AIM_SLOP[bot_skill] * clampf(dist / 10.0, 1.0, 2.2)
+		aim += Vector3(sin(bot_aim_t * 2.3) * 0.7, sin(bot_aim_t * 1.7) * 0.35, cos(bot_aim_t * 2.9) * 0.7) * slop
 		var to := aim - head.global_position
-		var dist := to.length()
 		var extra := 0.0
 		if w.behavior == "grenade":
 			extra = _lob_pitch(to, w.projectile_speed) - atan2(to.y, Vector2(to.x, to.z).length())
@@ -1070,7 +1103,7 @@ func _bot_physics(delta: float) -> void:
 		bot_react_t -= delta
 		var fwd := -head.global_transform.basis.z
 		var aim_dir := fwd.rotated(head.global_transform.basis.x, -extra) if extra != 0.0 else fwd
-		if sees and bot_react_t <= 0.0 and aim_dir.angle_to(to) < deg_to_rad(12):
+		if sees and bot_react_t <= 0.0 and bot_pause_t <= 0.0 and aim_dir.angle_to(to) < deg_to_rad(12):
 			match w.behavior:
 				"melee":
 					if dist < w.melee_range + 0.3 or (w.lunge_range > 0.0 and dist < w.lunge_range):
@@ -1085,7 +1118,12 @@ func _bot_physics(delta: float) -> void:
 					if dist < 1.6:
 						try_melee()
 					else:
-						try_fire([5.0, 2.6, 1.0][bot_skill])
+						# far shots are sprayed wider, and every burst ends in a pause
+						try_fire([5.0, 3.0, 1.6][bot_skill] + maxf(0.0, dist - 12.0) * 0.12)
+						bot_burst_left -= 1
+						if bot_burst_left <= 0:
+							bot_burst_left = int(BOT_BURST[bot_skill][0])
+							bot_pause_t = float(BOT_BURST[bot_skill][1])
 	else:
 		bot_goal_t -= delta
 		if bot_goal_t <= 0.0 or global_position.distance_to(bot_goal) < 2.0:
@@ -1099,9 +1137,12 @@ func _bot_physics(delta: float) -> void:
 			start_reload()
 	if move_dir.length() > 1.0:
 		move_dir = move_dir.normalized()
+	move_dir = _bot_avoid_props(move_dir)
+	if not jump and _bot_should_hop(move_dir):
+		jump = true
 	if move_dir.length() > 0.3 and Vector2(velocity.x, velocity.z).length() < 0.6 and is_on_floor():
 		bot_stuck_t += delta
-		if bot_stuck_t > 0.7:
+		if bot_stuck_t > 0.35:
 			jump = true
 			bot_stuck_t = 0.0
 			if bot_target == null:
@@ -1109,6 +1150,46 @@ func _bot_physics(delta: float) -> void:
 	else:
 		bot_stuck_t = 0.0
 	_move(move_dir, speed, jump, delta)
+
+## Props are easy to slide past but hard to walk through, so bots steer around them instead of
+## leaning on a crate for the rest of the round.
+func _bot_avoid_props(dir: Vector3) -> Vector3:
+	if world == null or dir.length_squared() < 0.04:
+		return dir
+	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
+	var push := Vector3.ZERO
+	for p in world.props.props:
+		if p == null or not is_instance_valid(p) or p.global_position.y < -100.0:
+			continue
+		var away: Vector3 = global_position - p.global_position
+		away.y = 0.0
+		var d := away.length()
+		if d < 0.01 or d > 2.6 or away.dot(flat) > -0.05:
+			continue  # behind us, or far enough out of the way
+		var side := Vector3(-away.z, 0.0, away.x).normalized()
+		if side.dot(flat) < 0.0:
+			side = -side
+		push += side * (1.0 - d / 2.6) * 1.5
+	return (flat + push).normalized()
+
+## Kerbs, stair lips and low ledges stop a capsule dead: measure the lip ahead and hop it when the
+## jump can actually clear it and there is head room above. Taller things (crates are 1.1 m) are
+## left alone - those get steered around by _bot_avoid_props instead.
+func _bot_should_hop(dir: Vector3) -> bool:
+	if not is_on_floor() or dir.length_squared() < 0.04:
+		return false
+	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
+	var space := get_world_3d().direct_space_state
+	var ahead := global_position + flat * 0.8
+	var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead + Vector3(0, 1.5, 0), ahead, 1 | 4))
+	if down.is_empty():
+		return false
+	var lip: float = float(down["position"].y) - global_position.y
+	# jump apex is ~0.9 m, so only a real step-up lower than that is worth hopping
+	if lip < 0.25 or lip > 0.8:
+		return false
+	var top: Vector3 = down["position"]
+	return space.intersect_ray(PhysicsRayQueryParameters3D.create(top + Vector3(0, 0.2, 0), top + Vector3(0, 1.9, 0), 1)).is_empty()
 
 ## Gravity-gun bots walk to the nearest prop and pick it up.
 func _bot_seek_prop(delta: float, turn: float) -> Vector3:

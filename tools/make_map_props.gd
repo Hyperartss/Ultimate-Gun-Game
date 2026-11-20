@@ -4,7 +4,7 @@
 ## godot --headless --path . --script tools/make_map_props.gd
 extends SceneTree
 
-const MAPS := ["beaver_creek", "snark_pit", "ratrace", "dust2", "ice_fields"]
+const MAPS := ["beaver_creek", "snark_pit", "dust2"]
 const SPACING := 10.0
 const BLOCK := "[node name=\"PhysicsProps\""
 

@@ -14,7 +14,7 @@ var mode := "solo"          # "solo", "host", "join"
 ## Animation Editor "Test in game": start on this weapon level (-1 = normal) and return here.
 var test_weapon_level := -1
 var return_scene := ""
-var map_path := "res://scenes/maps/test_yard.tscn"
+var map_path := "res://scenes/maps/dust2.tscn"
 var join_ip := "127.0.0.1"
 var port := DEFAULT_PORT
 var bot_count := 5
@@ -25,6 +25,10 @@ var character := "random"   # catalog path or "random"
 var bots: Array = []
 var mouse_sens := 0.0025
 var fov := 80.0
+## Audio out. On Linux ALSA the default device is often an HDMI output while the speakers sit on
+## the analog/USB card, which sounds like the game has no audio at all.
+var audio_device := "Default"
+var audio_db := 0.0
 var last_error := ""
 var autotest := ""
 var autotest_time := 0.0
@@ -34,6 +38,7 @@ var _catalog: Array = []
 func _ready() -> void:
 	_setup_input()
 	load_settings()
+	apply_audio()
 	for a in OS.get_cmdline_user_args():
 		if a == "--autosolo": autotest = "solo"
 		elif a == "--autohost": autotest = "host"
@@ -60,6 +65,8 @@ func load_settings() -> void:
 		join_ip = cf.get_value("net", "ip", join_ip)
 		port = cf.get_value("net", "port", port)
 		bots = cf.get_value("bots", "roster", [])
+		audio_device = cf.get_value("audio", "device", audio_device)
+		audio_db = cf.get_value("audio", "volume_db", audio_db)
 	ensure_bot_roster(12)
 
 func save_settings() -> void:
@@ -74,7 +81,17 @@ func save_settings() -> void:
 	cf.set_value("net", "ip", join_ip)
 	cf.set_value("net", "port", port)
 	cf.set_value("bots", "roster", bots)
+	cf.set_value("audio", "device", audio_device)
+	cf.set_value("audio", "volume_db", audio_db)
 	cf.save(SETTINGS_PATH)
+
+## Applies the saved output device and master volume.
+func apply_audio() -> void:
+	if audio_device != "" and AudioServer.get_output_device_list().has(audio_device):
+		AudioServer.set_output_device(audio_device)
+	else:
+		audio_device = "Default"
+	AudioServer.set_bus_volume_db(0, audio_db)
 
 func ensure_bot_roster(n: int) -> void:
 	while bots.size() < n:
