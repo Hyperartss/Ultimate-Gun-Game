@@ -714,11 +714,10 @@ func fx_flash(p: Vector3, col: Color, parent: Node3D = null) -> void:
 	var root: Node3D = parent if parent else fx_root
 	var s := Sprite3D.new()
 	s.texture = MUZZLE_TEX
-	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	s.pixel_size = 0.004 if parent == null else 0.0015
-	s.shaded = false
-	s.modulate = col.lightened(0.4)
-	s.rotation.z = randf() * TAU
+	# Brightness drives the coverage (see shaders/muzzle_flash.gdshader); the texture's own
+	# alpha is opaque in its dead corners and would draw a square around the shot.
+	s.material_override = Psx.flash(MUZZLE_TEX, col.lightened(0.4), snappedf(randf() * TAU, PI / 4.0))
 	root.add_child(s)
 	s.global_position = p
 	_fx_free(s, 0.05)

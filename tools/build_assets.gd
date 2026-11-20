@@ -63,7 +63,9 @@ func _materials() -> void:
 		m.albedo_color = defs[k][0]
 		m.albedo_texture = load("res://textures/%s.png" % defs[k][1])
 		m.uv1_triplanar = true
-		m.uv1_world_triplanar = not k.begins_with("barrel")
+		# Level geometry projects from world space (seamless across boxes); the gravity gun's
+		# props must project from their own origin, or the texture swims over them while carried.
+		m.uv1_world_triplanar = not (k.begins_with("barrel") or k.begins_with("crate"))
 		m.uv1_scale = Vector3.ONE * defs[k][2]
 		m.roughness = 0.85
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

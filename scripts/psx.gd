@@ -4,9 +4,11 @@ class_name Psx
 extends RefCounted
 
 const SHADER := preload("res://shaders/psx_lit.gdshader")
+const FLASH_SHADER := preload("res://shaders/muzzle_flash.gdshader")
 
 static var _mat_cache := {}
 static var _unshaded_cache := {}
+static var _flash_cache := {}
 
 static func mat(color: Color, tex_kind: String = "", tile: float = 0.5, world_uv: bool = true, emission: float = 0.0) -> ShaderMaterial:
 	var key := "%s|%s|%s|%s|%s" % [color.to_html(), tex_kind, tile, world_uv, emission]
@@ -22,6 +24,19 @@ static func mat(color: Color, tex_kind: String = "", tile: float = 0.5, world_uv
 	m.set_shader_parameter("world_uv", world_uv and tex_kind != "")
 	m.set_shader_parameter("emission", emission)
 	_mat_cache[key] = m
+	return m
+
+## Billboard glow for muzzle flashes / spark bursts (see shaders/muzzle_flash.gdshader).
+static func flash(tex: Texture2D, tint: Color, roll: float = 0.0) -> ShaderMaterial:
+	var key := "%s|%s|%s" % [tex.resource_path, tint.to_html(), roll]
+	if _flash_cache.has(key):
+		return _flash_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = FLASH_SHADER
+	m.set_shader_parameter("tex", tex)
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("roll", roll)
+	_flash_cache[key] = m
 	return m
 
 static func unshaded(color: Color) -> StandardMaterial3D:

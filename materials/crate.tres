@@ -7,4 +7,3 @@ albedo_texture = ExtResource("1_d1x0d")
 roughness = 0.85
 uv1_scale = Vector3(0.71428573, 0.71428573, 0.71428573)
 uv1_triplanar = true
-uv1_world_triplanar = true
