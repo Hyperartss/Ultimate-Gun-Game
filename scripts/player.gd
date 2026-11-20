@@ -223,12 +223,14 @@ func _refresh_weapon() -> void:
 	if w.world_model and model:
 		tp_weapon = w.world_model.instantiate()
 		model.get_weapon_socket().add_child(tp_weapon)
+		model.refresh_weapon_socket()
 		if is_local_human():
 			_hide_from_own_camera(tp_weapon)
 	var prof := WeaponAnimProfile.for_weapon(w)
 	if tp_weapon is WeaponModel:
 		(tp_weapon as WeaponModel).apply_profile(prof, false, hold_slot(w))
 	if model:
+		model.set_bone_source(tp_weapon if tp_weapon is WeaponModel else null)
 		model.set_weapon_clips(prof.tp_clips, prof.tp_speed)
 		model.set_hold(StringName(w.hold_pose))
 	if viewmodel_pivot:

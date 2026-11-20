@@ -9,9 +9,19 @@
 ##             First person: clips from the view model's own AnimationPlayer.
 ##             Third person: any clip from the animation packs (AnimLib names).
 ##   *_speed   action -> playback speed (1 = normal)
-##   *_keys    action -> Array of keyframes {"t": seconds, "pos": Vector3, "rot": Vector3 deg}
-##             Offsets added on top of the rest pose and the clip. Lets you animate a
-##             weapon that has no clip for an action (e.g. a reload dip or a recoil kick).
+##   *_keys    action -> Array of keyframes. A key holds any of these channels:
+##               "t": seconds,
+##               "pos"/"rot": weapon offset (Vector3, rot in degrees),
+##               "bones": {bone: {"pos": Vector3, "rot": Vector3 deg}}  (hands, fingers, gun parts)
+##             Each channel blends only between the keys that contain it. Offsets are added on top
+##             of the rest pose and the clip, so an action with no clip can still be animated.
+##   *_bone_rest  bone -> {"pos", "rot"} offset applied in every action (e.g. fix a finger grip).
+##             First-person bone names are "<skeleton path>:<bone>" (arms rig + gun parts);
+##             third-person names are humanoid bones ("LeftHand", "RightIndexProximal"...) or
+##             "<weapon skeleton path>:<bone>" for the held weapon's parts.
+##   *_group_rest  category -> {"pos", "rot", "scale", "bones": {...}}. One rest pose for
+##             every action in that category (ADS, reload...). It is layered entry by entry
+##             over the plain rest pose above, so only the parts that differ are stored.
 class_name WeaponAnimProfile
 extends Resource
 
@@ -38,6 +48,21 @@ const TP_LABELS := {
 	"melee_hook": "Melee hook", "punch": "Quick melee / punch", "throw": "Throw",
 }
 
+## Rest pose categories: one rest pose covers every action in the group, so a grip or weapon
+## offset can be set once for ADS, reload, melee... instead of once per action. The plain rest
+## pose above still covers every action that is not listed here.
+const FP_CATEGORIES := {
+	"ADS": ["ads_idle", "ads_walk", "ads_in", "ads_out", "ads_fire"],
+	"Reload": ["reload", "reload_start", "reload_step", "reload_end"],
+	"Melee": ["melee", "throw", "swing", "swing_alt", "lunge"],
+}
+const TP_CATEGORIES := {
+	"Aim": ["aim", "aim_up", "aim_down", "shoot"],
+	"Reload": ["reload"],
+	"Melee": ["hold_melee", "sword_attack", "melee_hook", "punch"],
+	"Throw": ["hold_throwable", "throw"],
+}
+
 @export var fp_pos := Vector3.ZERO
 @export var fp_rot := Vector3.ZERO
 @export var fp_scale := 1.0
@@ -45,12 +70,17 @@ const TP_LABELS := {
 @export var fp_speed: Dictionary = {}
 @export var fp_keys: Dictionary = {}
 
+@export var fp_bone_rest: Dictionary = {}
+@export var fp_group_rest: Dictionary = {}
+
 @export var tp_pos := Vector3.ZERO
 @export var tp_rot := Vector3.ZERO
 @export var tp_scale := 1.0
 @export var tp_clips: Dictionary = {}
 @export var tp_speed: Dictionary = {}
 @export var tp_keys: Dictionary = {}
+@export var tp_bone_rest: Dictionary = {}
+@export var tp_group_rest: Dictionary = {}
 
 const RES_DIR := "res://weapons/anim/"
 const USER_DIR := "user://weapon_anims/"
@@ -102,6 +132,53 @@ func speeds(fp: bool) -> Dictionary:
 func keys(fp: bool) -> Dictionary:
 	return fp_keys if fp else tp_keys
 
+func bone_rest(fp: bool) -> Dictionary:
+	return fp_bone_rest if fp else tp_bone_rest
+
+## Rest pose categories for a view: category name -> the actions it covers.
+static func categories(fp: bool) -> Dictionary:
+	return FP_CATEGORIES if fp else TP_CATEGORIES
+
+## Category an action belongs to. "" = the plain rest pose (all other actions).
+static func category_of(fp: bool, action: String) -> String:
+	var cats := categories(fp)
+	for cat in cats:
+		if action in (cats[cat] as Array):
+			return cat
+	return ""
+
+func group_rest(fp: bool) -> Dictionary:
+	return fp_group_rest if fp else tp_group_rest
+
+## Category pose data (created on demand when editing).
+func group_data(fp: bool, group: String) -> Dictionary:
+	var d := group_rest(fp)
+	if not d.has(group):
+		d[group] = {}
+	return d[group]
+
+## Weapon rest offset [pos, rot, scale] used by an action: its category's pose where it has
+## one, otherwise the plain rest pose.
+func rest_for(fp: bool, action: String) -> Array:
+	var r := rest(fp)
+	var g := category_of(fp, action)
+	if g == "":
+		return r
+	var d: Dictionary = group_rest(fp).get(g, {})
+	return [d.get("pos", r[0]), d.get("rot", r[1]), float(d.get("scale", r[2]))]
+
+## Bone rest pose used by an action: the plain rest pose with the category's bones on top.
+func bone_rest_for(fp: bool, action: String) -> Dictionary:
+	var out: Dictionary = bone_rest(fp).duplicate()
+	var g := category_of(fp, action)
+	if g == "":
+		return out
+	var d: Dictionary = group_rest(fp).get(g, {})
+	var b: Dictionary = d.get("bones", {})
+	for n in b:
+		out[n] = b[n]
+	return out
+
 func speed_of(fp: bool, action: String) -> float:
 	return maxf(0.05, float(speeds(fp).get(action, 1.0)))
 
@@ -124,9 +201,30 @@ static func sorted_keys(k: Array) -> Array:
 	s.sort_custom(func(a, b): return float(a["t"]) < float(b["t"]))
 	return s
 
-## Offset [pos, rot_degrees] at time t. Before the first key it eases in from rest,
-## after the last key it holds the last key. Smooth (ease in/out) between keys.
+## Weapon offset [pos, rot_degrees] at time t (only keys that have a weapon channel count).
 static func sample(k: Array, t: float) -> Array:
+	return _sample_track(k.filter(func(key): return key.has("pos")), t)
+
+## Bone offsets at time t: {bone: [pos, rot_degrees]} for every bone keyed in this action.
+static func sample_bones(k: Array, t: float) -> Dictionary:
+	var names := {}
+	for key in k:
+		if key.has("bones"):
+			for b in key["bones"]:
+				names[b] = true
+	var out := {}
+	for b in names:
+		var track := []
+		for key in k:
+			if key.has("bones") and key["bones"].has(b):
+				track.append({"t": key["t"], "pos": key["bones"][b].get("pos", Vector3.ZERO),
+					"rot": key["bones"][b].get("rot", Vector3.ZERO)})
+		out[b] = _sample_track(track, t)
+	return out
+
+## Smooth interpolation over {"t","pos","rot"} keys. Eases in from zero before the first key
+## and holds the last key after it.
+static func _sample_track(k: Array, t: float) -> Array:
 	if k.is_empty():
 		return [Vector3.ZERO, Vector3.ZERO]
 	var s := sorted_keys(k)
@@ -150,6 +248,9 @@ static func compose(orig: Transform3D, rest_pos: Vector3, rest_rot: Vector3, res
 	var r := Basis.from_euler(_rad(key_rot)) * Basis.from_euler(_rad(rest_rot))
 	var b := r * orig.basis.scaled(Vector3.ONE * maxf(0.01, rest_scale))
 	return Transform3D(b, orig.origin + rest_pos + key_pos)
+
+static func euler_quat(deg: Vector3) -> Quaternion:
+	return Quaternion.from_euler(_rad(deg))
 
 static func _rad(v: Vector3) -> Vector3:
 	return Vector3(deg_to_rad(v.x), deg_to_rad(v.y), deg_to_rad(v.z))

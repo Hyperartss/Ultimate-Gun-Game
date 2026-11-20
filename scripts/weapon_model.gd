@@ -40,6 +40,13 @@ var _track_loop := false
 var _offset := [Vector3.ZERO, Vector3.ZERO]
 var _blend_from := [Vector3.ZERO, Vector3.ZERO]
 var _blend_t := 1.0
+var _bone_rest := {}      # bone -> [pos, rot_deg]
+var _profile: WeaponAnimProfile
+var _fp := true
+var _base_alias := ""
+var _bones := {}          # sampled key bone offsets: bone -> [pos, rot_deg]
+var _bones_from := {}
+var _bone_out := {}       # final: bone -> [pos, Quaternion]  (read by BoneOffsetModifier)
 ## When true the editor drives the pose (editor_pose) and nothing advances on its own.
 var editor_mode := false
 
@@ -59,6 +66,7 @@ func _ready() -> void:
 			if n != &"" and anim_player.has_animation(n):
 				anim_player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 		anim_player.animation_finished.connect(_on_finished)
+	_ensure_bone_modifiers()
 	if editor_mode:
 		return
 	if not play_action(&"draw"):
@@ -110,12 +118,13 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 		_orig = transform
 		_orig_map = anim_map.duplicate()
 	anim_map = _orig_map.duplicate()
+	_profile = p
+	_fp = fp
+	_base_alias = base_alias
 	if p == null:
-		_rest = [Vector3.ZERO, Vector3.ZERO, 1.0]
 		_keys = {}
 		_speeds = {}
 	else:
-		_rest = p.rest(fp)
 		_speeds = p.speeds(fp).duplicate()
 		_keys = {}
 		for k in p.keys(fp):
@@ -191,12 +200,35 @@ func _finish_action() -> void:
 
 func _start_track(action: StringName, rate: float, loop: bool) -> void:
 	_blend_from = _offset.duplicate()
+	# Bone offsets are attachment fixes (gun in the hands, finger grip), not motion. Start the
+	# blend from the new action's own first frame: the clip switches instantly, so an offset
+	# that exists on one action and not the next has to switch at the same moment or the gun
+	# slides out of the hands for the length of the blend (visible on every ADS in/out).
+	var keys: Array = _keys.get(String(action), [])
+	_bones_from = WeaponAnimProfile.sample_bones(keys, 0.0)
+	_bones = _bones_from.duplicate()
 	_blend_t = 0.0 if _track != action else _blend_t
 	_track = action
 	_track_t = 0.0
 	_track_rate = rate
 	_track_loop = loop
 	_track_len = _natural_length(action)
+	_apply_rest(String(action))
+
+## Picks the rest pose the action uses: its category's pose if the weapon has one for that
+## category (ADS, reload, melee...), otherwise the plain rest pose.
+func _apply_rest(action: String) -> void:
+	_rest = [Vector3.ZERO, Vector3.ZERO, 1.0]
+	_bone_rest = {}
+	if _profile == null:
+		return
+	var a := action
+	if a == "idle" and _base_alias != "":
+		a = _base_alias
+	_rest = _profile.rest_for(_fp, a)
+	var br := _profile.bone_rest_for(_fp, a)
+	for b in br:
+		_bone_rest[b] = [br[b].get("pos", Vector3.ZERO), br[b].get("rot", Vector3.ZERO)]
 
 func _process(delta: float) -> void:
 	if editor_mode:
@@ -207,20 +239,68 @@ func _process(delta: float) -> void:
 	elif _track_loop and _track_len > 0.0 and _track_t > _track_len:
 		_track_t = fmod(_track_t, _track_len)
 	_blend_t = minf(1.0, _blend_t + delta / 0.12)
-	var target: Array = WeaponAnimProfile.sample(_keys.get(String(_track), []), _track_t)
+	var k: Array = _keys.get(String(_track), [])
+	var target: Array = WeaponAnimProfile.sample(k, _track_t)
+	var bones := WeaponAnimProfile.sample_bones(k, _track_t)
 	if _blend_t < 1.0:
 		var f := _blend_t * _blend_t * (3.0 - 2.0 * _blend_t)
 		target = [(_blend_from[0] as Vector3).lerp(target[0], f), (_blend_from[1] as Vector3).lerp(target[1], f)]
+		var mixed := {}
+		for b in bones.keys() + _bones_from.keys():
+			var a: Array = _bones_from.get(b, [Vector3.ZERO, Vector3.ZERO])
+			var c: Array = bones.get(b, [Vector3.ZERO, Vector3.ZERO])
+			mixed[b] = [(a[0] as Vector3).lerp(c[0], f), (a[1] as Vector3).lerp(c[1], f)]
+		bones = mixed
 	_offset = target
+	_bones = bones
 	_apply_offset()
 
 func _apply_offset() -> void:
 	transform = WeaponAnimProfile.compose(_orig, _rest[0], _rest[1], _rest[2], _offset[0], _offset[1])
+	var out := {}
+	for b in _bone_rest.keys() + _bones.keys():
+		if out.has(b):
+			continue
+		var r: Array = _bone_rest.get(b, [Vector3.ZERO, Vector3.ZERO])
+		var k: Array = _bones.get(b, [Vector3.ZERO, Vector3.ZERO])
+		out[b] = [(r[0] as Vector3) + (k[0] as Vector3),
+			WeaponAnimProfile.euler_quat(r[1]) * WeaponAnimProfile.euler_quat(k[1])]
+	_bone_out = out
+
+## Current bone offsets {bone: [pos, Quaternion]} (used by BoneOffsetModifier).
+func get_bone_offsets() -> Dictionary:
+	return _bone_out
+
+## Every skeleton in this model gets a modifier that applies bone offsets keyed as "<path>:<bone>".
+func _ensure_bone_modifiers() -> void:
+	for sk in find_children("*", "Skeleton3D", true, false):
+		var has_mod := false
+		for c in sk.get_children():
+			if c is BoneOffsetModifier:
+				has_mod = true
+		if not has_mod:
+			var m := BoneOffsetModifier.new()
+			m.source = self
+			m.prefix = str(get_path_to(sk)) + ":"
+			sk.add_child(m)
+
+## Bone names this model can pose: ["<path>:<bone>", ...] (IK helper bones skipped).
+func bone_names() -> PackedStringArray:
+	var out := PackedStringArray()
+	for sk in find_children("*", "Skeleton3D", true, false):
+		var pre := str(get_path_to(sk)) + ":"
+		for i in (sk as Skeleton3D).get_bone_count():
+			var n := (sk as Skeleton3D).get_bone_name(i)
+			if n.begins_with("ctrl_") or n == "camera" or n == "root":
+				continue
+			out.append(pre + n)
+	return out
 
 ## Editor: show `action` frozen at time t (clip time). Pass a profile to preview unsaved edits.
 func editor_pose(action: StringName, t: float, p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> void:
 	editor_mode = true
 	apply_profile(p, fp, base_alias)
+	_apply_rest(String(action))
 	var key := action
 	if base_alias != "" and action == StringName(base_alias):
 		key = &"idle"
@@ -232,6 +312,7 @@ func editor_pose(action: StringName, t: float, p: WeaponAnimProfile, fp: bool, b
 		else:
 			anim_player.stop()
 	_offset = WeaponAnimProfile.sample(_keys.get(String(key), []), t)
+	_bones = WeaponAnimProfile.sample_bones(_keys.get(String(key), []), t)
 	_apply_offset()
 
 ## Editor: length of an action in clip/key time.

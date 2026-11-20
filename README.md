@@ -77,9 +77,17 @@ Open it from the main menu with **ANIMATION EDITOR**. Pick a weapon, then choose
   - Third person offers every clip in the animation packs (Set 1 `UAL1/…` and `UAL2/…`, plus retargeted Set 2 files). Hold and aim clips only drive the upper body, so the legs keep walking.
   - *None* means the action is keyframes only.
 - **Rest pose**: moves, rotates or scales the weapon for every action in that view. Use it to line a weapon up in the hand or on screen.
+- **Rest pose groups**: the **REST POSE GROUP** dropdown at the top left picks which group the rest-pose fields edit - **Default** plus ADS / Reload / Melee in first person, and Aim / Reload / Melee / Throw in third person. The group follows the action you select, and a group pose is layered entry by entry over Default, so one fix (weapon offset, hand, fingers) covers every animation in that group, ADS included.
 - **Keys**: position and rotation offsets on the timeline, layered on top of the clip. They blend smoothly from key to key. An action with keys but no clip still plays, so you can animate weapons that came without animations (the needler reload, gravity gun fire, grenade throws).
+- **Target**: edit the **whole weapon**, or pick any **bone**:
+  - In first person: both hands, every finger joint, and the arms, plus the gun's moving parts (slide, magazine, hammer, trigger).
+  - In third person: the character's whole body (hands, fingers, arms, spine, head) plus the held weapon's parts.
+  - Click a bone dot in the view to select that bone, or use the list. The dropdown filters to Left side, Right side or Weapon parts, and the search box finds bones by name. Bones you've changed show a dot (•) in the list.
+  - Bone edits work the same way as the weapon: set them on the **Rest pose** (applies to every action, e.g. fixing a grip) or as **Keys** on the timeline (e.g. curling fingers, slide recoil, the off hand reaching for a magazine).
+  - Each target only blends between the keys that contain it, so keying a finger doesn't disturb the weapon's keys.
 - **Editing:**
-  - Drag the weapon in the view with the left mouse button. Shift + drag rotates it, and the mouse wheel pushes or pulls it.
+  - Weapon: drag with the left mouse button to move it. Shift + drag rotates it, and the mouse wheel pushes or pulls it.
+  - Bone: drag to rotate it, Shift + drag to move it, and use the mouse wheel to twist it.
   - You can also type values into the fields.
   - In **KEYS** mode, moving the weapon writes a key at the playhead.
   - Click the timeline to scrub. Click a diamond to select that key, and drag it to change its time.
@@ -156,6 +164,7 @@ scripts/
   weapon_data.gd     WeaponData resource
   weapon_model.gd    view/world model wrapper (animation mapping, muzzle, profile keys)
   weapon_anim_profile.gd  per-weapon animation settings saved by the animation editor
+  bone_offset_modifier.gd applies the editor's bone poses (hands, fingers, gun parts) in game
   anim_editor.gd     the animation editor
   props.gd           physics props, gravity-gun holding, explosive barrels
   projectiles.gd     needles, frag and plasma grenades (server simulated)

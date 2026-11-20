@@ -1,11 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_huxlc"]
-[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_rifle.glb" id="2_2kfkn"]
-[ext_resource type="PackedScene" path="res://assets/weapons/props/gravity_gun.glb" id="3_4y3xq"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_2kfkn"]
+[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_rifle.glb" id="2_4y3xq"]
+[ext_resource type="Script" path="res://scripts/bone_offset_modifier.gd" id="3_5v55p"]
+[ext_resource type="PackedScene" path="res://assets/weapons/props/gravity_gun.glb" id="4_at8c6"]
 
-[node name="GravityGunView" type="Node3D" unique_id=1025920066 node_paths=PackedStringArray("anim_player", "muzzle")]
-script = ExtResource("1_huxlc")
+[node name="GravityGunView" type="Node3D" unique_id=2061102710 node_paths=PackedStringArray("anim_player", "muzzle")]
+script = ExtResource("1_2kfkn")
 anim_player = NodePath("FP/AnimationPlayer")
 muzzle = NodePath("FP/Rifle_01_Armature/Skeleton3D/ItemAttachment/Item/Muzzle")
 anim_map = {
@@ -24,10 +25,10 @@ anim_map = {
 }
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
 
-[node name="FP" parent="." unique_id=2111236587 instance=ExtResource("2_2kfkn")]
+[node name="FP" parent="." unique_id=587594955 instance=ExtResource("2_4y3xq")]
 transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
 
-[node name="Skeleton3D" parent="FP/Arms_Armature" parent_id_path=PackedInt32Array(2111236587, 1959703063) index="0" unique_id=564592638]
+[node name="Skeleton3D" parent="FP/Arms_Armature" parent_id_path=PackedInt32Array(587594955, 1602179329) index="0" unique_id=2040525951]
 bones/2/position = Vector3(44.33438, -10.963205, 4.426361)
 bones/2/rotation = Quaternion(-0.7624333, -0.4004032, 0.22477059, -0.45590657)
 bones/3/position = Vector3(10.86168, -15.61317, 7.943424)
@@ -123,12 +124,31 @@ bones/62/position = Vector3(-2.0858338e-06, 14.673188, -2.7903818e-06)
 bones/62/rotation = Quaternion(9.4595194e-08, 0.29743677, -6.583315e-08, 0.95474154)
 bones/62/scale = Vector3(1.0000002, 0.99999976, 1.0000002)
 
-[node name="@PhysicalBoneSimulator3D@4" type="PhysicalBoneSimulator3D" parent="FP/Arms_Armature/Skeleton3D" index="1" unique_id=383843331]
+[node name="@SkeletonModifier3D@8" type="SkeletonModifier3D" parent="FP/Arms_Armature/Skeleton3D" index="1" unique_id=912422602]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("3_5v55p")
 
-[node name="Rifle_01_Armature" parent="FP" index="1" unique_id=1148143244]
+[node name="@PhysicalBoneSimulator3D@6" type="PhysicalBoneSimulator3D" parent="FP/Arms_Armature/Skeleton3D" index="2" unique_id=256535744]
+
+[node name="Rifle_01_Armature" parent="FP" index="1" unique_id=996728655]
 transform = Transform3D(1, 2.0239592e-16, 2.0074367e-17, -2.0336867e-16, 0.9964135, 0.084616266, -2.876385e-18, -0.084616266, 0.9964135, 15.831674, -25.341587, 9.031154)
 
-[node name="Skeleton3D" parent="FP/Rifle_01_Armature" index="0" unique_id=504946847]
+[node name="Skeleton3D" parent="FP/Rifle_01_Armature" index="0" unique_id=1701000239]
 bones/1/position = Vector3(4.919835, 19.306557, 1.907349e-06)
 bones/2/position = Vector3(11.608647, 16.874214, 0.45309448)
 bones/3/rotation = Quaternion(0.953717, 3.4692904e-24, 6.93858e-24, 0.30070573)
@@ -136,20 +156,39 @@ bones/6/position = Vector3(18.270975, 14.641715, 9.182746e-07)
 bones/6/rotation = Quaternion(-0.7071068, -2.2204463e-16, 0.7071068, 0)
 bones/8/rotation = Quaternion(-0.7071068, -2.2204463e-16, 0.7071068, 0)
 
-[node name="ChargeHandle_Mesh" parent="FP/Rifle_01_Armature/Skeleton3D" index="1" unique_id=385134613]
+[node name="ChargeHandle_Mesh" parent="FP/Rifle_01_Armature/Skeleton3D" index="1" unique_id=509590104]
 visible = false
 
-[node name="ItemAttachment" type="BoneAttachment3D" parent="FP/Rifle_01_Armature/Skeleton3D" index="2" unique_id=830213884]
+[node name="@SkeletonModifier3D@9" type="SkeletonModifier3D" parent="FP/Rifle_01_Armature/Skeleton3D" index="2" unique_id=1255442181]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("3_5v55p")
+
+[node name="ItemAttachment" type="BoneAttachment3D" parent="FP/Rifle_01_Armature/Skeleton3D" index="3" unique_id=913516169]
 transform = Transform3D(1, 1.3247814e-23, -1.2407708e-24, -1.3247814e-23, 1, 7.450581e-09, 1.240771e-24, -7.450581e-09, 1, 5.3290705e-15, 2.4437904e-06, 0)
 bone_name = "Main"
 bone_idx = 0
 
-[node name="Item" parent="FP/Rifle_01_Armature/Skeleton3D/ItemAttachment" unique_id=1995273287 instance=ExtResource("3_4y3xq")]
+[node name="Item" parent="FP/Rifle_01_Armature/Skeleton3D/ItemAttachment" unique_id=1995273287 instance=ExtResource("4_at8c6")]
 transform = Transform3D(0.43323487, -9.375621, -89.50927, -7.6153774, 89.18548, -9.378565, 89.676186, 7.6190014, -0.36400697, 15.444214, 6.9151936, -0.60461617)
 
-[node name="Muzzle" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/ItemAttachment/Item" unique_id=890038845]
+[node name="Muzzle" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/ItemAttachment/Item" unique_id=2668294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
 
-[node name="@PhysicalBoneSimulator3D@5" type="PhysicalBoneSimulator3D" parent="FP/Rifle_01_Armature/Skeleton3D" index="3" unique_id=986132267]
+[node name="@PhysicalBoneSimulator3D@7" type="PhysicalBoneSimulator3D" parent="FP/Rifle_01_Armature/Skeleton3D" index="4" unique_id=1529879724]
 
 [editable path="FP"]

@@ -28,11 +28,18 @@ var weapon_socket: Node3D
 var aim_mod: AimModifier
 var char_path := ""
 
+var bone_mod: BoneOffsetModifier
 var _wlib: AnimationLibrary
 var _wspeed := {}
 var _state := &""
 var _dead := false
 var _hold := &""
+
+## Bone the third-person weapon is held in.
+var weapon_bone := "RightHand"
+## Extra offset applied in that bone's space (weapon rest offsets are per weapon).
+var weapon_offset := Transform3D()
+var _socket_bone := -1
 
 static var _tree_root: AnimationNodeBlendTree
 
@@ -83,16 +90,28 @@ func setup(path: String) -> bool:
 	anim_tree.set("parameters/life/transition_request", "alive")
 	anim_tree.set("parameters/upper/blend_amount", 0.0)
 
-	var att := BoneAttachment3D.new()
-	att.name = "RightHandAttachment"
-	att.bone_name = "RightHand"
-	skeleton.add_child(att)
 	weapon_socket = Node3D.new()
 	weapon_socket.name = "WeaponSocket"
-	att.add_child(weapon_socket)
+	add_child(weapon_socket)
+	_socket_bone = skeleton.find_bone(weapon_bone)
+	if _socket_bone < 0:
+		for n in ["RightHand", "mixamorig_RightHand", "Hand.R", "hand_r", "Bip01_R_Hand"]:
+			_socket_bone = skeleton.find_bone(n)
+			if _socket_bone >= 0:
+				break
+	if _socket_bone < 0:
+		push_warning("Character has no '%s' bone - holding the weapon in front of the body." % weapon_bone)
+		weapon_socket.position = Vector3(0.25, 1.15, -0.3)
+	# The socket is placed from the *final* hand pose, not with a BoneAttachment3D: an
+	# attachment is a SkeletonModifier3D processed in tree order, so it misses the hand and
+	# spine poses the modifiers apply afterwards and the gun drifts out of the hand.
+	skeleton.skeleton_updated.connect(_update_weapon_socket)
+	_update_weapon_socket()
 
 	aim_mod = AimModifier.new()
 	skeleton.add_child(aim_mod)
+	bone_mod = BoneOffsetModifier.new()
+	skeleton.add_child(bone_mod)
 	return true
 
 static func _try_load(path: String) -> PackedScene:
@@ -157,6 +176,19 @@ func _apply_texture(path: String) -> void:
 
 func get_weapon_socket() -> Node3D:
 	return weapon_socket if weapon_socket else self
+
+## Places the weapon socket on the hand using the final (post-modifier) pose, so rest-pose
+## bone edits, keyframed fingers and the spine aim all keep the gun in the hand. Runs by
+## itself whenever the skeleton updates; call it after attaching a weapon for an instant snap.
+func refresh_weapon_socket() -> void:
+	_update_weapon_socket()
+
+func _update_weapon_socket() -> void:
+	if weapon_socket == null or skeleton == null or _socket_bone < 0:
+		return
+	if not is_instance_valid(skeleton) or not skeleton.is_inside_tree() or not weapon_socket.is_inside_tree():
+		return
+	weapon_socket.global_transform = skeleton.global_transform * skeleton.get_bone_global_pose(_socket_bone) * weapon_offset
 
 ## hold: &"gun", &"melee", &"throwable" or &"" for none.
 func set_hold(hold: StringName) -> void:
@@ -254,6 +286,18 @@ func editor_pose(slot: String, t: float) -> void:
 		anim_player.play(n, 0.0, 1.0)
 		anim_player.seek(t, true)
 		anim_player.pause()
+
+## The held weapon (a WeaponModel) supplies hand/finger/body bone offsets from its profile.
+func set_bone_source(src: Object) -> void:
+	if bone_mod:
+		bone_mod.source = src
+
+func bone_names() -> PackedStringArray:
+	var out := PackedStringArray()
+	if skeleton:
+		for i in skeleton.get_bone_count():
+			out.append(skeleton.get_bone_name(i))
+	return out
 
 func slot_length(slot: String) -> float:
 	return _wlib.get_animation(slot).length if _wlib and _wlib.has_animation(slot) else 0.0

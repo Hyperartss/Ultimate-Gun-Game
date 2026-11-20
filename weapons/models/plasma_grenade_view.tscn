@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="2_esr37"]
 [ext_resource type="PackedScene" path="res://assets/weapons/props/plasma_grenade.glb" id="3_ubj8x"]
 
-[node name="PlasmaView" type="Node3D" unique_id=209205100 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item")]
+[node name="PlasmaView" type="Node3D" unique_id=1277717995 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item")]
 script = ExtResource("1_twkup")
 anim_player = NodePath("Arms/AnimationPlayer")
 muzzle = NodePath("Arms/ArmsRig/Skeleton3D/HandAttachment/Item/Muzzle")
@@ -23,12 +23,12 @@ throwable_item = NodePath("Arms/ArmsRig/Skeleton3D/HandAttachment/Item")
 [node name="Arms" parent="." unique_id=403835564 instance=ExtResource("2_esr37")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.663, 0)
 
-[node name="HandAttachment" type="BoneAttachment3D" parent="Arms/ArmsRig/Skeleton3D" parent_id_path=PackedInt32Array(403835564, 532289313) index="1" unique_id=2018763068]
+[node name="HandAttachment" type="BoneAttachment3D" parent="Arms/ArmsRig/Skeleton3D" parent_id_path=PackedInt32Array(403835564, 532289313) index="1" unique_id=1941706715]
 bone_name = "hand.R"
 
 [node name="Item" parent="Arms/ArmsRig/Skeleton3D/HandAttachment" unique_id=697207606 instance=ExtResource("3_ubj8x")]
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0.06, 0.03)
 
-[node name="Muzzle" type="Marker3D" parent="Arms/ArmsRig/Skeleton3D/HandAttachment/Item" unique_id=1032002789]
+[node name="Muzzle" type="Marker3D" parent="Arms/ArmsRig/Skeleton3D/HandAttachment/Item" unique_id=674091430]
 
 [editable path="Arms"]

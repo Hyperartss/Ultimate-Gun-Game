@@ -286,6 +286,6 @@ unexclude(bpy.context.view_layer.layer_collection)
 print("exporting", [o.name for o in bpy.data.objects])
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=False, use_visible=False,
     export_animation_mode='NLA_TRACKS', export_force_sampling=True, export_frame_step=1,
-    export_yup=True, export_apply=False, export_def_bones=False,
+    export_yup=True, export_apply=True, export_def_bones=False,
     export_optimize_animation_size=False, export_anim_slide_to_zero=True, export_bake_animation=False)
 print("DONE", out)

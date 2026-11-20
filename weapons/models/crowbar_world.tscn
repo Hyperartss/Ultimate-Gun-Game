@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_1l72h"]
 [ext_resource type="PackedScene" path="res://assets/weapons/props/crowbar.glb" id="2_ctxu5"]
 
-[node name="CrowbarWorld" type="Node3D" unique_id=525845824 node_paths=PackedStringArray("muzzle")]
+[node name="CrowbarWorld" type="Node3D" unique_id=1770476135 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_1l72h")
 muzzle = NodePath("Model/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
@@ -11,5 +11,5 @@ loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch
 [node name="Model" parent="." unique_id=1900060219 instance=ExtResource("2_ctxu5")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.33, 1.4424758e-08)
 
-[node name="Muzzle" type="Marker3D" parent="Model" unique_id=22916534]
+[node name="Muzzle" type="Marker3D" parent="Model" unique_id=2044091752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)

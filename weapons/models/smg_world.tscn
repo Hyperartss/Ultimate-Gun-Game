@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_l16sd"]
 [ext_resource type="PackedScene" path="res://assets/weapons/tp/tp_smg.glb" id="2_oarol"]
 
-[node name="SMGWorld" type="Node3D" unique_id=1926519787 node_paths=PackedStringArray("muzzle")]
+[node name="SMGWorld" type="Node3D" unique_id=1231197864 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_l16sd")
 muzzle = NodePath("Model/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")

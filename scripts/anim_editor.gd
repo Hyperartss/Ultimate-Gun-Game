@@ -2,14 +2,20 @@
 ##
 ## For every weapon, in first person and third person:
 ##   * pick which clip plays for each action, and its speed
-##   * set the weapon's rest offset (position / rotation / scale)
+##   * set the weapon's rest offset (position / rotation / scale) and any bone's rest pose
+##     (fingers, hands, gun parts) per group of actions - REST POSE GROUP at the top left
+##     (Default, ADS, Reload, Melee... in first person; Default, Aim, Reload, Melee, Throw
+##     in third person), so one pose covers every animation in that group
 ##   * add simple keyframes (position + rotation offsets) on a timeline, on top of the clip.
 ##     Use them to tune a clip or to animate actions that have no clip at all.
 ## Saved per weapon as res://weapons/anim/<weapon>.tres (see WeaponAnimProfile).
 ##
-## View controls: LMB drag = move weapon, Shift + LMB drag = rotate, wheel = push/pull
-## (third person: wheel = zoom, Ctrl + wheel = push/pull, RMB drag = orbit camera).
-## In KEY mode, moving the weapon writes a key at the playhead (creating one if needed).
+## TARGET: the whole weapon, or any bone - hands, fingers, arms, gun parts (slide, magazine...)
+## and in third person the character's body. Click a bone dot in the view to select it.
+## View controls - weapon: LMB drag = move, Shift+LMB = rotate, wheel = push/pull.
+##                 bone:   LMB drag = rotate, Shift+LMB = move, wheel = twist.
+## Third person: RMB drag = orbit camera, wheel = zoom (Ctrl+wheel = edit).
+## In KEY mode, editing writes a key at the playhead (creating one if needed).
 extends Node
 
 const VIEWMODEL_FOV := 58.7
@@ -25,15 +31,26 @@ var playing := false
 var looping := true
 var edit_key_mode := false
 var sel_key := -1
+var rest_group := ""          # rest pose category being viewed/edited ("" = the plain pose)
 var profiles := {}            # weapon file -> working WeaponAnimProfile
 var dirty := {}               # weapon file -> true
 var key_clipboard: Array = []
 var preview_char := ""
+var sel_bone := ""            # "" = whole weapon
+var bone_side := 0            # target list filter: 0 all, 1 left, 2 right, 3 weapon parts
+var show_bones := true
 var _suppress := false
+var _press_pos := Vector2.ZERO
+var _pose_cache := {}         # skeleton instance id -> Array[Transform3D] (final pose, after modifiers)
 
 # ---- 3D
 var sv: SubViewport
 var view_box: SubViewportContainer
+var overlay: Control
+var target_list: ItemList
+var target_filter: LineEdit
+var pos_label: Label
+var rot_label: Label
 var cam: Camera3D
 var fp_pivot: Node3D
 var vm: WeaponModel
@@ -56,6 +73,8 @@ var clip_opt: OptionButton
 var speed_spin: SpinBox
 var rest_btn: Button
 var key_btn: Button
+var group_opt: OptionButton
+var group_hint: Label
 var edit_title: Label
 var f_pos: Array[SpinBox] = []
 var f_rot: Array[SpinBox] = []
@@ -97,6 +116,7 @@ func prof() -> WeaponAnimProfile:
 func _mark_dirty() -> void:
 	dirty[WeaponAnimProfile.file_name(weapon())] = true
 	_set_status("Unsaved changes", Color(1, 0.8, 0.4))
+	_update_group_hint()
 
 func _keys() -> Array:
 	var d := prof().keys(fp)
@@ -115,6 +135,23 @@ func _clean_keys() -> void:
 		for a in d.keys():
 			if (d[a] as Array).is_empty():
 				d.erase(a)
+
+## Drops empty rest-pose category entries so the saved resource stays small.
+func _clean_groups() -> void:
+	var p := prof()
+	for d in [p.fp_group_rest, p.tp_group_rest]:
+		for g in d.keys():
+			var e: Dictionary = d[g]
+			var bones: Dictionary = e.get("bones", {})
+			for b in bones.keys():
+				var v: Dictionary = bones[b]
+				if (v.get("pos", Vector3.ZERO) as Vector3).is_zero_approx() \
+						and (v.get("rot", Vector3.ZERO) as Vector3).is_zero_approx():
+					bones.erase(b)
+			if bones.is_empty():
+				e.erase("bones")
+			if e.is_empty():
+				d.erase(g)
 
 func hold_slot() -> String:
 	match weapon().hold_pose:
@@ -267,9 +304,14 @@ func _rebuild_preview() -> void:
 				tp_weapon = inst
 				tp_weapon.editor_mode = true
 				cm.get_weapon_socket().add_child(tp_weapon)
+				if cm:
+					cm.refresh_weapon_socket()
 			else:
 				inst.queue_free()
+		if cm:
+			cm.set_bone_source(tp_weapon)
 		_update_orbit()
+	_hook_skeletons()
 
 func _update_orbit() -> void:
 	if fp:
@@ -293,6 +335,8 @@ func _pose() -> void:
 	time_label.text = "%.2f s  /  %.2f s%s" % [t, natural_length(), "" if natural_length() > 0.0 else "  (no clip / keys yet)"]
 
 func _process(delta: float) -> void:
+	if overlay:
+		overlay.queue_redraw()
 	if playing:
 		var p := prof()
 		t += delta * p.speed_of(fp, action)
@@ -337,6 +381,9 @@ func _fill_actions() -> void:
 			tags.append("%d keys" % nk)
 		if float(p.speeds(fp).get(a, 1.0)) != 1.0:
 			tags.append("x%.2f" % float(p.speeds(fp)[a]))
+		var cat := WeaponAnimProfile.category_of(fp, a)
+		if cat != "":
+			tags.append(cat if p.group_rest(fp).get(cat, {}).is_empty() else cat + " pose")
 		var txt := ("●  " if a in used else "    ") + label
 		if not tags.is_empty():
 			txt += "   [" + ", ".join(tags) + "]"
@@ -345,8 +392,64 @@ func _fill_actions() -> void:
 		if not a in used:
 			action_list.set_item_custom_fg_color(i, Color(0.6, 0.6, 0.65))
 
+## Rest-pose category picker: the plain pose, then every category of this view.
+func _fill_group_opt() -> void:
+	if group_opt == null:
+		return
+	var cats := WeaponAnimProfile.categories(fp)
+	if not rest_group in cats:
+		rest_group = ""
+	_suppress = true
+	group_opt.clear()
+	group_opt.add_item("Default (all other actions)")
+	group_opt.set_item_metadata(0, "")
+	var sel := 0
+	var i := 1
+	for cat in cats:
+		group_opt.add_item(_group_label(cat))
+		group_opt.set_item_metadata(i, cat)
+		if cat == rest_group:
+			sel = i
+		i += 1
+	group_opt.select(sel)
+	_suppress = false
+	_update_group_hint()
+
+## Dropdown text for a rest pose group: its action count and whether it has a pose yet.
+func _group_label(cat: String) -> String:
+	var n: int = (WeaponAnimProfile.categories(fp).get(cat, []) as Array).size()
+	var pose: Dictionary = prof().group_rest(fp).get(cat, {})
+	var has_pose: bool = not pose.is_empty()
+	return "%s  (%d action%s)%s" % [cat, n, "" if n == 1 else "s", "  -  pose set" if has_pose else ""]
+
+## Explains what the selected rest pose group covers and whether it has a pose yet.
+func _update_group_hint() -> void:
+	if group_hint == null:
+		return
+	if rest_group == "":
+		group_hint.text = "Covers every action that is not in a group."
+	else:
+		var acts: Array = WeaponAnimProfile.categories(fp).get(rest_group, [])
+		var d: Dictionary = prof().group_rest(fp).get(rest_group, {})
+		var bones: Dictionary = d.get("bones", {})
+		var state := "no pose yet - it uses the Default pose"
+		if not bones.is_empty():
+			state = "pose set: %d bone%s + weapon offset" % [bones.size(), "" if bones.size() == 1 else "s"]
+		elif not d.is_empty():
+			state = "pose set: weapon offset"
+		group_hint.text = "%s  -  %s\n%s" % [rest_group, ", ".join(acts), state]
+	var idx := group_opt.selected
+	if idx >= 0 and String(group_opt.get_item_metadata(idx)) == rest_group:
+		group_opt.set_item_text(idx, _group_label(rest_group))
+
+## Switches the timeline to an action of the given category, so the preview shows that pose.
+func _action_of_group(a: String) -> void:
+	_select_action(a)
+
 func _select_action(a: String) -> void:
 	action = a
+	# Follow the action's rest-pose category, so the preview shows what the game uses.
+	rest_group = WeaponAnimProfile.category_of(fp, a)
 	for i in action_list.item_count:
 		if action_list.get_item_metadata(i) == a:
 			action_list.select(i)
@@ -356,7 +459,11 @@ func _select_action(a: String) -> void:
 	looping = is_loop(a)
 	loop_chk.button_pressed = looping
 	_fill_clips()
+	_fill_group_opt()
 	_pose()
+	if sel_bone != "" and not sel_bone in _visible_targets():
+		sel_bone = ""
+	_fill_targets()
 	_sync_fields()
 	_set_playing(true)
 
@@ -402,23 +509,36 @@ func _sync_fields() -> void:
 	key_time_row.visible = edit_key_mode and have_key
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
+	var what := "WEAPON" if sel_bone == "" else "BONE " + _bone_label(sel_bone)
+	scale_row.visible = not edit_key_mode and sel_bone == ""
+	pos_label.text = "Position (m)" if sel_bone == "" else "Bone move (parent space)"
+	rot_label.text = "Rotation (degrees)" if sel_bone == "" else "Bone rotation (degrees)"
 	if edit_key_mode:
-		edit_title.text = ("KEY %d of %d  (offset from rest)" % [sel_key + 1, k.size()]) if have_key \
-			else "KEY MODE - move the weapon to add a key at the playhead"
 		if have_key:
-			pos = k[sel_key]["pos"]
-			rot = k[sel_key]["rot"]
+			edit_title.text = "%s - key %d of %d (offset from rest)%s" % [what, sel_key + 1, k.size(),
+				"" if _chan_has(k[sel_key]) else "\n(not keyed yet: editing adds it)"]
+			var v := _chan_get(k[sel_key]) if _chan_has(k[sel_key]) else _chan_sample(float(k[sel_key]["t"]))
+			pos = v[0]
+			rot = v[1]
 			key_time.value = float(k[sel_key]["t"])
+		else:
+			edit_title.text = "%s - KEY MODE\nEditing adds a key at the playhead" % what
+			var v := _chan_sample(t)
+			pos = v[0]
+			rot = v[1]
 	else:
-		edit_title.text = "REST POSE  (%s, every action)" % ("first person" if fp else "third person")
-		var r := prof().rest(fp)
+		var scope := "every action" if rest_group == "" else "every %s action" % rest_group
+		edit_title.text = "%s - REST POSE (%s, %s)" % [what, "first person" if fp else "third person", scope]
+		var r := _rest_get()
 		pos = r[0]
 		rot = r[1]
-		f_scale.value = r[2]
+		if sel_bone == "":
+			f_scale.value = _rest_scale()
 	for i in 3:
 		f_pos[i].value = pos[i]
 		f_rot[i].value = rot[i]
 	_suppress = false
+	_update_group_hint()
 	info.text = _info_text()
 
 func _info_text() -> String:
@@ -432,33 +552,109 @@ func _info_text() -> String:
 
 # =============================================================== edits
 
-func _target_values() -> Array:
-	## [pos, rot] currently being edited (creates a key at the playhead in key mode).
-	if edit_key_mode:
-		var k := _keys()
-		if sel_key < 0 or sel_key >= k.size():
-			sel_key = _key_at(t)
-			if sel_key < 0:
-				var s := WeaponAnimProfile.sample(k, t)
-				k.append({"t": snappedf(t, 0.01), "pos": s[0], "rot": s[1]})
-				sel_key = k.size() - 1
-				_sort_keys()
-				_fill_actions_keep()
-		return [k[sel_key]["pos"], k[sel_key]["rot"]]
-	var r := prof().rest(fp)
-	return [r[0], r[1]]
+# ---- channels: a key holds the weapon channel ("pos"/"rot") and/or bone channels
 
-func _write_values(pos: Vector3, rot: Vector3) -> void:
-	if edit_key_mode:
-		var k := _keys()
-		k[sel_key]["pos"] = pos
-		k[sel_key]["rot"] = rot
+func _chan_has(key: Dictionary) -> bool:
+	if sel_bone == "":
+		return key.has("pos")
+	return key.has("bones") and key["bones"].has(sel_bone)
+
+func _chan_get(key: Dictionary) -> Array:
+	if sel_bone == "":
+		return [key.get("pos", Vector3.ZERO), key.get("rot", Vector3.ZERO)]
+	var b: Dictionary = key["bones"][sel_bone]
+	return [b.get("pos", Vector3.ZERO), b.get("rot", Vector3.ZERO)]
+
+func _chan_set(key: Dictionary, pos: Vector3, rot: Vector3) -> void:
+	if sel_bone == "":
+		key["pos"] = pos
+		key["rot"] = rot
+	else:
+		if not key.has("bones"):
+			key["bones"] = {}
+		key["bones"][sel_bone] = {"pos": pos, "rot": rot}
+
+func _chan_sample(time: float) -> Array:
+	var k := _keys()
+	if sel_bone == "":
+		return WeaponAnimProfile.sample(k, time)
+	return WeaponAnimProfile.sample_bones(k, time).get(sel_bone, [Vector3.ZERO, Vector3.ZERO])
+
+## Rest bones the fields edit: the plain rest pose, or the selected category's overrides.
+func _rest_bones() -> Dictionary:
+	if rest_group == "":
+		return prof().bone_rest(fp)
+	var g := prof().group_data(fp, rest_group)
+	if not g.has("bones"):
+		g["bones"] = {}
+	var d: Dictionary = g["bones"]
+	return d
+
+## Scale the fields show for the selected rest pose.
+func _rest_scale() -> float:
+	var r := prof().rest(fp)
+	if rest_group == "":
+		return r[2]
+	var d: Dictionary = prof().group_rest(fp).get(rest_group, {})
+	return float(d.get("scale", r[2]))
+
+func _rest_get() -> Array:
+	if sel_bone == "":
+		var r := prof().rest(fp)
+		if rest_group == "":
+			return [r[0], r[1]]
+		var d: Dictionary = prof().group_rest(fp).get(rest_group, {})
+		return [d.get("pos", r[0]), d.get("rot", r[1])]
+	# Unset entries show the plain rest pose they inherit, so you tune from what you see.
+	var b: Dictionary = _rest_bones().get(sel_bone, prof().bone_rest(fp).get(sel_bone, {}))
+	return [b.get("pos", Vector3.ZERO), b.get("rot", Vector3.ZERO)]
+
+func _rest_set(pos: Vector3, rot: Vector3) -> void:
+	if sel_bone != "":
+		var d := _rest_bones()
+		if pos == Vector3.ZERO and rot == Vector3.ZERO:
+			d.erase(sel_bone)
+		else:
+			d[sel_bone] = {"pos": pos, "rot": rot}
+	elif rest_group != "":
+		# Always stored, so a zero offset here really means "no offset" for this category.
+		var g := prof().group_data(fp, rest_group)
+		g["pos"] = pos
+		g["rot"] = rot
 	elif fp:
 		prof().fp_pos = pos
 		prof().fp_rot = rot
 	else:
 		prof().tp_pos = pos
 		prof().tp_rot = rot
+
+## Key at the playhead holding the current target's channel (created if needed).
+func _ensure_key() -> Dictionary:
+	var k := _keys()
+	if sel_key < 0 or sel_key >= k.size():
+		sel_key = _key_at(t)
+	if sel_key < 0:
+		k.append({"t": snappedf(t, 0.01)})
+		sel_key = k.size() - 1
+		_sort_keys()
+	var key: Dictionary = k[sel_key]
+	if not _chan_has(key):
+		var sm := _chan_sample(float(key["t"]))
+		_chan_set(key, sm[0], sm[1])
+		_fill_actions_keep()
+	return key
+
+func _target_values() -> Array:
+	## [pos, rot] currently being edited (creates a key at the playhead in key mode).
+	if edit_key_mode:
+		return _chan_get(_ensure_key())
+	return _rest_get()
+
+func _write_values(pos: Vector3, rot: Vector3) -> void:
+	if edit_key_mode:
+		_chan_set(_ensure_key(), pos, rot)
+	else:
+		_rest_set(pos, rot)
 	_mark_dirty()
 	_pose()
 
@@ -480,7 +676,13 @@ func _on_field_changed(_v: float) -> void:
 func _on_scale_changed(v: float) -> void:
 	if _suppress:
 		return
-	if fp:
+	if rest_group != "":
+		var g := prof().group_data(fp, rest_group)
+		if is_equal_approx(v, 1.0):
+			g.erase("scale")
+		else:
+			g["scale"] = v
+	elif fp:
 		prof().fp_scale = v
 	else:
 		prof().tp_scale = v
@@ -531,23 +733,28 @@ func _fill_actions_keep() -> void:
 
 func _add_key() -> void:
 	edit_key_mode = true
-	var k := _keys()
 	sel_key = _key_at(t)
-	if sel_key < 0:
-		var s := WeaponAnimProfile.sample(k, t)
-		k.append({"t": snappedf(t, 0.01), "pos": s[0], "rot": s[1]})
-		sel_key = k.size() - 1
-		_sort_keys()
+	_ensure_key()
 	_set_playing(false)
 	_mark_dirty()
 	_fill_actions_keep()
 	_sync_fields()
 	_pose()
 
+## Removes the current target's channel from the selected key (the key goes when empty).
 func _delete_key() -> void:
 	var k := _keys()
 	if sel_key >= 0 and sel_key < k.size():
-		k.remove_at(sel_key)
+		var key: Dictionary = k[sel_key]
+		if sel_bone == "":
+			key.erase("pos")
+			key.erase("rot")
+		elif key.has("bones"):
+			key["bones"].erase(sel_bone)
+			if key["bones"].is_empty():
+				key.erase("bones")
+		if not key.has("pos") and not key.has("bones"):
+			k.remove_at(sel_key)
 		sel_key = -1
 		_mark_dirty()
 		_fill_actions_keep()
@@ -611,6 +818,26 @@ func _reset_action() -> void:
 	_pose()
 
 func _reset_rest() -> void:
+	if sel_bone != "":
+		if rest_group == "":
+			prof().bone_rest(fp).erase(sel_bone)
+		else:
+			var g := prof().group_data(fp, rest_group)
+			if g.has("bones"):
+				(g["bones"] as Dictionary).erase(sel_bone)
+				if (g["bones"] as Dictionary).is_empty():
+					g.erase("bones")
+		_mark_dirty()
+		_sync_fields()
+		_pose()
+		_fill_targets()
+		return
+	if rest_group != "":
+		prof().group_rest(fp).erase(rest_group)
+		_mark_dirty()
+		_sync_fields()
+		_pose()
+		return
 	if fp:
 		prof().fp_pos = Vector3.ZERO
 		prof().fp_rot = Vector3.ZERO
@@ -635,6 +862,7 @@ func _save() -> void:
 			var keep := wi
 			wi = i
 			_clean_keys()
+			_clean_groups()
 			wi = keep
 			var copy: WeaponAnimProfile = profiles[f].duplicate(true)
 			if WeaponAnimProfile.save_for(weapons[i], copy) != OK:
@@ -677,6 +905,10 @@ func _on_view_input(e: InputEvent) -> void:
 			_drag = 1 if mb.pressed else 0
 			if mb.pressed:
 				_set_playing(false)
+				var picked := _pick_bone(mb.position) if show_bones else ""
+				if picked != "" and picked != sel_bone:
+					_select_target(picked)
+					_drag = 0
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and not fp:
 			_drag = 2 if mb.pressed else 0
 		elif mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
@@ -684,6 +916,9 @@ func _on_view_input(e: InputEvent) -> void:
 			if not fp and not mb.ctrl_pressed:
 				orbit_dist = clampf(orbit_dist * (0.9 if d > 0 else 1.1), 0.6, 8.0)
 				_update_orbit()
+			elif sel_bone != "":
+				_set_playing(false)
+				_rotate_bone_world(Quaternion(-cam.global_basis.z, d * 0.08))
 			else:
 				_set_playing(false)
 				_nudge_world(-cam.global_basis.z * d * (0.01 if fp else 0.02))
@@ -693,6 +928,13 @@ func _on_view_input(e: InputEvent) -> void:
 			orbit.x -= mm.relative.x * 0.008
 			orbit.y = clampf(orbit.y - mm.relative.y * 0.008, -1.4, 1.2)
 			_update_orbit()
+		elif sel_bone != "":
+			if mm.shift_pressed:
+				_move_bone_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) *
+					((0.0006 if fp else 0.002) * (1.0 if fp else orbit_dist / 2.4)))
+			else:
+				_rotate_bone_world(Quaternion(cam.global_basis.y, mm.relative.x * 0.01) *
+					Quaternion(cam.global_basis.x, mm.relative.y * 0.01))
 		elif mm.shift_pressed:
 			var v := _target_values()
 			_write_values(v[0], v[1] + Vector3(mm.relative.y, mm.relative.x, 0) * 0.4)
@@ -711,6 +953,190 @@ func _nudge_world(d: Vector3) -> void:
 	var v := _target_values()
 	_write_values(v[0] + local, v[1])
 	_sync_fields()
+
+# ---- bones
+
+## [Skeleton3D, bone index] for a target name ("<path>:<bone>" or a humanoid bone name).
+func _resolve_bone(n: String) -> Array:
+	var sk: Skeleton3D = null
+	var bone := n
+	if n.contains(":"):
+		var owner_node: Node = vm if fp else tp_weapon
+		if owner_node == null:
+			return [null, -1]
+		sk = owner_node.get_node_or_null(NodePath(n.get_slice(":", 0))) as Skeleton3D
+		bone = n.get_slice(":", 1)
+	elif cm:
+		sk = cm.skeleton
+	if sk == null:
+		return [null, -1]
+	return [sk, sk.find_bone(bone)]
+
+func _bone_world(n: String) -> Transform3D:
+	var r := _resolve_bone(n)
+	if r[0] == null or r[1] < 0:
+		return Transform3D()
+	return _bone_global(r[0], r[1])
+
+## Final (post-modifier) global transform of a bone. Modifier results only exist while the
+## skeleton updates, so they're captured in _cache_skel.
+func _bone_global(sk: Skeleton3D, i: int) -> Transform3D:
+	var arr: Array = _pose_cache.get(sk.get_instance_id(), [])
+	var local: Transform3D = arr[i] if i < arr.size() else sk.get_bone_global_pose(i)
+	return sk.global_transform * local
+
+func _hook_skeletons() -> void:
+	var roots: Array = []
+	for n in [vm, cm, tp_weapon]:
+		if n and is_instance_valid(n):
+			roots.append(n)
+	for r in roots:
+		for sk in (r as Node).find_children("*", "Skeleton3D", true, false):
+			var cb := _cache_skel.bind(sk)
+			if not sk.skeleton_updated.is_connected(cb):
+				sk.skeleton_updated.connect(cb)
+
+func _cache_skel(sk: Skeleton3D) -> void:
+	var arr := []
+	arr.resize(sk.get_bone_count())
+	for i in sk.get_bone_count():
+		arr[i] = sk.get_bone_global_pose(i)
+	_pose_cache[sk.get_instance_id()] = arr
+
+func _bone_label(n: String) -> String:
+	if not n.contains(":"):
+		return n
+	var path := n.get_slice(":", 0).get_base_dir().get_file().trim_suffix("_Armature")
+	return path + " / " + n.get_slice(":", 1)
+
+## Rotates the selected bone by a world-space rotation (converted into its local offset).
+func _rotate_bone_world(dq: Quaternion) -> void:
+	var g := _bone_world(sel_bone).basis.orthonormalized().get_rotation_quaternion()
+	var x := g.inverse() * dq * g
+	var v := _target_values()
+	var q := WeaponAnimProfile.euler_quat(v[1]) * x
+	var e := q.get_euler()
+	_write_values(v[0], Vector3(rad_to_deg(e.x), rad_to_deg(e.y), rad_to_deg(e.z)))
+	_sync_fields()
+
+## Moves the selected bone by a world-space amount (in its parent's space).
+func _move_bone_world(d: Vector3) -> void:
+	var r := _resolve_bone(sel_bone)
+	if r[0] == null or r[1] < 0:
+		return
+	var sk: Skeleton3D = r[0]
+	var parent := sk.get_bone_parent(r[1])
+	var pb := sk.global_transform.basis
+	if parent >= 0:
+		pb = _bone_global(sk, parent).basis
+	var v := _target_values()
+	_write_values(v[0] + pb.inverse() * d, v[1])
+	_sync_fields()
+
+func _visible_targets() -> Array:
+	var names := PackedStringArray()
+	if fp:
+		if vm:
+			names = vm.bone_names()
+	else:
+		if cm:
+			names = cm.bone_names()
+		if tp_weapon:
+			names.append_array(tp_weapon.bone_names())
+	var f := target_filter.text.strip_edges().to_lower() if target_filter else ""
+	var out := []
+	for n in names:
+		var low := n.to_lower()
+		var bone := low.get_slice(":", 1) if low.contains(":") else low
+		var is_part := (fp and not low.contains("arms")) or (not fp and low.contains(":"))
+		match bone_side:
+			1:
+				if not (bone.ends_with("_l") or bone.begins_with("left")):
+					continue
+			2:
+				if not (bone.ends_with("_r") or bone.begins_with("right")):
+					continue
+			3:
+				if not is_part:
+					continue
+		if f != "" and not low.contains(f):
+			continue
+		out.append(n)
+	return out
+
+func _bone_edited(n: String) -> bool:
+	if prof().bone_rest(fp).has(n):
+		return true
+	if rest_group != "":
+		var gd: Dictionary = prof().group_rest(fp).get(rest_group, {})
+		if (gd.get("bones", {}) as Dictionary).has(n):
+			return true
+	for key in _keys():
+		if key.has("bones") and key["bones"].has(n):
+			return true
+	return false
+
+func _fill_targets() -> void:
+	if target_list == null:
+		return
+	target_list.clear()
+	var i := target_list.add_item("◆  WHOLE WEAPON")
+	target_list.set_item_metadata(i, "")
+	if sel_bone == "":
+		target_list.select(i)
+	for n in _visible_targets():
+		i = target_list.add_item(("•  " if _bone_edited(n) else "    ") + _bone_label(n))
+		target_list.set_item_metadata(i, n)
+		if n == sel_bone:
+			target_list.select(i)
+	if overlay:
+		overlay.queue_redraw()
+
+func _select_target(n: String) -> void:
+	sel_bone = n
+	_fill_targets()
+	for i in target_list.item_count:
+		if target_list.get_item_metadata(i) == n:
+			target_list.ensure_current_is_visible()
+	_sync_fields()
+	timeline.queue_redraw()
+
+func _pick_bone(p: Vector2) -> String:
+	var best := ""
+	var best_d := 11.0
+	for n in _visible_targets():
+		var w := _bone_world(n).origin
+		if cam.is_position_behind(w):
+			continue
+		var sp := cam.unproject_position(w)
+		var d := sp.distance_to(p)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+func _draw_overlay() -> void:
+	if not show_bones or cam == null:
+		return
+	for n in _visible_targets():
+		var r := _resolve_bone(n)
+		if r[0] == null or r[1] < 0:
+			continue
+		var sk: Skeleton3D = r[0]
+		var w := _bone_global(sk, r[1]).origin
+		if cam.is_position_behind(w):
+			continue
+		var sp := cam.unproject_position(w)
+		var par: int = sk.get_bone_parent(r[1])
+		if par >= 0 and n != sel_bone:
+			var pw := _bone_global(sk, par).origin
+			if not cam.is_position_behind(pw):
+				overlay.draw_line(cam.unproject_position(pw), sp, Color(0.6, 0.85, 1, 0.25), 1.0)
+		if n == sel_bone:
+			overlay.draw_circle(sp, 7.0, Color(1, 0.6, 0.1))
+			overlay.draw_arc(sp, 11.0, 0, TAU, 24, Color(1, 1, 1), 1.5)
+		else:
+			overlay.draw_circle(sp, 3.5, Color(0.55, 0.85, 1, 0.9) if not _bone_edited(n) else Color(1, 0.85, 0.3))
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
@@ -773,6 +1199,28 @@ func _build_ui() -> void:
 	vrow.add_child(fp_btn)
 	vrow.add_child(tp_btn)
 	lv.add_child(vrow)
+	lv.add_child(_header("REST POSE GROUP"))
+	group_opt = OptionButton.new()
+	group_opt.item_selected.connect(func(i: int) -> void:
+		var g := String(group_opt.get_item_metadata(i))
+		var cats := WeaponAnimProfile.categories(fp)
+		if g != "" and not action in (cats[g] as Array):
+			_action_of_group(String((cats[g] as Array)[0]))
+			return
+		if g == "" and WeaponAnimProfile.category_of(fp, action) != "":
+			# Show an action that really uses the plain pose, so edits are visible.
+			for a in action_names():
+				if WeaponAnimProfile.category_of(fp, a) == "" and a in used_actions():
+					_action_of_group(a)
+					return
+		rest_group = g
+		edit_key_mode = false
+		_sync_fields()
+		_pose())
+	lv.add_child(group_opt)
+	group_hint = _small("")
+	group_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lv.add_child(group_hint)
 	char_row = VBoxContainer.new()
 	char_row.add_child(_small("Preview character"))
 	char_opt = OptionButton.new()
@@ -805,11 +1253,20 @@ func _build_ui() -> void:
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.add_theme_constant_override("separation", 0)
 	hb.add_child(center)
+	var wrap := Control.new()
+	wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	wrap.clip_contents = true
+	center.add_child(wrap)
 	view_box = SubViewportContainer.new()
 	view_box.stretch = true
-	view_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	view_box.gui_input.connect(_on_view_input)
-	center.add_child(view_box)
+	wrap.add_child(view_box)
+	overlay = Control.new()
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.draw.connect(_draw_overlay)
+	wrap.add_child(overlay)
 	var tl_panel := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.09, 0.11)
@@ -828,6 +1285,7 @@ func _build_ui() -> void:
 	loop_chk.toggled.connect(func(v: bool) -> void: looping = v)
 	row1.add_child(loop_chk)
 	time_label = Label.new()
+	time_label.clip_text = true
 	time_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row1.add_child(time_label)
@@ -847,22 +1305,57 @@ func _build_ui() -> void:
 			["DELETE KEY  (Del)", _delete_key],
 			["NEXT KEY ▶  ( . )", func() -> void: _jump_key(1)],
 			["COPY KEYS", _copy_keys], ["PASTE KEYS", _paste_keys], ["CLEAR KEYS", _clear_keys]]:
-		row2.add_child(_btn(b[0], b[1]))
+		var kb := _btn(b[0], b[1])
+		kb.clip_text = true
+		kb.custom_minimum_size.x = 40
+		kb.add_theme_font_size_override("font_size", 13)
+		row2.add_child(kb)
 	tv.add_child(row2)
-	var help := _small("View: LMB drag = move   Shift+LMB = rotate   Wheel = push/pull" +
-		"   |   3rd person: RMB drag = orbit, Wheel = zoom, Ctrl+Wheel = push/pull   |   Space = play/pause, Ctrl+S = save")
+	var help := _small("Weapon: drag = move, Shift+drag = rotate, wheel = push/pull   |   Bone: drag = rotate, Shift+drag = move, wheel = twist" +
+		"   |   3rd person: RMB = orbit, wheel = zoom (Ctrl+wheel = edit)   |   Space play, K key, Ctrl+S save")
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.custom_minimum_size.x = 200
 	tv.add_child(help)
 
 	# ---------------- right: clip / transform / save
-	var right := _panel(360)
+	var right := _panel(370)
 	hb.add_child(right)
-	var rv := _vbox(right)
+	var rscroll := ScrollContainer.new()
+	rscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(rscroll)
+	var rv := _vbox(rscroll)
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(_header("CLIP"))
 	clip_opt = OptionButton.new()
 	clip_opt.fit_to_longest_item = false
 	clip_opt.item_selected.connect(_on_clip_selected)
 	rv.add_child(clip_opt)
+	rv.add_child(_header("TARGET"))
+	var frow := HBoxContainer.new()
+	var side_opt := OptionButton.new()
+	for it in ["All bones", "Left side", "Right side", "Weapon parts"]:
+		side_opt.add_item(it)
+	side_opt.item_selected.connect(func(i: int) -> void:
+		bone_side = i
+		_fill_targets())
+	frow.add_child(side_opt)
+	target_filter = LineEdit.new()
+	target_filter.placeholder_text = "Search: index, thumb, hand..."
+	target_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	target_filter.text_changed.connect(func(_t: String) -> void: _fill_targets())
+	frow.add_child(target_filter)
+	rv.add_child(frow)
+	target_list = ItemList.new()
+	target_list.custom_minimum_size.y = 230
+	target_list.item_selected.connect(func(i: int) -> void: _select_target(target_list.get_item_metadata(i)))
+	rv.add_child(target_list)
+	var show_chk := CheckBox.new()
+	show_chk.text = "Show bone dots (click one to select it)"
+	show_chk.button_pressed = true
+	show_chk.toggled.connect(func(v: bool) -> void: show_bones = v)
+	rv.add_child(show_chk)
 	rv.add_child(_header("EDIT"))
 	var mrow := HBoxContainer.new()
 	rest_btn = _toggle("REST POSE", func() -> void:
@@ -886,7 +1379,8 @@ func _build_ui() -> void:
 	key_time.value_changed.connect(_on_key_time_changed)
 	key_time_row.add_child(key_time)
 	rv.add_child(key_time_row)
-	rv.add_child(_small("Position (m)"))
+	pos_label = _small("Position (m)")
+	rv.add_child(pos_label)
 	var prow := HBoxContainer.new()
 	for i in 3:
 		var s := _spin(-3.0, 3.0, 0.002)
@@ -895,7 +1389,8 @@ func _build_ui() -> void:
 		f_pos.append(s)
 		prow.add_child(s)
 	rv.add_child(prow)
-	rv.add_child(_small("Rotation (degrees)"))
+	rot_label = _small("Rotation (degrees)")
+	rv.add_child(rot_label)
 	var rrow := HBoxContainer.new()
 	for i in 3:
 		var s := _spin(-360.0, 360.0, 0.5)
@@ -912,15 +1407,17 @@ func _build_ui() -> void:
 	scale_row.add_child(f_scale)
 	rv.add_child(scale_row)
 	var rrow2 := HBoxContainer.new()
-	rrow2.add_child(_btn("RESET REST POSE", _reset_rest))
+	rrow2.add_child(_btn("RESET REST", _reset_rest))
 	rrow2.add_child(_btn("RESET ACTION", _reset_action))
 	rv.add_child(rrow2)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(spacer)
-	var tips := _small("Rest pose moves the weapon for every action in this view.\n" +
-		"Keys are offsets from the rest pose. They are layered on top of the clip and blend smoothly between keys.\n" +
-		"An action with keys but no clip still plays, so you can animate weapons that have no clips.")
+	var tips := _small("Rest pose group (top left) applies to every action in it (Default = all other actions).\n" +
+		"Pick a bone (finger, hand, gun part) in TARGET, then edit its rest pose here.\n" +
+		"Keys are offsets on top of the clip.\n" +
+		"Each target (weapon or bone) blends only between keys that contain it.\n" +
+		"Bone: drag = rotate, Shift+drag = move, wheel = twist.")
 	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rv.add_child(tips)
 	status = _small("")
@@ -987,6 +1484,7 @@ func _spin(lo: float, hi: float, step: float) -> SpinBox:
 	s.allow_greater = true
 	s.allow_lesser = true
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.custom_minimum_size.x = 60
 	s.select_all_on_focus = true
 	return s
 
@@ -1024,9 +1522,11 @@ class Timeline extends Control:
 		var k: Array = editor._keys()
 		for i in k.size():
 			var x := _x(float(k[i]["t"]))
-			var c := Color(1, 0.65, 0.15) if i == editor.sel_key else Color(0.9, 0.9, 0.95)
+			var mine: bool = editor._chan_has(k[i])
+			var c := Color(1, 0.65, 0.15) if i == editor.sel_key else (Color(0.9, 0.9, 0.95) if mine else Color(0.45, 0.47, 0.52))
+			var r := 8.0 if mine or i == editor.sel_key else 5.0
 			var y := size.y * 0.55
-			draw_colored_polygon(PackedVector2Array([Vector2(x, y - 8), Vector2(x + 7, y), Vector2(x, y + 8), Vector2(x - 7, y)]), c)
+			draw_colored_polygon(PackedVector2Array([Vector2(x, y - r), Vector2(x + r * 0.9, y), Vector2(x, y + r), Vector2(x - r * 0.9, y)]), c)
 		var px := _x(editor.t)
 		draw_line(Vector2(px, 0), Vector2(px, size.y), Color(1, 0.3, 0.3), 2.0)
 

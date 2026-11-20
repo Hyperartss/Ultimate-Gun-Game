@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="WeaponAnimProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_anim_profile.gd" id="1_jupub"]
+
+[resource]
+script = ExtResource("1_jupub")
+fp_keys = {
+"ads_fire": [{
+"bones": {
+"FP/Empty/SMG_01_Armature/Skeleton3D:Main": {
+"pos": Vector3(-6, 5.2, -9),
+"rot": Vector3(5, 0, -2)
+}
+},
+"t": 0.0
+}],
+"ads_idle": [{
+"bones": {
+"FP/Empty/SMG_01_Armature/Skeleton3D:Main": {
+"pos": Vector3(-6, 5.2, -9),
+"rot": Vector3(5, 0, -2)
+}
+},
+"t": 0.0
+}],
+"ads_walk": [{
+"bones": {
+"FP/Empty/SMG_01_Armature/Skeleton3D:Main": {
+"pos": Vector3(-6, 5.2, -9),
+"rot": Vector3(5, 0, -2)
+}
+},
+"t": 0.0
+}],
+"crouch_idle": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}],
+"crouch_walk": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}],
+"melee": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"bones": {
+"FP/Arms_Armature/Skeleton3D:lowerArm_r": {
+"pos": Vector3(0.7863977, 0.6645522, -0.051665343),
+"rot": Vector3(-4.2457967, 17.717455, 15.109761)
+},
+"FP/Arms_Armature/Skeleton3D:shoulder_l": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(1.1312609, 39.17065, 16.99714)
+},
+"FP/Empty/SMG_01_Armature/Skeleton3D:Main": {
+"pos": Vector3(-2, 7.791288, -4.2165337),
+"rot": Vector3(3.0371869, 27.74021, 36.475723)
+}
+},
+"t": 0.2
+}, {
+"bones": {
+"FP/Arms_Armature/Skeleton3D:lowerArm_r": {
+"pos": Vector3(0.7863977, 0.6645522, -0.051665343),
+"rot": Vector3(-13.832462, -0.99859244, 17.975225)
+},
+"FP/Arms_Armature/Skeleton3D:upperArm_l": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(5.0044947, -7.5973816, 19.09903)
+},
+"FP/Empty/SMG_01_Armature/Skeleton3D:Main": {
+"pos": Vector3(-2, 4, -10),
+"rot": Vector3(-13.5, 45, 13.5)
+}
+},
+"pos": Vector3(-0.030240007, 0.022680003, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.4
+}]
+}
