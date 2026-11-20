@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b72nca8fhgljt"
+path="res://.godot/imported/Icefields.obj-53d22058546ee48e84a1d79b24e4d205.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Icefields.obj-53d22058546ee48e84a1d79b24e4d205.mesh"]
+
+source_file="res://myassets/maps/Ice Fields/Icefields.obj"
+dest_files=["res://.godot/imported/Icefields.obj-53d22058546ee48e84a1d79b24e4d205.mesh", "res://.godot/imported/Icefields.obj-53d22058546ee48e84a1d79b24e4d205.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

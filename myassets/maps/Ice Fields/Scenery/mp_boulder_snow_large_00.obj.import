@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cqdalokt12lad"
+path="res://.godot/imported/mp_boulder_snow_large_00.obj-42990a616cef7329e5f5c924feaff99a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/mp_boulder_snow_large_00.obj-42990a616cef7329e5f5c924feaff99a.mesh"]
+
+source_file="res://myassets/maps/Ice Fields/Scenery/mp_boulder_snow_large_00.obj"
+dest_files=["res://.godot/imported/mp_boulder_snow_large_00.obj-42990a616cef7329e5f5c924feaff99a.mesh", "res://.godot/imported/mp_boulder_snow_large_00.obj-42990a616cef7329e5f5c924feaff99a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

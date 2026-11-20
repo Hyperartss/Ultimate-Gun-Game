@@ -147,6 +147,8 @@ func load_map(path: String) -> bool:
 		var region := r as NavigationRegion3D
 		if multiplayer.is_server() and region.navigation_mesh and region.navigation_mesh.get_polygon_count() == 0:
 			region.bake_navigation_mesh(false)
+	if nav_region != null:
+		_nav_points = _nav_island_points()
 	if spawns.is_empty() and not random_spawns:
 		random_spawns = true
 	if patrol.is_empty():
@@ -157,7 +159,66 @@ func load_map(path: String) -> bool:
 	props.remember_homes()
 	return true
 
+## Polygon centres of the largest connected piece of the baked navmesh. Imported maps bake into
+## many disconnected fragments (ratrace: 77% of its polygons are islands), and a bot handed a
+## patrol point on a fragment it cannot path to walks straight at it and falls off the map.
+func _nav_island_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if nav_region == null or nav_region.navigation_mesh == null:
+		return out
+	var nm := nav_region.navigation_mesh
+	var n := nm.get_polygon_count()
+	if n == 0:
+		return out
+	var verts := nm.get_vertices()
+	var parent := PackedInt32Array()
+	parent.resize(n)
+	for i in n:
+		parent[i] = i
+	var owner_poly := {}
+	for i in n:
+		for vi in nm.get_polygon(i):
+			if owner_poly.has(vi):
+				var a: int = i
+				var b: int = int(owner_poly[vi])
+				while parent[a] != a:
+					a = parent[a]
+				while parent[b] != b:
+					b = parent[b]
+				if a != b:
+					parent[b] = a
+			else:
+				owner_poly[vi] = i
+	var sizes := {}
+	for i in n:
+		var r: int = i
+		while parent[r] != r:
+			r = parent[r]
+		sizes[r] = int(sizes.get(r, 0)) + 1
+	var best := -1
+	var best_size := 0
+	for k in sizes:
+		if int(sizes[k]) > best_size:
+			best_size = int(sizes[k])
+			best = k
+	for i in n:
+		var r: int = i
+		while parent[r] != r:
+			r = parent[r]
+		if r != best:
+			continue
+		var poly := nm.get_polygon(i)
+		var p := Vector3.ZERO
+		for vi in poly:
+			p += verts[vi]
+		out.append(p / float(poly.size()))
+	return out
+
+var _nav_points := PackedVector3Array()
+
 func _random_nav_point() -> Vector3:
+	if not _nav_points.is_empty():
+		return _nav_points[randi() % _nav_points.size()]
 	if nav_region == null:
 		return Vector3(0, 1, 0)
 	var m := nav_region.get_navigation_map()
@@ -168,11 +229,34 @@ func _random_nav_point() -> Vector3:
 func pick_spawn(for_e: Node) -> Vector3:
 	var candidates: Array = []
 	if random_spawns:
-		for i in 12:
+		# Anything with solid ground under it is usable; spots that also have head room are
+		# preferred. Without the loose list, an imported map where every sample sits under a
+		# ceiling (or its navmesh sits under the floor) ran out of candidates and dropped back to
+		# the origin - which is inside a wall on most of them.
+		var loose: Array = []
+		var space := get_world_3d().direct_space_state
+		for i in 40:
 			var p := _random_nav_point()
-			var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.3, 0), p + Vector3(0, 2.2, 0), 1)
-			if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-				candidates.append(p + Vector3(0, 0.1, 0))
+			# The baked navmesh can sit a little under the real floor on imported geometry (it is
+			# voxelised), so drop onto whatever is actually below instead of trusting the polygon
+			# height - otherwise the player spawns half inside the ground.
+			# Look only just around the nav point: a long ray would happily land on a roof or a
+			# crate top above it, which is not walkable.
+			var down := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.35, 0), p - Vector3(0, 0.6, 0), 1)
+			var hit := space.intersect_ray(down)
+			if hit.is_empty():
+				continue  # nothing solid here at all
+			var spot: Vector3 = hit["position"] + Vector3(0, 0.1, 0)
+			# A navmesh polygon can sit where the player capsule does not fit (under a stair, in a
+			# wall corner, inside a prop). Skip those instead of spawning half inside geometry.
+			if not _spawn_fits(spot):
+				continue
+			loose.append(spot)
+			var head := PhysicsRayQueryParameters3D.create(spot + Vector3(0, 0.3, 0), spot + Vector3(0, 2.2, 0), 1)
+			if space.intersect_ray(head).is_empty():
+				candidates.append(spot)
+		if candidates.is_empty():
+			candidates = loose
 	else:
 		candidates = spawns
 	if candidates.is_empty():
@@ -189,6 +273,18 @@ func pick_spawn(for_e: Node) -> Vector3:
 			best_score = md
 			best = s
 	return best
+
+## True when the player capsule can stand at spot (origin at the feet) without overlapping
+## static geometry.
+func _spawn_fits(spot: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.4
+	cap.height = 1.8
+	q.shape = cap
+	q.collision_mask = 1
+	q.transform = Transform3D(Basis(), spot + Vector3(0, 0.92, 0))
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 func random_patrol_point() -> Vector3:
 	if random_spawns or patrol.is_empty():
@@ -216,7 +312,7 @@ func _physics_process(delta: float) -> void:
 				server_damage(String(e.name), 999.0, "", false, false, "Fell")
 
 func _print_test_summary() -> void:
-	print("[test] summary (%s, id %d):" % [Game.autotest, multiplayer.get_unique_id()])
+	print("[test] summary (%s, id %d): props=%d nav_points=%d" % [Game.autotest, multiplayer.get_unique_id(), props.props.size(), _nav_points.size()])
 	for e in get_entities():
 		print("  %s (%s) lvl=%d k=%d d=%d alive=%s char=%s pos=%s" % [e.display_name, e.name, e.level, e.kills, e.deaths, e.alive, e.character.get_file(), e.global_position.snapped(Vector3(0.1, 0.1, 0.1))])
 

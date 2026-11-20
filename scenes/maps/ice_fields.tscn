@@ -1,0 +1,122 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/maps/ice_fields.glb" id="1_map"]
+[ext_resource type="Script" path="res://scripts/map_geometry.gd" id="2_geo"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sky_top_color = Color(0.42, 0.56, 0.76, 1)
+sky_horizon_color = Color(0.82, 0.87, 0.93, 1)
+ground_bottom_color = Color(0.66, 0.7, 0.76, 1)
+ground_horizon_color = Color(0.82, 0.87, 0.93, 1)
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+tonemap_exposure = 0.9
+fog_enabled = true
+fog_light_color = Color(0.82, 0.87, 0.93, 1)
+fog_density = 0.0025
+
+[sub_resource type="NavigationMesh" id="Nav_1"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_height = 2.0
+agent_max_climb = 0.5
+agent_max_slope = 40.0
+agent_radius = 1.0
+cell_size = 0.5
+
+[node name="IceFields" type="Node3D"]
+metadata/spawn_mode = "random"
+metadata/kill_height = -40.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, -0.43938506, 0.36868784, 0, 0.64278764, 0.76604444, -0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(0.94, 0.96, 1, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_max_distance = 150.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Nav_1")
+
+[node name="Geometry" type="Node3D" parent="NavigationRegion3D"]
+script = ExtResource("2_geo")
+
+[node name="Map" parent="NavigationRegion3D/Geometry" instance=ExtResource("1_map")]
+
+
+[node name="PhysicsProps" type="Node3D" parent="."]
+
+[node name="Prop00" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.05, 9.74, -18.04)
+metadata/prop = "crate"
+
+[node name="Prop01" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.05, 1.79, -20.54)
+metadata/prop = "crate"
+
+[node name="Prop02" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.45, 1.79, -22.54)
+metadata/prop = "crate"
+
+[node name="Prop03" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158.72, 2.26, 79.96)
+metadata/prop = "barrel"
+
+[node name="Prop04" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.35, 44.94, 43.09)
+metadata/prop = "explosive_barrel"
+
+[node name="Prop05" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -105.95, 5.02, -90.71)
+metadata/prop = "crate"
+
+[node name="Prop06" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 124.86, 2.12, 155.31)
+metadata/prop = "crate"
+
+[node name="Prop07" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 187.74, 2.37, 150.60)
+metadata/prop = "crate"
+
+[node name="Prop08" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.98, 61.96, -74.71)
+metadata/prop = "barrel"
+
+[node name="Prop09" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.96, 2.15, 191.39)
+metadata/prop = "explosive_barrel"
+
+[node name="Prop10" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.83, 27.03, 18.67)
+metadata/prop = "crate"
+
+[node name="Prop11" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.72, 1.79, 6.79)
+metadata/prop = "crate"
+
+[node name="Prop12" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.72, 5.28, 111.22)
+metadata/prop = "crate"
+
+[node name="Prop13" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 156.72, 6.12, 158.46)
+metadata/prop = "barrel"
+
+[node name="Prop14" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.71, 4.14, -119.32)
+metadata/prop = "explosive_barrel"
+
+[node name="Prop15" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.72, 1.79, 16.29)
+metadata/prop = "crate"

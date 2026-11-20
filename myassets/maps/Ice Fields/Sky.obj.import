@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cj3nnb5gvuavb"
+path="res://.godot/imported/Sky.obj-7b14aa3c8b527ea2b53cc6d94af1bb68.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Sky.obj-7b14aa3c8b527ea2b53cc6d94af1bb68.mesh"]
+
+source_file="res://myassets/maps/Ice Fields/Sky.obj"
+dest_files=["res://.godot/imported/Sky.obj-7b14aa3c8b527ea2b53cc6d94af1bb68.mesh", "res://.godot/imported/Sky.obj-7b14aa3c8b527ea2b53cc6d94af1bb68.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

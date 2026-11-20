@@ -1,0 +1,85 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/maps/ratrace.glb" id="1_map"]
+[ext_resource type="Script" path="res://scripts/map_geometry.gd" id="2_geo"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sky_top_color = Color(0.16, 0.17, 0.2, 1)
+sky_horizon_color = Color(0.3, 0.29, 0.27, 1)
+ground_bottom_color = Color(0.1, 0.1, 0.1, 1)
+ground_horizon_color = Color(0.3, 0.29, 0.27, 1)
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_energy = 0.45
+tonemap_mode = 2
+tonemap_exposure = 1.0
+fog_enabled = true
+fog_light_color = Color(0.26, 0.26, 0.26, 1)
+fog_density = 0.008
+
+[sub_resource type="NavigationMesh" id="Nav_1"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_height = 2.0
+agent_max_climb = 0.5
+agent_max_slope = 40.0
+agent_radius = 1.0
+
+[node name="RatRace" type="Node3D"]
+metadata/spawn_mode = "random"
+metadata/kill_height = -25.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, -0.43938506, 0.36868784, 0, 0.64278764, 0.76604444, -0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(0.95, 0.93, 0.88, 1)
+light_energy = 0.7
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Nav_1")
+
+[node name="Geometry" type="Node3D" parent="NavigationRegion3D"]
+script = ExtResource("2_geo")
+
+[node name="Map" parent="NavigationRegion3D/Geometry" instance=ExtResource("1_map")]
+
+
+[node name="PhysicsProps" type="Node3D" parent="."]
+
+[node name="Prop00" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.09, 8.65, 21.50)
+metadata/prop = "crate"
+
+[node name="Prop01" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.15, 3.97, -1.23)
+metadata/prop = "crate"
+
+[node name="Prop02" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.00, 9.14, 29.08)
+metadata/prop = "crate"
+
+[node name="Prop03" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.66, 0.98, -38.17)
+metadata/prop = "barrel"
+
+[node name="Prop04" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.17, 8.65, 25.41)
+metadata/prop = "explosive_barrel"
+
+[node name="Prop05" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.16, 4.75, 19.41)
+metadata/prop = "crate"
+
+[node name="Prop06" type="Marker3D" parent="PhysicsProps" groups=["physics_prop"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.75, 0.98, -25.00)
+metadata/prop = "crate"
