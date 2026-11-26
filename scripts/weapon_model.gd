@@ -60,22 +60,17 @@ signal action_finished(action: StringName)
 @export var ik_left_rest: Node3D
 ## Texture for the first-person arms (the arms pack's gloved or bare skin, same UV layout).
 @export var arms_skin: Texture2D
-## Melee views: the item hangs from the right hand, which plays the arms rig's own authored clips
-## (knife idle / hits / guard) instead of being solved onto the item. Natural wrists, real motion.
-@export var hang_item: Node3D
-## Degrees the hung item leans in the fist (toward the knuckles), so a sword held in the knife
-## clips' grip points up and away instead of lying across the screen.
-@export var hang_tilt := 0.0
 @export_group("")
-## Pack-driven views: a fiction weapon riding a Retro Weapons Pack gun's "Main" bone. The pack's
-## arms and clips (idle, walk, ADS, fire, reload, draw, melee) drive it and the pack gun is hidden.
-@export var pack_item: Node3D
 ## Built-in key animation per action (action -> keyframes, see WeaponAnimProfile). A profile's
 ## keys for the same action replace these.
 @export var default_keys: Dictionary = {}
 @export var default_speeds: Dictionary = {}
 ## Same for the third-person model (keys move the weapon in the aim frame; the arms follow it).
 @export var default_tp_keys: Dictionary = {}
+## Left-hand reference per action (sampled from the arms packs' clips): [{t, pos, w}], pos in the
+## weapon item's frame (origin = right grip). While the action plays, the left hand leaves its
+## grip / rest by weight w and goes to pos - e.g. pulling and seating the magazine on a reload.
+@export var left_keys: Dictionary = {}
 
 var hand_ik: HandIK
 var _base := &"idle"
@@ -216,11 +211,6 @@ func _offset_node() -> Node3D:
 	return ik_holder if ik_holder != null else self
 
 func _ready() -> void:
-	if pack_item != null:
-		var sk := pack_item.get_parent().get_parent()
-		for c in sk.get_children():
-			if c is MeshInstance3D:
-				(c as MeshInstance3D).visible = false
 	_texture_gun_bodies()
 	_tint_hands()
 	if muzzle == null:
@@ -475,18 +465,41 @@ func _setup_hand_ik() -> void:
 	# elbows: down and out, in camera space (this model rides the camera)
 	hand_ik.pole_r = global_transform.basis * Vector3(1.0, -1.0, 0.3) if is_inside_tree() else Vector3(1, -1, 0.3)
 	hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3) if is_inside_tree() else Vector3(-1, -1, 0.3)
+	var left_base := hand_ik.target_l
+	var item := hand_ik.target_r.get_parent() as Node3D if hand_ik.target_r else null
+	var left_t: Marker3D = null
+	if not left_keys.is_empty() and left_base != null and item != null:
+		left_t = Marker3D.new()
+		left_t.name = "LeftHandTarget"
+		for k in ["curl", "thumb"]:
+			if left_base.has_meta(k):
+				left_t.set_meta(k, left_base.get_meta(k))
+		add_child(left_t)
+		hand_ik.target_l = left_t
 	hand_ik.place_weapon = func(_sk: Skeleton3D) -> void:
 		hand_ik.pole_r = global_transform.basis * Vector3(1.0, -1.0, 0.3)
 		hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3)
-	if hang_item != null:
-		# the clip moves the arm; the item follows the fist, then the hand only closes on the grip
-		var grip := hang_item.find_child("GripR", true, false) as Node3D
-		hand_ik.solve_arm_r = false
-		hand_ik.target_l = null
-		hand_ik.place_weapon = func(sk2: Skeleton3D) -> void:
-			var lean := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(hang_tilt)), Vector3.ZERO)
-			hang_item.global_transform = hand_ik.hand_grip_frame(sk2, "R") * lean * grip.transform.affine_inverse()
+		if left_t != null:
+			var g := left_base.global_transform
+			var lk: Array = left_keys.get(String(_track), [])
+			if not lk.is_empty():
+				var s := _sample_left(lk, _track_t)
+				var w: float = s[1]
+				g.origin = g.origin.lerp(item.global_transform * (s[0] as Vector3), w)
+			left_t.global_transform = g
 	sk.add_child(hand_ik)
+
+static func _sample_left(keys: Array, t: float) -> Array:
+	if t <= float(keys[0]["t"]):
+		return [keys[0]["pos"], keys[0]["w"]]
+	for i in range(1, keys.size()):
+		var b: Dictionary = keys[i]
+		if t <= float(b["t"]):
+			var a: Dictionary = keys[i - 1]
+			var f := (t - float(a["t"])) / maxf(0.0001, float(b["t"]) - float(a["t"]))
+			return [(a["pos"] as Vector3).lerp(b["pos"], f), lerpf(a["w"], b["w"], f)]
+	var l: Dictionary = keys[keys.size() - 1]
+	return [l["pos"], l["w"]]
 
 ## Current bone offsets {bone: [pos, Quaternion]} (used by BoneOffsetModifier).
 func get_bone_offsets() -> Dictionary:

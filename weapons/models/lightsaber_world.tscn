@@ -35,7 +35,7 @@ height = 1.0
 radial_segments = 12
 rings = 1
 
-[node name="LightsaberWorld" type="Node3D" unique_id=1021766281 node_paths=PackedStringArray("muzzle")]
+[node name="LightsaberWorld" type="Node3D" unique_id=1327425428 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_karfk")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
@@ -208,27 +208,27 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=474160136]
+[node name="Item" type="Node3D" parent="." unique_id=1086621955]
 transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, 0, 0, 0)
 
-[node name="Model" type="Node3D" parent="Item" unique_id=1940457264]
+[node name="Model" type="Node3D" parent="Item" unique_id=818797647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04)
 
-[node name="cyl0" type="MeshInstance3D" parent="Item/Model" unique_id=420081509]
+[node name="cyl0" type="MeshInstance3D" parent="Item/Model" unique_id=185083584]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.64)
 mesh = SubResource("CylinderMesh_opasb")
 
-[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=573227629]
+[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=1920962879]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.64)
 mesh = SubResource("CylinderMesh_pedi8")
 
-[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=535243444]
+[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=971741188]
 mesh = ExtResource("2_kjten")
 
-[node name="GripR" type="Marker3D" parent="Item" unique_id=1956285874]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=1375023319]
 transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0)
 metadata/curl = 0.95
 metadata/thumb = 0.65
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1119669062]
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1480411160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)

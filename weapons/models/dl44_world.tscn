@@ -1,57 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_iupo5"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_6qntf"]
+[ext_resource type="ArrayMesh" path="res://weapons/models/src/dl44.res" id="2_v0juo"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6qntf"]
-albedo_color = Color(0.08, 0.08, 0.09, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_v0juo"]
-material = SubResource("StandardMaterial3D_6qntf")
-size = Vector3(0.04, 0.06, 0.2)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4gcng"]
-albedo_color = Color(0.08, 0.08, 0.09, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_x0elb"]
-material = SubResource("StandardMaterial3D_4gcng")
-top_radius = 0.012
-bottom_radius = 0.018
-height = 0.1
-radial_segments = 12
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lv33a"]
-albedo_color = Color(0.25, 0.25, 0.27, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_uu54r"]
-material = SubResource("StandardMaterial3D_lv33a")
-top_radius = 0.012
-bottom_radius = 0.012
-height = 0.12
-radial_segments = 12
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6ub3w"]
-albedo_color = Color(0.35, 0.2, 0.1, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_hqqj0"]
-material = SubResource("StandardMaterial3D_6ub3w")
-size = Vector3(0.035, 0.11, 0.045)
-
-[node name="DL44World" type="Node3D" unique_id=886610149 node_paths=PackedStringArray("muzzle")]
-script = ExtResource("1_iupo5")
+[node name="DL44World" type="Node3D" unique_id=2040964132 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_6qntf")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
 default_tp_keys = {
@@ -206,30 +159,18 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=1014153604]
+[node name="Item" type="Node3D" parent="." unique_id=1249233220]
 
-[node name="Model" type="Node3D" parent="Item" unique_id=355347689]
+[node name="Model" type="Node3D" parent="Item" unique_id=553274100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, -0.113)
 
-[node name="box0" type="MeshInstance3D" parent="Item/Model" unique_id=2000138094]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.07)
-mesh = SubResource("BoxMesh_v0juo")
+[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=1452240722]
+mesh = ExtResource("2_v0juo")
 
-[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=1891427548]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.05, -0.21)
-mesh = SubResource("CylinderMesh_x0elb")
-
-[node name="cyl2" type="MeshInstance3D" parent="Item/Model" unique_id=218416215]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, -0.06)
-mesh = SubResource("CylinderMesh_uu54r")
-
-[node name="box3" type="MeshInstance3D" parent="Item/Model" unique_id=1685816377]
-transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, -0.02, 0.01)
-mesh = SubResource("BoxMesh_hqqj0")
-
-[node name="GripR" type="Marker3D" parent="Item" unique_id=1790246222]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=308886406]
 transform = Transform3D(-1, 0, 0, 0, -0.92718387, 0.37460658, 0, 0.37460658, 0.92718387, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1809405874]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.27)
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1613766974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.096, -0.27)

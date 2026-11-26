@@ -1,118 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_uqbne"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_o2oat"]
+[ext_resource type="ArrayMesh" path="res://weapons/models/src/railgun.res" id="2_riak5"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2oat"]
-albedo_color = Color(0.3, 0.32, 0.35, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_riak5"]
-material = SubResource("StandardMaterial3D_o2oat")
-size = Vector3(0.07, 0.1, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t7tgy"]
-albedo_color = Color(0.3, 0.32, 0.35, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_icmn6"]
-material = SubResource("StandardMaterial3D_t7tgy")
-top_radius = 0.02
-bottom_radius = 0.02
-height = 0.35
-radial_segments = 12
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cllva"]
-albedo_color = Color(0.1, 0.1, 0.1, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="BoxMesh" id="BoxMesh_6j4tk"]
-material = SubResource("StandardMaterial3D_cllva")
-size = Vector3(0.05, 0.11, 0.05)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_15anf"]
-albedo_color = Color(0.2, 1, 0.4, 1)
-roughness = 0.55
-emission_enabled = true
-emission = Color(0.2, 1, 0.4, 1)
-emission_energy_multiplier = 1.6
-metadata/keep = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_5uea2"]
-material = SubResource("StandardMaterial3D_15anf")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 16
-ring_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2jbrd"]
-albedo_color = Color(0.2, 1, 0.4, 1)
-roughness = 0.55
-emission_enabled = true
-emission = Color(0.2, 1, 0.4, 1)
-emission_energy_multiplier = 1.6
-metadata/keep = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_g8tvf"]
-material = SubResource("StandardMaterial3D_2jbrd")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 16
-ring_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p1xb1"]
-albedo_color = Color(0.2, 1, 0.4, 1)
-roughness = 0.55
-emission_enabled = true
-emission = Color(0.2, 1, 0.4, 1)
-emission_energy_multiplier = 1.6
-metadata/keep = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_o4a4p"]
-material = SubResource("StandardMaterial3D_p1xb1")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 16
-ring_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ryf7"]
-albedo_color = Color(0.2, 1, 0.4, 1)
-roughness = 0.55
-emission_enabled = true
-emission = Color(0.2, 1, 0.4, 1)
-emission_energy_multiplier = 1.6
-metadata/keep = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_4jbfk"]
-material = SubResource("StandardMaterial3D_4ryf7")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 16
-ring_segments = 6
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gfwlg"]
-albedo_color = Color(0.2, 1, 0.4, 1)
-roughness = 0.55
-emission_enabled = true
-emission = Color(0.2, 1, 0.4, 1)
-emission_energy_multiplier = 1.6
-metadata/keep = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_43yl1"]
-material = SubResource("StandardMaterial3D_gfwlg")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 16
-ring_segments = 6
-
-[node name="RailgunWorld" type="Node3D" unique_id=1791767605 node_paths=PackedStringArray("muzzle")]
-script = ExtResource("1_uqbne")
+[node name="RailgunWorld" type="Node3D" unique_id=240247266 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_o2oat")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
 default_tp_keys = {
@@ -267,51 +159,23 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=1708764153]
+[node name="Item" type="Node3D" parent="." unique_id=1519796943]
 
-[node name="Model" type="Node3D" parent="Item" unique_id=608410634]
+[node name="Model" type="Node3D" parent="Item" unique_id=1795608948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.1)
 
-[node name="box0" type="MeshInstance3D" parent="Item/Model" unique_id=2084845339]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.18)
-mesh = SubResource("BoxMesh_riak5")
+[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=1205513668]
+mesh = ExtResource("2_riak5")
 
-[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=1754493193]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.6)
-mesh = SubResource("CylinderMesh_icmn6")
-
-[node name="box2" type="MeshInstance3D" parent="Item/Model" unique_id=794616460]
-transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, -0.03, 0)
-mesh = SubResource("BoxMesh_6j4tk")
-
-[node name="torus3" type="MeshInstance3D" parent="Item/Model" unique_id=1064998329]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.45)
-mesh = SubResource("TorusMesh_5uea2")
-
-[node name="torus4" type="MeshInstance3D" parent="Item/Model" unique_id=1643793424]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.51)
-mesh = SubResource("TorusMesh_g8tvf")
-
-[node name="torus5" type="MeshInstance3D" parent="Item/Model" unique_id=1191290173]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.57)
-mesh = SubResource("TorusMesh_o4a4p")
-
-[node name="torus6" type="MeshInstance3D" parent="Item/Model" unique_id=258288790]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.63)
-mesh = SubResource("TorusMesh_4jbfk")
-
-[node name="torus7" type="MeshInstance3D" parent="Item/Model" unique_id=1645491620]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.69)
-mesh = SubResource("TorusMesh_43yl1")
-
-[node name="GripR" type="Marker3D" parent="Item" unique_id=1994097778]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=1928963445]
 transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Item" unique_id=1147033596]
-transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0, -0.3)
+[node name="GripL" type="Marker3D" parent="Item" unique_id=1308452963]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0.03, -0.35)
 metadata/curl = 0.75
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=567952175]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.78)
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1478882199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.54)

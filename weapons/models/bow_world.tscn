@@ -4,7 +4,7 @@
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/bow.res" id="2_rmtxi"]
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/arrow.res" id="3_15b1s"]
 
-[node name="BowWorld" type="Node3D" unique_id=1624614819 node_paths=PackedStringArray("muzzle")]
+[node name="BowWorld" type="Node3D" unique_id=1161834111 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_ca714")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
@@ -160,28 +160,28 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=1484227685]
+[node name="Item" type="Node3D" parent="." unique_id=289358119]
 transform = Transform3D(0.90630776, 0.42261827, 0, -0.42261827, 0.90630776, 0, 0, 0, 1, 0, 0, 0)
 
-[node name="Model" type="Node3D" parent="Item" unique_id=112668437]
+[node name="Model" type="Node3D" parent="Item" unique_id=547401335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.05)
 
-[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=1967531952]
+[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=948315467]
 mesh = ExtResource("2_rmtxi")
 
-[node name="Arrow" type="MeshInstance3D" parent="Item/Model" unique_id=1365519905]
+[node name="Arrow" type="MeshInstance3D" parent="Item/Model" unique_id=811985047]
 transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 1, 0.025, 0, -0.21)
 mesh = ExtResource("3_15b1s")
 
-[node name="GripR" type="Marker3D" parent="Item" unique_id=2131454124]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=110294455]
 transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
 metadata/curl = 0.95
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Item" unique_id=988421994]
+[node name="GripL" type="Marker3D" parent="Item" unique_id=2028799751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14)
 metadata/curl = 0.6
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1004048428]
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=920995251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.025, 0, -0.46)

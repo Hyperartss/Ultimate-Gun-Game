@@ -166,9 +166,7 @@ The models in `myassets/weapons/new` replace the procedural placeholders. `tools
 
 The bakes are cached. Delete a `.res` (or call `WeaponSources.mesh(id, true)`) to redo one after changing its entry. Grip points and left-hand and muzzle positions are in `_fiction_items()` in `tools/build_assets.gd`. `tests/srcview.tscn -- --items --ids=awp,bfg` renders side, top and back views with the grip (yellow), left hand (green) and muzzle (cyan) marked.
 
-**Still procedural:**
-- **DL-44:** `blaster_pistol` is a first-person rip whose parts are spread out in depth, so it can't be used from other angles.
-- **Railgun:** the 580k-triangle, untextured `rail gun.fbx` turns into a grey lump at a PS1 budget.
+The DL-44 uses `blaster_pistol_w.obj` (the world model, with its `inworld` texture). The Railgun is the 580k-triangle `rail gun.fbx`, cut to about 3,000 triangles. Its only texture is an ambient-occlusion map, so that's used tinted gunmetal.
 
 The Lightsaber uses the Phantom Menace hilt with the game's glowing blade. The Bow carries the Minecraft arrow. The Proton Pack uses only the wand, cut out of the full pack. The Fire Flower `.dae` would not import in Godot because of how Brawlbox writes it, so it was converted to `I_fireflower.obj`.
 
@@ -208,12 +206,12 @@ First-person arms use hand IK built around the elbow hinge measured from the rig
 
 ### Melee animations
 
-**First-person animation now comes from your arms packs, not generated keyframes:**
-- **Guns** ride a Retro Weapons Pack gun (`_pack_view` in `tools/build_assets.gd`). The pack's arms and clips (idle, walk, sprint, ADS, fire, reload, draw, melee) play as they were animated, the pack gun is hidden, and the fiction model sits on its `Main` bone, the bone the right hand holds. Pistol rig: Zapper, Golden Gun, Ray Gun, DL-44, Noisy Cricket, Needler, Fire Flower, Wand. Rifle rig: everything long (AWP, Super Shotgun, Pulse Rifle, Lancer, Railgun, Gravity Gun, Portal Gun, Flak, Rocket Launcher, Proton Pack, BFG). Keys are only kept for actions the pack has no clip for (charge, chainsaw, the Noisy Cricket's kick).
-- **Melee** (`_hand_melee_view`) plays the first-person arms rig's own knife clips (`knife_idle`, `knife_hit_01/02`, `knife_draw`). The weapon hangs from the animated fist (`WeaponModel.hang_item`), so the wrists move the way they were animated. `hang_tilt` leans the blade up in the fist (35 degrees). The lightsaber's block is a held guard key.
-- **Still on IK:** the Mega Buster and Bow have no matching pack clip.
+**Your arms packs are the reference for the custom weapons' first-person animation.** Each custom weapon keeps its own view (your gloved arms, solved onto the weapon), and the builder samples the hand-made pack clips into its keyframes (`_ref_keys`, `_ref_left`, `_gun_view` in `tools/build_assets.gd`):
+- **Guns:** idle, walk, sprint, crouch, fire, reload, draw and melee follow the Retro pack gun's motion, from the pistol clips for one-handed guns and the rifle clips for long ones. Bigger guns get a scaled-up fire kick. During reloads the left hand follows the pack's left hand to the magazine and back. Pistols are now held two-handed like the pack's.
+- **Hand-set moves:** anything the packs don't have stays hand-set: charge, chainsaw, the AWP bolt, the bow draw, the flower flick, wand casts and the Mega Buster.
+- **Melee:** idle, draw and both swings follow the right hand of the arms rig's knife clips (`knife_idle`, `knife_hit_01/02`), scaled up 1.25x for long blades and laid over each weapon's own held pose. The lunge, block and deflect are still posed.
 
-The old pose tables (`_*_poses`) still drive third-person melee.
+Third-person melee still uses the pose tables (`_*_poses`).
 
 ### Hands and grips
 
