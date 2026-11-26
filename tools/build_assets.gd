@@ -311,6 +311,59 @@ func _ik_view(it: Dictionary, n: String, anchor: Vector3, aim: Vector3, keys: Di
 	root.muzzle = item.get_node("Muzzle")
 	return root
 
+# ---------------------------------------------------------------- pack-driven views
+# Fiction guns ride a Retro Weapons Pack gun: its arms and hand-made clips (idle, walk, sprint,
+# ADS, fire, reload, draw, melee) drive the motion, the pack gun is hidden and the fiction item
+# sits on the pack gun's "Main" bone (= the right hand's item bone: palm centre, +X along the
+# barrel, +Y up). Only actions the pack has no clip for (charge, chainsaw...) keep their keys.
+
+const PACK_ITEM_BASIS := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))
+
+func _pack_view(it: Dictionary, n: String, base: String, keys: Dictionary = {}, keep := []) -> Node3D:
+	var root := _retro_view(base)
+	root.name = n
+	var main: Node3D = root.get_node("FP").find_child("Main", true, false)
+	var item := _canon_item(it, root)
+	item.name = "PackItem"
+	# the pack is authored in centimetres (FP is scaled 0.01)
+	item.transform = Transform3D(PACK_ITEM_BASIS.scaled(Vector3.ONE * 100.0), Vector3.ZERO)
+	main.add_child(item)
+	root.pack_item = item
+	root.muzzle = item.get_node("Muzzle")
+	var extra := {}
+	for k in keys:
+		if not RETRO_MAP.has(k) or keep.has(k):
+			extra[k] = keys[k]
+	root.default_keys = extra
+	return root
+
+## Melee view on the arms rig's own clips (knife idle / hits, boxing guard for blocks). The item
+## hangs from the animated right fist, so wrists move the way they were animated by hand.
+func _hand_melee_view(it: Dictionary, n: String, extra_map: Dictionary = {}, tilt := 35.0, keys: Dictionary = {}) -> Node3D:
+	var root := _wrapper(n)
+	var arms := _instance(ARMS)
+	arms.name = "Arms"
+	arms.position = Vector3(0, -ARMS_CAMERA_HEIGHT, 0)   # the clips' camera bone on the eye
+	arms.rotation.y = PI
+	root.add_child(arms)
+	arms.owner = root
+	var item := _canon_item(it, root)
+	root.add_child(item)
+	root.ik_rig = "fparms"
+	root.arms_skin = load(ARMS_SKIN)
+	root.hang_item = item
+	root.hang_tilt = tilt
+	root.anim_player = arms.get_node("AnimationPlayer")
+	var m := ARMS_MELEE_MAP.duplicate()
+	m.merge({"crouch_idle": "knife_idle", "crouch_walk": "knife_idle", "fire": "knife_hit_01"}, true)
+	m.merge(extra_map, true)
+	root.anim_map = m
+	root.default_keys = keys   # actions with no clip (the lightsaber's block guard)
+	root.throwable_item = item
+	root.procedural_bob = true
+	root.muzzle = item.get_node("Muzzle")
+	return root
+
 # ---------------------------------------------------------------- pose-authored melee animation
 # Melee swings are authored as where the fist is and where the blade points, in camera space
 # (x right, y up, -z ahead), then converted to the Holder's key offsets. That keeps a slash a
@@ -955,7 +1008,7 @@ func _fiction_items() -> Dictionary:
 			"left": {"pos": Vector3(0, 0.03, -0.39), "palm": fore, "thumb": Vector3(0, 0, -1)}, "muzzle": Vector3(0, 0.085, -0.99)},
 		"golden_gun": {"src": "golden_gun", "build": _src.bind("golden_gun"), "grip": Vector3(0, -0.02, 0.09), "thumb": _tilt_thumb(8),
 			"left": {"pos": Vector3(-0.03, -0.02, 0.0), "palm": Vector3(1, 0, 0), "thumb": _tilt_thumb(8), "curl": 0.8}, "muzzle": Vector3(0, 0.085, -0.26)},
-		"ray_gun": {"src": "ray_gun", "build": _src.bind("ray_gun"), "grip": Vector3(0, -0.05, -0.07), "thumb": _tilt_thumb(22), "muzzle": Vector3(0, 0.08, -0.06)},
+		"ray_gun": {"src": "ray_gun", "build": _src.bind("ray_gun"), "grip": Vector3(0, -0.05, 0.07), "thumb": _tilt_thumb(22), "muzzle": Vector3(0, 0.08, -0.21)},
 		"wand": {"src": "wand", "build": _src.bind("wand"), "grip": Vector3(0, 0, 0.12), "thumb": Vector3(0, 0, -1), "curl": 0.95, "muzzle": Vector3(0, 0, -0.31)},
 		"fork": {"src": "fork", "build": _src.bind("fork"), "grip": Vector3(0, 0, 0.15), "thumb": Vector3(0, 0, -1), "curl": 0.95, "muzzle": Vector3(0, 0, -0.42)},
 		"super_shotgun": {"src": "super_shotgun", "build": _src.bind("super_shotgun"), "grip": Vector3(0, -0.02, 0.30), "thumb": _tilt_thumb(15),
@@ -1026,13 +1079,13 @@ func _weapons() -> void:
 			"world": func(): return _canon_world(I["rifle"], "RifleWorld"),
 			"stats": {"damage": 28.0, "fire_rate": 10.0, "automatic": true, "spread": 1.8, "magazine": 30, "recoil": 0.9, "zoom_fov": 50.0, "bot_range": 16.0, "fallback_sound": "shot", "sound_pitch": 1.0}},
 		{"id": "needler", "name": "Needler", "game": "Halo", "behavior": "needler", "style": "pistol",
-			"view": func(): return _ik_view(I["needler_fp"], "NeedlerView", Vector3(0.14, -0.15, -0.40), Vector3(2, 4, 0), _keys_reload(0.6, Vector3(0.0, -0.03, 0.03), Vector3(18, 0, 50), 1.4)),
+			"view": func(): return _pack_view(I["needler_fp"], "NeedlerView", "pistol"),
 			"world": func(): return _canon_world(I["needler"], "NeedlerWorld"),
 			"stats": {"damage": 9.0, "fire_rate": 8.6, "automatic": true, "spread": 2.0, "magazine": 19, "reload_time": 2.4, "recoil": 0.3, "can_aim": false,
 				"projectile_speed": 26.0, "homing": 3.5, "supercombine_count": 7, "supercombine_damage": 150.0, "show_tracer": false,
 				"tracer_color": Color(1.0, 0.35, 0.9), "bot_range": 18.0, "fallback_sound": "laser", "sound_pitch": 1.9}},
 		{"id": "gravity_gun", "name": "Gravity Gun", "game": "Half-Life 2", "behavior": "gravity", "style": "heavy",
-			"view": func(): return _ik_view(I["gravity_gun"].merged({"scale": 0.8}), "GravityGunView", Vector3(0.1, -0.17, -0.40), Vector3(1, 3, 0), _keys_gun(1.6)),
+			"view": func(): return _pack_view(I["gravity_gun"].merged({"scale": 0.8}), "GravityGunView", "rifle"),
 			"world": func(): return _canon_world(I["gravity_gun"], "GravityGunWorld"),
 			"stats": {"damage": 0.0, "fire_rate": 2.0, "can_aim": false, "magazine": 0, "show_tracer": false, "tracer_color": Color(1.0, 0.6, 0.15),
 				"bot_range": 15.0, "fallback_sound": "heavy", "sound_pitch": 1.6}},
@@ -1047,92 +1100,92 @@ func _weapons() -> void:
 			"stats": {"fire_rate": 1.1, "can_aim": false, "magazine": 0, "projectile_speed": 16.0, "fuse_time": 2.5, "max_fuse": 4.5, "sticky": true, "splash_radius": 4.5, "splash_damage": 200.0,
 				"show_tracer": false, "bot_range": 14.0, "fallback_sound": "swing", "sound_pitch": 0.9}},
 		{"id": "crowbar", "name": "Crowbar", "game": "Half-Life", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "melee_hook",
-			"view": func(): return _melee_view(I["crowbar"], "CrowbarView", _crowbar_poses()[0], _crowbar_poses()[1], Vector3(0, 0.05, 0)),
+			"view": func(): return _hand_melee_view(I["crowbar"], "CrowbarView"),
 			"world": func(): return _melee_world(I["crowbar"], "CrowbarWorld", _crowbar_poses(), "melee_hook"),
 			"stats": {"damage": 25.0, "fire_rate": 2.5, "can_aim": false, "magazine": 0, "melee_range": 2.0, "show_tracer": false, "bot_range": 1.5, "fallback_sound": "swing", "sound_pitch": 1.0}},
 		{"id": "energy_sword", "name": "Energy Sword", "game": "Halo", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "sword_attack",
-			"view": func(): return _melee_view(I["energy_sword"].merged({"scale": 0.85}), "EnergySwordView", _esword_poses()[0], _esword_poses()[1], Vector3(0, 0.06, 0)),
+			"view": func(): return _hand_melee_view(I["energy_sword"].merged({"scale": 0.85}), "EnergySwordView"),
 			"world": func(): return _melee_world(I["energy_sword"], "EnergySwordWorld", _esword_poses()),
 			"stats": {"damage": 200.0, "fire_rate": 1.4, "can_aim": false, "magazine": 0, "melee_range": 2.2, "lunge_range": 6.0, "battery_per_lunge": 10.0,
 				"show_tracer": false, "tracer_color": Color(0.3, 0.7, 1.0), "bot_range": 1.5, "fallback_sound": "swing", "sound_pitch": 0.7}},
 		# ---- fiction weapons (procedural placeholder models, see _fiction_items)
 		{"id": "zapper", "name": "Zapper", "game": "Duck Hunt", "behavior": "gun", "style": "pistol",
-			"view": func(): return _ik_view(I["zapper"], "ZapperView", Vector3(0.17, -0.2, -0.48), Vector3(3, 5, 0), _keys_reload(0.7, Vector3(0, -0.06, 0.04), Vector3(-30, 0, 15), 0.9)),
+			"view": func(): return _pack_view(I["zapper"], "ZapperView", "pistol"),
 			"world": func(): return _canon_world(I["zapper"], "ZapperWorld"),
 			"stats": {"damage": 55.0, "fire_rate": 3.0, "spread": 0.3, "magazine": 3, "reload_time": 1.2, "recoil": 1.0, "zoom_fov": 50.0,
 				"bot_range": 22.0, "fallback_sound": "laser", "sound_pitch": 1.8, "show_tracer": false}},
 		{"id": "super_shotgun", "name": "Super Shotgun", "game": "Doom", "behavior": "gun", "style": "rifle",
-			"view": func(): return _ik_view(I["super_shotgun"], "SuperShotgunView", Vector3(0.17, -0.3, -0.44), Vector3(5, 5, 0), _keys_reload(3.0, Vector3(0.02, -0.08, 0.06), Vector3(-35, 0, 10), 1.4)),
+			"view": func(): return _pack_view(I["super_shotgun"], "SuperShotgunView", "rifle"),
 			"world": func(): return _canon_world(I["super_shotgun"], "SuperShotgunWorld"),
 			"stats": {"damage": 11.0, "pellets": 20, "spread": 11.0, "fire_rate": 0.9, "magazine": 2, "reload_time": 1.4, "recoil": 5.0, "can_aim": false,
 				"bot_range": 8.0, "fallback_sound": "heavy", "sound_pitch": 0.8}},
 		{"id": "pulse_rifle", "name": "M41A Pulse Rifle", "game": "Aliens", "behavior": "gun", "style": "rifle",
-			"view": func(): return _ik_view(I["pulse_rifle"], "PulseRifleView", Vector3(0.17, -0.3, -0.44), Vector3(5, 5, 0), _keys_reload(0.7, Vector3(-0.04, -0.05, 0.08), Vector3(-15, -10, -30), 2.0)),
+			"view": func(): return _pack_view(I["pulse_rifle"], "PulseRifleView", "rifle"),
 			"world": func(): return _canon_world(I["pulse_rifle"], "PulseRifleWorld"),
 			"stats": {"damage": 19.0, "fire_rate": 14.0, "automatic": true, "spread": 2.4, "magazine": 99, "reload_time": 2.0, "recoil": 0.5, "can_aim": false,
 				"bot_range": 16.0, "fallback_sound": "shot", "sound_pitch": 1.25, "tracer_color": Color(1.0, 0.85, 0.5)}},
 		{"id": "railgun", "name": "Railgun", "game": "Quake III Arena", "behavior": "gun", "style": "rifle",
-			"view": func(): return _ik_view(I["railgun"], "RailgunView", Vector3(0.17, -0.3, -0.44), Vector3(5, 5, 0), _keys_gun(2.0)),
+			"view": func(): return _pack_view(I["railgun"], "RailgunView", "rifle"),
 			"world": func(): return _canon_world(I["railgun"], "RailgunWorld"),
 			"stats": {"damage": 100.0, "fire_rate": 0.65, "spread": 0.0, "magazine": 10, "reload_time": 2.0, "recoil": 2.0, "zoom_fov": 30.0,
 				"ads_spread_mult": 0.0, "bot_range": 35.0, "fallback_sound": "rail", "sound_pitch": 1.0, "tracer_color": Color(0.3, 1.0, 0.5)}},
 		{"id": "rocket_launcher", "name": "Rocket Launcher", "game": "Quake", "behavior": "projectile", "style": "heavy",
-			"view": func(): return _ik_view(I["rocket_launcher"], "RocketLauncherView", Vector3(0.19, -0.27, -0.44), Vector3(4, 5, 0), _keys_reload(1.6, Vector3(0, -0.1, 0.06), Vector3(-25, 0, 0), 1.6)),
+			"view": func(): return _pack_view(I["rocket_launcher"], "RocketLauncherView", "rifle"),
 			"world": func(): return _canon_world(I["rocket_launcher"], "RocketLauncherWorld"),
 			"stats": {"damage": 100.0, "fire_rate": 1.25, "magazine": 5, "reload_time": 2.4, "can_aim": false, "projectile_kind": "rocket", "projectile_speed": 26.0,
 				"splash_damage": 90.0, "splash_radius": 3.2, "recoil": 2.0, "show_tracer": false, "bot_range": 18.0, "fallback_sound": "boom", "sound_pitch": 1.4}},
 		{"id": "flak_cannon", "name": "Flak Cannon", "game": "Unreal Tournament", "behavior": "projectile", "style": "heavy",
-			"view": func(): return _ik_view(I["flak_cannon"], "FlakCannonView", Vector3(0.19, -0.28, -0.44), Vector3(4, 5, 0), _keys_reload(2.0, Vector3(0.02, -0.07, 0.05), Vector3(-20, 0, 25), 1.5)),
+			"view": func(): return _pack_view(I["flak_cannon"], "FlakCannonView", "rifle"),
 			"world": func(): return _canon_world(I["flak_cannon"], "FlakCannonWorld"),
 			"stats": {"damage": 16.0, "pellets": 9, "spread": 7.0, "fire_rate": 1.1, "magazine": 10, "reload_time": 2.2, "can_aim": false, "projectile_kind": "flak",
 				"projectile_speed": 45.0, "recoil": 3.0, "show_tracer": false, "bot_range": 12.0, "fallback_sound": "heavy", "sound_pitch": 1.1}},
 		{"id": "proton_pack", "name": "Proton Pack", "game": "Ghostbusters", "behavior": "gun", "style": "heavy",
-			"view": func(): return _ik_view(I["proton"], "ProtonPackView", Vector3(0.17, -0.27, -0.44), Vector3(4, 5, 0), _keys_charger(0.25)),
+			"view": func(): return _pack_view(I["proton"], "ProtonPackView", "rifle", _keys_charger(0.25)),
 			"world": func(): return _canon_world(I["proton"], "ProtonPackWorld"),
 			"stats": {"damage": 7.0, "fire_rate": 22.0, "automatic": true, "spread": 1.2, "magazine": 150, "reload_time": 3.0, "max_range": 22.0, "recoil": 0.1, "can_aim": false,
 				"bot_range": 16.0, "fallback_sound": "laser", "sound_pitch": 0.5, "tracer_color": Color(1.0, 0.55, 0.15)}},
 		{"id": "dl44", "name": "DL-44 Blaster", "game": "Star Wars", "behavior": "projectile", "style": "pistol",
-			"view": func(): return _ik_view(I["dl44"], "DL44View", Vector3(0.17, -0.2, -0.48), Vector3(3, 5, 0), _keys_reload(0.9, Vector3(0, -0.05, 0.04), Vector3(-20, 0, 20), 1.2)),
+			"view": func(): return _pack_view(I["dl44"], "DL44View", "pistol"),
 			"world": func(): return _canon_world(I["dl44"], "DL44World"),
 			"stats": {"damage": 50.0, "fire_rate": 3.0, "magazine": 12, "reload_time": 1.6, "can_aim": false, "projectile_kind": "bolt", "projectile_speed": 70.0,
 				"recoil": 1.0, "show_tracer": false, "bot_range": 20.0, "fallback_sound": "laser", "sound_pitch": 0.9}},
 		{"id": "noisy_cricket", "name": "Noisy Cricket", "game": "Men in Black", "behavior": "projectile", "style": "pistol",
-			"view": func(): return _ik_view(I["noisy_cricket"], "NoisyCricketView", Vector3(0.15, -0.18, -0.42), Vector3(3, 5, 0), _keys_gun(4.0)),
+			"view": func(): return _pack_view(I["noisy_cricket"], "NoisyCricketView", "pistol", _keys_gun(4.0), ["fire"]),
 			"world": func(): return _canon_world(I["noisy_cricket"], "NoisyCricketWorld"),
 			"stats": {"damage": 120.0, "fire_rate": 0.9, "magazine": 0, "can_aim": false, "projectile_kind": "cricket", "projectile_speed": 45.0,
 				"splash_damage": 120.0, "splash_radius": 3.5, "self_push": 16.0, "recoil": 8.0, "show_tracer": false, "bot_range": 18.0, "fallback_sound": "boom", "sound_pitch": 1.7}},
 		{"id": "buster_sword", "name": "Buster Sword", "game": "Final Fantasy VII", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "sword_attack",
-			"view": func(): return _melee_view(I["buster_sword"].merged({"scale": 0.8}), "BusterSwordView", _bsword_poses()[0], _bsword_poses()[1], Vector3(0, 0.1, -0.02)),
+			"view": func(): return _hand_melee_view(I["buster_sword"].merged({"scale": 0.8}), "BusterSwordView"),
 			"world": func(): return _melee_world(I["buster_sword"], "BusterSwordWorld", _bsword_poses()),
 			"stats": {"damage": 200.0, "fire_rate": 1.1, "can_aim": false, "magazine": 0, "melee_range": 3.0, "show_tracer": false,
 				"bot_range": 2.0, "fallback_sound": "swing", "sound_pitch": 0.6}},
 		{"id": "awp", "name": "AWP", "game": "Counter-Strike", "behavior": "gun", "style": "rifle",
-			"view": func(): return _ik_view(I["awp"], "AWPView", Vector3(0.18, -0.33, -0.5), Vector3(5, 4, 0), _keys_sniper()),
+			"view": func(): return _pack_view(I["awp"], "AWPView", "rifle", _keys_sniper()),
 			"world": func(): return _canon_world(I["awp"], "AWPWorld"),
 			"stats": {"damage": 115.0, "fire_rate": 0.75, "spread": 6.0, "ads_spread_mult": 0.02, "magazine": 10, "reload_time": 3.4, "recoil": 4.0,
 				"zoom_fov": 18.0, "scoped": true, "headshot_mult": 2.0, "bot_range": 30.0, "fallback_sound": "rail", "sound_pitch": 0.7, "tracer_color": Color(1, 0.9, 0.6)}},
 		{"id": "golden_gun", "name": "Golden Gun", "game": "GoldenEye 007", "behavior": "gun", "style": "pistol",
-			"view": func(): return _ik_view(I["golden_gun"], "GoldenGunView", Vector3(0.17, -0.2, -0.5), Vector3(3, 5, 0), _keys_reload(1.4, Vector3(-0.02, -0.08, 0.04), Vector3(-25, 5, 25), 1.0)),
+			"view": func(): return _pack_view(I["golden_gun"], "GoldenGunView", "pistol"),
 			"world": func(): return _canon_world(I["golden_gun"], "GoldenGunWorld"),
 			"stats": {"damage": 999.0, "fire_rate": 2.0, "spread": 0.4, "magazine": 1, "reload_time": 1.6, "recoil": 2.5, "zoom_fov": 50.0,
 				"bot_range": 20.0, "fallback_sound": "shot", "sound_pitch": 0.75, "tracer_color": Color(1.0, 0.85, 0.3)}},
 		{"id": "ray_gun", "name": "Ray Gun", "game": "Call of Duty: Zombies", "behavior": "projectile", "style": "pistol",
-			"view": func(): return _ik_view(I["ray_gun"], "RayGunView", Vector3(0.17, -0.2, -0.5), Vector3(3, 5, 0), _keys_reload(0.8, Vector3(0.0, 0.0, 0.06), Vector3(55, 0, 0), 1.5)),
+			"view": func(): return _pack_view(I["ray_gun"], "RayGunView", "pistol"),
 			"world": func(): return _canon_world(I["ray_gun"], "RayGunWorld"),
 			"stats": {"damage": 60.0, "fire_rate": 3.2, "magazine": 20, "reload_time": 2.6, "can_aim": false, "projectile_kind": "raygun", "projectile_speed": 55.0,
 				"splash_damage": 45.0, "splash_radius": 2.0, "recoil": 0.8, "show_tracer": false, "bot_range": 16.0, "fallback_sound": "laser", "sound_pitch": 1.3}},
 		{"id": "wand", "name": "Elder Wand", "game": "Harry Potter", "behavior": "projectile", "style": "pistol",
-			"view": func(): return _ik_view(I["wand"], "WandView", Vector3(0.15, -0.14, -0.42), Vector3(4, 2, 0), _keys_wand()),
+			"view": func(): return _pack_view(I["wand"], "WandView", "pistol", _keys_wand()),
 			"world": func(): return _canon_world(I["wand"], "WandWorld"),
 			"stats": {"damage": 200.0, "fire_rate": 0.9, "magazine": 0, "can_aim": false, "projectile_kind": "spell", "projectile_speed": 70.0,
 				"recoil": 0.5, "show_tracer": false, "bot_range": 20.0, "fallback_sound": "laser", "sound_pitch": 0.6}},
 		{"id": "fork", "name": "Fork", "game": "Corridor Digital", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "sword_attack",
-			"view": func(): return _melee_view(I["fork"], "ForkView", _fork_poses()[0], _fork_poses()[1], Vector3(0, 0.03, 0)),
+			"view": func(): return _hand_melee_view(I["fork"], "ForkView"),
 			"world": func(): return _melee_world(I["fork"], "ForkWorld", _fork_poses()),
 			"stats": {"damage": 200.0, "fire_rate": 2.6, "can_aim": false, "magazine": 0, "melee_range": 1.7, "show_tracer": false,
 				"bot_range": 1.5, "fallback_sound": "swing", "sound_pitch": 1.5}},
 		{"id": "lancer", "name": "Lancer", "game": "Gears of War", "behavior": "gun", "style": "rifle",
-			"view": func(): return _ik_view(I["lancer"].merged({"scale": 0.85}), "LancerView", Vector3(0.18, -0.31, -0.48), Vector3(6, 5, 0), _keys_lancer()),
+			"view": func(): return _pack_view(I["lancer"].merged({"scale": 0.85}), "LancerView", "rifle", _keys_lancer()),
 			"world": func(): return _canon_world(I["lancer"], "LancerWorld"),
 			"stats": {"damage": 26.0, "fire_rate": 10.5, "automatic": true, "spread": 2.0, "magazine": 60, "reload_time": 2.2, "recoil": 0.8, "can_aim": false,
 				"alt_attack": "chainsaw", "bot_range": 14.0, "fallback_sound": "shot", "sound_pitch": 0.85, "tracer_color": Color(1.0, 0.75, 0.4)}},
@@ -1149,28 +1202,29 @@ func _weapons() -> void:
 				"charge_time": 0.9, "min_charge": 0.2, "headshot_mult": 1.5, "recoil": 0.6, "show_tracer": false,
 				"bot_range": 22.0, "fallback_sound": "bow", "sound_pitch": 1.0}},
 		{"id": "fire_flower", "name": "Fire Flower", "game": "Super Mario Bros.", "behavior": "projectile", "hold": "throwable", "style": "throwable", "tp": "throw",
-			"view": func(): return _ik_view(I["flower"].merged({"scale": 0.6}), "FireFlowerView", Vector3(0.17, -0.2, -0.42), Vector3(-5, 0, 0), _keys_flower()),
+			"view": func(): return _pack_view(I["flower"].merged({"scale": 0.6}), "FireFlowerView", "pistol", _keys_flower()),
 			"world": func(): return _canon_world(I["flower"], "FireFlowerWorld"),
 			"stats": {"damage": 50.0, "fire_rate": 3.5, "magazine": 0, "can_aim": false, "projectile_kind": "fireball", "projectile_speed": 15.0,
 				"show_tracer": false, "tracer_color": Color(1.0, 0.5, 0.1), "bot_range": 10.0, "fallback_sound": "fireball", "sound_pitch": 1.0}},
 		{"id": "portal_gun", "name": "Portal Gun", "game": "Portal", "behavior": "portal", "style": "heavy",
-			"view": func(): return _ik_view(I["portal_gun"].merged({"scale": 0.9}), "PortalGunView", Vector3(0.18, -0.3, -0.5), Vector3(5, 5, 0), _keys_gun(0.6)),
+			"view": func(): return _pack_view(I["portal_gun"].merged({"scale": 0.9}), "PortalGunView", "rifle"),
 			"world": func(): return _canon_world(I["portal_gun"], "PortalGunWorld"),
 			"stats": {"damage": 0.0, "fire_rate": 3.0, "magazine": 0, "can_aim": false, "show_tracer": false, "tracer_color": Color(0.3, 0.7, 1.0),
 				"bot_range": 14.0, "fallback_sound": "portal", "sound_pitch": 1.4}},
 		{"id": "bfg", "name": "BFG 9000", "game": "Doom", "behavior": "projectile", "style": "heavy",
-			"view": func(): return _ik_view(I["bfg"].merged({"scale": 0.72}), "BFGView", Vector3(0.18, -0.3, -0.46), Vector3(5, 5, 0), _keys_charger(2.4)),
+			"view": func(): return _pack_view(I["bfg"].merged({"scale": 0.72}), "BFGView", "rifle", _keys_charger(2.4)),
 			"world": func(): return _canon_world(I["bfg"], "BFGWorld"),
 			"stats": {"damage": 0.0, "fire_rate": 0.8, "fire_delay": 0.75, "magazine": 4, "reload_time": 3.0, "can_aim": false, "projectile_kind": "bfg",
 				"projectile_speed": 13.0, "splash_damage": 200.0, "splash_radius": 5.0, "recoil": 4.0, "show_tracer": false,
 				"tracer_color": Color(0.4, 1.0, 0.4), "bot_range": 18.0, "fallback_sound": "laser", "sound_pitch": 0.45}},
 		{"id": "master_sword", "name": "Master Sword", "game": "The Legend of Zelda", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "sword_attack",
-			"view": func(): return _melee_view(I["master_sword"], "MasterSwordView", _msword_poses()[0], _msword_poses()[1], Vector3(0, 0.11, -0.02)),
+			"view": func(): return _hand_melee_view(I["master_sword"], "MasterSwordView"),
 			"world": func(): return _melee_world(I["master_sword"], "MasterSwordWorld", _msword_poses()),
 			"stats": {"damage": 60.0, "fire_rate": 2.2, "can_aim": false, "magazine": 0, "melee_range": 2.4, "sword_beam": true, "projectile_speed": 26.0,
 				"show_tracer": false, "tracer_color": Color(0.55, 0.85, 1.0), "bot_range": 1.5, "fallback_sound": "swing", "sound_pitch": 1.1}},
 		{"id": "lightsaber", "name": "Lightsaber", "game": "Star Wars", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "sword_attack",
-			"view": func(): return _melee_view(I["lightsaber"], "LightsaberView", _saber_poses()[0], _saber_poses()[1], Vector3(0, 0.12, -0.02)),
+			"view": func(): return _hand_melee_view(I["lightsaber"], "LightsaberView", {"deflect": "knife_hit_02"}, 35.0,
+				{"block": _k([[0.0, Vector3(-0.08, 0.07, 0.02), Vector3(0, 0, 55)]])}),
 			"world": func(): return _melee_world(I["lightsaber"], "LightsaberWorld", _saber_poses()),
 			"stats": {"damage": 200.0, "fire_rate": 1.8, "can_aim": false, "magazine": 0, "melee_range": 2.6, "alt_attack": "block",
 				"show_tracer": false, "tracer_color": Color(0.4, 1.0, 0.45), "bot_range": 1.5, "fallback_sound": "saber", "sound_pitch": 1.0}},

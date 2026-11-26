@@ -208,7 +208,12 @@ First-person arms use hand IK built around the elbow hinge measured from the rig
 
 ### Melee animations
 
-Swords, the crowbar and the fork are animated by **poses**: where the fist is, which way the blade points and which way the back of the hand faces, in camera space (`_esword_poses`, `_crowbar_poses`, `_msword_poses`, `_saber_poses`, `_fork_poses` in `tools/build_assets.gd`). The builder turns those into first-person keys and into third-person keys around the character's melee hold, so both views swing the same way. Rotations between keys now blend along the shortest arc (`WeaponAnimProfile._slerp_euler`), so slashes sweep cleanly. To change a swing, edit its pose rows and rerun the builder, or tweak the result in the animation editor.
+**First-person animation now comes from your arms packs, not generated keyframes:**
+- **Guns** ride a Retro Weapons Pack gun (`_pack_view` in `tools/build_assets.gd`). The pack's arms and clips (idle, walk, sprint, ADS, fire, reload, draw, melee) play as they were animated, the pack gun is hidden, and the fiction model sits on its `Main` bone, the bone the right hand holds. Pistol rig: Zapper, Golden Gun, Ray Gun, DL-44, Noisy Cricket, Needler, Fire Flower, Wand. Rifle rig: everything long (AWP, Super Shotgun, Pulse Rifle, Lancer, Railgun, Gravity Gun, Portal Gun, Flak, Rocket Launcher, Proton Pack, BFG). Keys are only kept for actions the pack has no clip for (charge, chainsaw, the Noisy Cricket's kick).
+- **Melee** (`_hand_melee_view`) plays the first-person arms rig's own knife clips (`knife_idle`, `knife_hit_01/02`, `knife_draw`). The weapon hangs from the animated fist (`WeaponModel.hang_item`), so the wrists move the way they were animated. `hang_tilt` leans the blade up in the fist (35 degrees). The lightsaber's block is a held guard key.
+- **Still on IK:** the Mega Buster and Bow have no matching pack clip.
+
+The old pose tables (`_*_poses`) still drive third-person melee.
 
 ### Hands and grips
 

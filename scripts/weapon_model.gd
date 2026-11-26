@@ -60,6 +60,16 @@ signal action_finished(action: StringName)
 @export var ik_left_rest: Node3D
 ## Texture for the first-person arms (the arms pack's gloved or bare skin, same UV layout).
 @export var arms_skin: Texture2D
+## Melee views: the item hangs from the right hand, which plays the arms rig's own authored clips
+## (knife idle / hits / guard) instead of being solved onto the item. Natural wrists, real motion.
+@export var hang_item: Node3D
+## Degrees the hung item leans in the fist (toward the knuckles), so a sword held in the knife
+## clips' grip points up and away instead of lying across the screen.
+@export var hang_tilt := 0.0
+@export_group("")
+## Pack-driven views: a fiction weapon riding a Retro Weapons Pack gun's "Main" bone. The pack's
+## arms and clips (idle, walk, ADS, fire, reload, draw, melee) drive it and the pack gun is hidden.
+@export var pack_item: Node3D
 ## Built-in key animation per action (action -> keyframes, see WeaponAnimProfile). A profile's
 ## keys for the same action replace these.
 @export var default_keys: Dictionary = {}
@@ -206,6 +216,11 @@ func _offset_node() -> Node3D:
 	return ik_holder if ik_holder != null else self
 
 func _ready() -> void:
+	if pack_item != null:
+		var sk := pack_item.get_parent().get_parent()
+		for c in sk.get_children():
+			if c is MeshInstance3D:
+				(c as MeshInstance3D).visible = false
 	_texture_gun_bodies()
 	_tint_hands()
 	if muzzle == null:
@@ -463,6 +478,14 @@ func _setup_hand_ik() -> void:
 	hand_ik.place_weapon = func(_sk: Skeleton3D) -> void:
 		hand_ik.pole_r = global_transform.basis * Vector3(1.0, -1.0, 0.3)
 		hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3)
+	if hang_item != null:
+		# the clip moves the arm; the item follows the fist, then the hand only closes on the grip
+		var grip := hang_item.find_child("GripR", true, false) as Node3D
+		hand_ik.solve_arm_r = false
+		hand_ik.target_l = null
+		hand_ik.place_weapon = func(sk2: Skeleton3D) -> void:
+			var lean := Transform3D(Basis(Vector3.RIGHT, deg_to_rad(hang_tilt)), Vector3.ZERO)
+			hang_item.global_transform = hand_ik.hand_grip_frame(sk2, "R") * lean * grip.transform.affine_inverse()
 	sk.add_child(hand_ik)
 
 ## Current bone offsets {bone: [pos, Quaternion]} (used by BoneOffsetModifier).

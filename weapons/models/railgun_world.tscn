@@ -111,7 +111,7 @@ outer_radius = 0.045
 rings = 16
 ring_segments = 6
 
-[node name="RailgunWorld" type="Node3D" unique_id=1205176008 node_paths=PackedStringArray("muzzle")]
+[node name="RailgunWorld" type="Node3D" unique_id=1791767605 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_uqbne")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
@@ -267,51 +267,51 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=1302216581]
+[node name="Item" type="Node3D" parent="." unique_id=1708764153]
 
-[node name="Model" type="Node3D" parent="Item" unique_id=1647774281]
+[node name="Model" type="Node3D" parent="Item" unique_id=608410634]
 
-[node name="box0" type="MeshInstance3D" parent="Item/Model" unique_id=1031421406]
+[node name="box0" type="MeshInstance3D" parent="Item/Model" unique_id=2084845339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.18)
 mesh = SubResource("BoxMesh_riak5")
 
-[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=1818837165]
+[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=1754493193]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.6)
 mesh = SubResource("CylinderMesh_icmn6")
 
-[node name="box2" type="MeshInstance3D" parent="Item/Model" unique_id=1787328800]
+[node name="box2" type="MeshInstance3D" parent="Item/Model" unique_id=794616460]
 transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, -0.03, 0)
 mesh = SubResource("BoxMesh_6j4tk")
 
-[node name="torus3" type="MeshInstance3D" parent="Item/Model" unique_id=1307472206]
+[node name="torus3" type="MeshInstance3D" parent="Item/Model" unique_id=1064998329]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.45)
 mesh = SubResource("TorusMesh_5uea2")
 
-[node name="torus4" type="MeshInstance3D" parent="Item/Model" unique_id=1373598439]
+[node name="torus4" type="MeshInstance3D" parent="Item/Model" unique_id=1643793424]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.51)
 mesh = SubResource("TorusMesh_g8tvf")
 
-[node name="torus5" type="MeshInstance3D" parent="Item/Model" unique_id=1509945967]
+[node name="torus5" type="MeshInstance3D" parent="Item/Model" unique_id=1191290173]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.57)
 mesh = SubResource("TorusMesh_o4a4p")
 
-[node name="torus6" type="MeshInstance3D" parent="Item/Model" unique_id=830065991]
+[node name="torus6" type="MeshInstance3D" parent="Item/Model" unique_id=258288790]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.63)
 mesh = SubResource("TorusMesh_4jbfk")
 
-[node name="torus7" type="MeshInstance3D" parent="Item/Model" unique_id=1585843624]
+[node name="torus7" type="MeshInstance3D" parent="Item/Model" unique_id=1645491620]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.69)
 mesh = SubResource("TorusMesh_43yl1")
 
-[node name="GripR" type="Marker3D" parent="Item" unique_id=1714892066]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=1994097778]
 transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Item" unique_id=875407837]
+[node name="GripL" type="Marker3D" parent="Item" unique_id=1147033596]
 transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0, -0.3)
 metadata/curl = 0.75
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=2074208295]
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=567952175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.78)

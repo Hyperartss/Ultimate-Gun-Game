@@ -39,7 +39,7 @@ static func all() -> Dictionary:
 		"noisy_cricket": {"src": N + "noisy-cricket/source/model.dae", "dir": Vector3(-1, 0, 0), "length": 0.11,
 			"tex": N + "noisy-cricket/textures/initialShadingGroup_albedo.jpeg", "emit": N + "noisy-cricket/textures/initialShadingGroup_emissive.jpeg"},
 		"railgun": {"src": N + "rail-gun/source/rail gun.fbx", "length": 0.9, "color": Color(0.42, 0.45, 0.5)},
-		"ray_gun": {"src": N + "ray-gun/source/RaY Gun.fbx", "length": 0.3,
+		"ray_gun": {"src": N + "ray-gun/source/RaY Gun.fbx", "dir": Vector3(0, 0, 1), "length": 0.3,
 			"tex": {"plasma": N + "ray-gun/textures/RaY_Gun_plasma_in_the_middle_BaseColor.png", "glass": N + "ray-gun/textures/RaY_Gun_glass_BaseColor.png",
 				"energy": N + "ray-gun/textures/RaY_Gun_energy_meter_BaseColor.png", "*": N + "ray-gun/textures/RaY_Gun_ray_gun_BaseColor.png"},
 			"unshaded": ["plasma", "energy"]},

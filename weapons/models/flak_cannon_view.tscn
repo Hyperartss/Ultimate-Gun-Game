@@ -1,122 +1,58 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_1qyio"]
-[ext_resource type="Texture2D" path="res://myassets/character/firstperson/arms_gloves_01.png" id="2_umhqa"]
-[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_yrpfp"]
-[ext_resource type="ArrayMesh" path="res://weapons/models/src/flak_cannon.res" id="4_53ang"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_c74a0"]
+[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_rifle.glb" id="2_1qyio"]
+[ext_resource type="ArrayMesh" path="res://weapons/models/src/flak_cannon.res" id="3_umhqa"]
 
-[node name="FlakCannonView" type="Node3D" unique_id=1882808293 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
-script = ExtResource("1_1qyio")
-anim_player = NodePath("Arms/AnimationPlayer")
-muzzle = NodePath("Holder/Item/Muzzle")
+[node name="FlakCannonView" type="Node3D" unique_id=44356316 node_paths=PackedStringArray("anim_player", "muzzle", "pack_item")]
+script = ExtResource("1_c74a0")
+anim_player = NodePath("FP/AnimationPlayer")
+muzzle = NodePath("FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Muzzle")
 anim_map = {
-"crouch_idle": "rest",
-"crouch_walk": "rest",
-"idle": "rest",
-"sprint": "rest",
-"walk": "rest"
+"ads_fire": "ads_fire",
+"ads_idle": "ads_idle",
+"ads_in": "ads_in",
+"ads_out": "ads_out",
+"ads_walk": "ads_walk",
+"crouch_idle": "crouch_idle",
+"crouch_walk": "crouch_walk",
+"draw": "draw",
+"fire": "fire",
+"idle": "idle",
+"melee": "melee",
+"reload": "reload",
+"reload_end": "reload_end",
+"reload_start": "reload_start",
+"reload_step": "reload_step",
+"sprint": "sprint",
+"walk": "walk"
 }
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
-procedural_bob = true
-throwable_item = NodePath("Holder/Item")
-ik_rig = "fparms"
-ik_holder = NodePath("Holder")
-ik_left_rest = NodePath("LeftRest")
-arms_skin = ExtResource("2_umhqa")
-default_keys = {
-"draw": [{
-"pos": Vector3(0.02, -0.28, 0.06),
-"rot": Vector3(-45, 10, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.32
-}],
-"fire": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, 0.008, 0.09),
-"rot": Vector3(14, 0, 0),
-"t": 0.035
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.16
-}],
-"melee": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(-0.07, 0.04, -0.16),
-"rot": Vector3(18, 28, 32),
-"t": 0.09
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.35
-}],
-"reload": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0.02, -0.07, 0.05),
-"rot": Vector3(-20, 0, 25),
-"t": 0.375
-}, {
-"pos": Vector3(0.02, -0.055, 0.04),
-"rot": Vector3(-24, 0, 25),
-"t": 0.75
-}, {
-"pos": Vector3(0.02, -0.07, 0.05),
-"rot": Vector3(-20, 0, 25),
-"t": 0.8400000000000001
-}, {
-"pos": Vector3(0.02, -0.07, 0.05),
-"rot": Vector3(-20, 0, 25),
-"t": 1.17
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 1.5
-}],
-"sprint": [{
-"pos": Vector3(0.04, -0.07, 0.04),
-"rot": Vector3(-18, 28, 12),
-"t": 0.0
-}]
-}
+pack_item = NodePath("FP/Rifle_01_Armature/Skeleton3D/Main/PackItem")
 
-[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_yrpfp")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
+[node name="FP" parent="." unique_id=587594955 instance=ExtResource("2_1qyio")]
+transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
 
-[node name="Holder" type="Node3D" parent="." unique_id=1232946107]
-transform = Transform3D(0.9961947, 0.0060796766, 0.08694343, 0, 0.9975641, -0.06975647, -0.08715574, 0.06949103, 0.9937681, 0.19, -0.28, -0.44)
+[node name="PackItem" type="Node3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main" parent_id_path=PackedInt32Array(587594955, 1350463250) index="1" unique_id=2024460101]
+transform = Transform3D(0, 0, -100, 0, 100, 0, 100, 0, 0, 0, 0, 0)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=1774067339]
-
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=306770393]
+[node name="Model" type="Node3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=509009629]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, -0.025)
 
-[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=384335811]
-mesh = ExtResource("4_53ang")
+[node name="Mesh" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=1023941195]
+mesh = ExtResource("3_umhqa")
 
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=2077346843]
+[node name="GripR" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=377307313]
 transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=637904191]
+[node name="GripL" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=729155365]
 transform = Transform3D(1, 0, 0, 0, 0.9961947, 0.087155744, 0, -0.087155744, 0.9961947, 0, 0.11, -0.2)
 metadata/curl = 0.85
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=149855517]
+[node name="Muzzle" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=571734760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145, -0.3)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=950415990]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)
+[editable path="FP"]

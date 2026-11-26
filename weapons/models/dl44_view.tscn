@@ -1,8 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_cuthr"]
-[ext_resource type="Texture2D" path="res://myassets/character/firstperson/arms_gloves_01.png" id="2_285ll"]
-[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_0br8q"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_00fnl"]
+[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_pistol.glb" id="2_cuthr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_285ll"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+metallic = 0.3
+roughness = 0.55
+metadata/keep = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_0br8q"]
+material = SubResource("StandardMaterial3D_285ll")
+size = Vector3(0.04, 0.06, 0.2)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evhvn"]
 albedo_color = Color(0.08, 0.08, 0.09, 1)
@@ -10,12 +19,16 @@ metallic = 0.3
 roughness = 0.55
 metadata/keep = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_fw3h6"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_fw3h6"]
 material = SubResource("StandardMaterial3D_evhvn")
-size = Vector3(0.04, 0.06, 0.2)
+top_radius = 0.012
+bottom_radius = 0.018
+height = 0.1
+radial_segments = 12
+rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_427x5"]
-albedo_color = Color(0.08, 0.08, 0.09, 1)
+albedo_color = Color(0.25, 0.25, 0.27, 1)
 metallic = 0.3
 roughness = 0.55
 metadata/keep = true
@@ -23,154 +36,77 @@ metadata/keep = true
 [sub_resource type="CylinderMesh" id="CylinderMesh_7p2ga"]
 material = SubResource("StandardMaterial3D_427x5")
 top_radius = 0.012
-bottom_radius = 0.018
-height = 0.1
-radial_segments = 12
-rings = 1
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_234mw"]
-albedo_color = Color(0.25, 0.25, 0.27, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_axpjr"]
-material = SubResource("StandardMaterial3D_234mw")
-top_radius = 0.012
 bottom_radius = 0.012
 height = 0.12
 radial_segments = 12
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4jyjd"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_234mw"]
 albedo_color = Color(0.35, 0.2, 0.1, 1)
 metallic = 0.3
 roughness = 0.55
 metadata/keep = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_6ju0t"]
-material = SubResource("StandardMaterial3D_4jyjd")
+[sub_resource type="BoxMesh" id="BoxMesh_axpjr"]
+material = SubResource("StandardMaterial3D_234mw")
 size = Vector3(0.035, 0.11, 0.045)
 
-[node name="DL44View" type="Node3D" unique_id=2059821 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
-script = ExtResource("1_cuthr")
-anim_player = NodePath("Arms/AnimationPlayer")
-muzzle = NodePath("Holder/Item/Muzzle")
+[node name="DL44View" type="Node3D" unique_id=2030139475 node_paths=PackedStringArray("anim_player", "muzzle", "pack_item")]
+script = ExtResource("1_00fnl")
+anim_player = NodePath("FP/AnimationPlayer")
+muzzle = NodePath("FP/Pistol_01_Armature/Skeleton3D/Main/PackItem/Muzzle")
 anim_map = {
-"crouch_idle": "rest",
-"crouch_walk": "rest",
-"idle": "rest",
-"sprint": "rest",
-"walk": "rest"
+"ads_fire": "ads_fire",
+"ads_idle": "ads_idle",
+"ads_in": "ads_in",
+"ads_out": "ads_out",
+"ads_walk": "ads_walk",
+"crouch_idle": "crouch_idle",
+"crouch_walk": "crouch_walk",
+"draw": "draw",
+"fire": "fire",
+"idle": "idle",
+"melee": "melee",
+"reload": "reload",
+"reload_end": "reload_end",
+"reload_start": "reload_start",
+"reload_step": "reload_step",
+"sprint": "sprint",
+"walk": "walk"
 }
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
-procedural_bob = true
-throwable_item = NodePath("Holder/Item")
-ik_rig = "fparms"
-ik_holder = NodePath("Holder")
-ik_left_rest = NodePath("LeftRest")
-arms_skin = ExtResource("2_285ll")
-default_keys = {
-"draw": [{
-"pos": Vector3(0.02, -0.28, 0.06),
-"rot": Vector3(-45, 10, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.32
-}],
-"fire": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, 0.008, 0.0405),
-"rot": Vector3(6.3, 0, 0),
-"t": 0.035
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.16
-}],
-"melee": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(-0.07, 0.04, -0.16),
-"rot": Vector3(18, 28, 32),
-"t": 0.09
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.35
-}],
-"reload": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, -0.05, 0.04),
-"rot": Vector3(-20, 0, 20),
-"t": 0.3
-}, {
-"pos": Vector3(0, -0.035, 0.03),
-"rot": Vector3(-24, 0, 20),
-"t": 0.6
-}, {
-"pos": Vector3(0, -0.05, 0.04),
-"rot": Vector3(-20, 0, 20),
-"t": 0.672
-}, {
-"pos": Vector3(0, -0.05, 0.04),
-"rot": Vector3(-20, 0, 20),
-"t": 0.9359999999999999
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 1.2
-}],
-"sprint": [{
-"pos": Vector3(0.04, -0.07, 0.04),
-"rot": Vector3(-18, 28, 12),
-"t": 0.0
-}]
-}
+pack_item = NodePath("FP/Pistol_01_Armature/Skeleton3D/Main/PackItem")
 
-[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_0br8q")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
+[node name="FP" parent="." unique_id=1373277384 instance=ExtResource("2_cuthr")]
+transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
 
-[node name="Holder" type="Node3D" parent="." unique_id=2008262312]
-transform = Transform3D(0.9961947, 0.004561379, 0.08703629, 0, 0.9986295, -0.05233596, -0.08715574, 0.052136805, 0.9948294, 0.17, -0.2, -0.48)
+[node name="PackItem" type="Node3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main" parent_id_path=PackedInt32Array(1373277384, 215102990) index="1" unique_id=465381930]
+transform = Transform3D(0, 0, -100, 0, 100, 0, 100, 0, 0, 0, 0, 0)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=889811500]
+[node name="Model" type="Node3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem" unique_id=2107868221]
 
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=874406726]
-
-[node name="box0" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=600823848]
+[node name="box0" type="MeshInstance3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=846793085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.07)
-mesh = SubResource("BoxMesh_fw3h6")
+mesh = SubResource("BoxMesh_0br8q")
 
-[node name="cyl1" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1735609276]
+[node name="cyl1" type="MeshInstance3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=1004255074]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.05, -0.21)
+mesh = SubResource("CylinderMesh_fw3h6")
+
+[node name="cyl2" type="MeshInstance3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=965366121]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, -0.06)
 mesh = SubResource("CylinderMesh_7p2ga")
 
-[node name="cyl2" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=487207185]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.1, -0.06)
-mesh = SubResource("CylinderMesh_axpjr")
-
-[node name="box3" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=2085935063]
+[node name="box3" type="MeshInstance3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=313520592]
 transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, -0.02, 0.01)
-mesh = SubResource("BoxMesh_6ju0t")
+mesh = SubResource("BoxMesh_axpjr")
 
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1528364988]
+[node name="GripR" type="Marker3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem" unique_id=1918777444]
 transform = Transform3D(-1, 0, 0, 0, -0.92718387, 0.37460658, 0, 0.37460658, 0.92718387, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=1071568895]
+[node name="Muzzle" type="Marker3D" parent="FP/Pistol_01_Armature/Skeleton3D/Main/PackItem" unique_id=1708445140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.27)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=1014296606]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)
+[editable path="FP"]

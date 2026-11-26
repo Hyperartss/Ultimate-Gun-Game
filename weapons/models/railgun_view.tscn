@@ -1,8 +1,17 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_iwjih"]
-[ext_resource type="Texture2D" path="res://myassets/character/firstperson/arms_gloves_01.png" id="2_qeq6r"]
-[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_ev5ve"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_p5ttt"]
+[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_rifle.glb" id="2_iwjih"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qeq6r"]
+albedo_color = Color(0.3, 0.32, 0.35, 1)
+metallic = 0.3
+roughness = 0.55
+metadata/keep = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_ev5ve"]
+material = SubResource("StandardMaterial3D_qeq6r")
+size = Vector3(0.07, 0.1, 0.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_scxuj"]
 albedo_color = Color(0.3, 0.32, 0.35, 1)
@@ -10,33 +19,38 @@ metallic = 0.3
 roughness = 0.55
 metadata/keep = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_b6y52"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_b6y52"]
 material = SubResource("StandardMaterial3D_scxuj")
-size = Vector3(0.07, 0.1, 0.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s3tbu"]
-albedo_color = Color(0.3, 0.32, 0.35, 1)
-metallic = 0.3
-roughness = 0.55
-metadata/keep = true
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_jp3nb"]
-material = SubResource("StandardMaterial3D_s3tbu")
 top_radius = 0.02
 bottom_radius = 0.02
 height = 0.35
 radial_segments = 12
 rings = 1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qdsll"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s3tbu"]
 albedo_color = Color(0.1, 0.1, 0.1, 1)
 metallic = 0.3
 roughness = 0.55
 metadata/keep = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_3hcfv"]
-material = SubResource("StandardMaterial3D_qdsll")
+[sub_resource type="BoxMesh" id="BoxMesh_jp3nb"]
+material = SubResource("StandardMaterial3D_s3tbu")
 size = Vector3(0.05, 0.11, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qdsll"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_3hcfv"]
+material = SubResource("StandardMaterial3D_qdsll")
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vrxb2"]
 albedo_color = Color(0.2, 1, 0.4, 1)
@@ -98,157 +112,83 @@ outer_radius = 0.045
 rings = 16
 ring_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eaksr"]
-albedo_color = Color(0.2, 1, 0.4, 1)
-roughness = 0.55
-emission_enabled = true
-emission = Color(0.2, 1, 0.4, 1)
-emission_energy_multiplier = 1.6
-metadata/keep = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_lublh"]
-material = SubResource("StandardMaterial3D_eaksr")
-inner_radius = 0.03
-outer_radius = 0.045
-rings = 16
-ring_segments = 6
-
-[node name="RailgunView" type="Node3D" unique_id=1698725769 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
-script = ExtResource("1_iwjih")
-anim_player = NodePath("Arms/AnimationPlayer")
-muzzle = NodePath("Holder/Item/Muzzle")
+[node name="RailgunView" type="Node3D" unique_id=1681626933 node_paths=PackedStringArray("anim_player", "muzzle", "pack_item")]
+script = ExtResource("1_p5ttt")
+anim_player = NodePath("FP/AnimationPlayer")
+muzzle = NodePath("FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Muzzle")
 anim_map = {
-"crouch_idle": "rest",
-"crouch_walk": "rest",
-"idle": "rest",
-"sprint": "rest",
-"walk": "rest"
+"ads_fire": "ads_fire",
+"ads_idle": "ads_idle",
+"ads_in": "ads_in",
+"ads_out": "ads_out",
+"ads_walk": "ads_walk",
+"crouch_idle": "crouch_idle",
+"crouch_walk": "crouch_walk",
+"draw": "draw",
+"fire": "fire",
+"idle": "idle",
+"melee": "melee",
+"reload": "reload",
+"reload_end": "reload_end",
+"reload_start": "reload_start",
+"reload_step": "reload_step",
+"sprint": "sprint",
+"walk": "walk"
 }
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
-procedural_bob = true
-throwable_item = NodePath("Holder/Item")
-ik_rig = "fparms"
-ik_holder = NodePath("Holder")
-ik_left_rest = NodePath("LeftRest")
-arms_skin = ExtResource("2_qeq6r")
-default_keys = {
-"draw": [{
-"pos": Vector3(0.02, -0.28, 0.06),
-"rot": Vector3(-45, 10, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.32
-}],
-"fire": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0, 0.008, 0.09),
-"rot": Vector3(14, 0, 0),
-"t": 0.035
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.16
-}],
-"melee": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(-0.07, 0.04, -0.16),
-"rot": Vector3(18, 28, 32),
-"t": 0.09
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.35
-}],
-"reload": [{
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.0
-}, {
-"pos": Vector3(0.02, -0.11, 0.03),
-"rot": Vector3(-22, 8, 28),
-"t": 0.28
-}, {
-"pos": Vector3(0.02, -0.13, 0.03),
-"rot": Vector3(-26, 8, 32),
-"t": 0.55
-}, {
-"pos": Vector3(0.02, -0.11, 0.03),
-"rot": Vector3(-20, 6, 26),
-"t": 0.9
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 1.2
-}],
-"sprint": [{
-"pos": Vector3(0.04, -0.07, 0.04),
-"rot": Vector3(-18, 28, 12),
-"t": 0.0
-}]
-}
+pack_item = NodePath("FP/Rifle_01_Armature/Skeleton3D/Main/PackItem")
 
-[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_ev5ve")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
+[node name="FP" parent="." unique_id=587594955 instance=ExtResource("2_iwjih")]
+transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
 
-[node name="Holder" type="Node3D" parent="." unique_id=2050996277]
-transform = Transform3D(0.9961947, 0.0075961226, 0.08682408, 0, 0.9961947, -0.08715574, -0.08715574, 0.08682408, 0.9924039, 0.17, -0.3, -0.44)
+[node name="PackItem" type="Node3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main" parent_id_path=PackedInt32Array(587594955, 1350463250) index="1" unique_id=1019461459]
+transform = Transform3D(0, 0, -100, 0, 100, 0, 100, 0, 0, 0, 0, 0)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=1001472548]
+[node name="Model" type="Node3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=1618676025]
 
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=136697430]
-
-[node name="box0" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1119877272]
+[node name="box0" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=1101050748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.18)
-mesh = SubResource("BoxMesh_b6y52")
+mesh = SubResource("BoxMesh_ev5ve")
 
-[node name="cyl1" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=839738179]
+[node name="cyl1" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=1326105099]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.6)
-mesh = SubResource("CylinderMesh_jp3nb")
+mesh = SubResource("CylinderMesh_b6y52")
 
-[node name="box2" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1214459130]
+[node name="box2" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=1617855485]
 transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, -0.03, 0)
-mesh = SubResource("BoxMesh_3hcfv")
+mesh = SubResource("BoxMesh_jp3nb")
 
-[node name="torus3" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1178640726]
+[node name="torus3" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=821545993]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.45)
+mesh = SubResource("TorusMesh_3hcfv")
+
+[node name="torus4" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=795174736]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.51)
 mesh = SubResource("TorusMesh_8lgwf")
 
-[node name="torus4" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1866456780]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.51)
+[node name="torus5" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=1618511722]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.57)
 mesh = SubResource("TorusMesh_gctud")
 
-[node name="torus5" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1455052636]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.57)
+[node name="torus6" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=850370770]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.63)
 mesh = SubResource("TorusMesh_linog")
 
-[node name="torus6" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1782630936]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.63)
+[node name="torus7" type="MeshInstance3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem/Model" unique_id=564281449]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.69)
 mesh = SubResource("TorusMesh_lvh2i")
 
-[node name="torus7" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=709457968]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.69)
-mesh = SubResource("TorusMesh_lublh")
-
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1765941295]
+[node name="GripR" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=1839931785]
 transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=921082291]
+[node name="GripL" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=1609031166]
 transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0, -0.3)
 metadata/curl = 0.75
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=1724088372]
+[node name="Muzzle" type="Marker3D" parent="FP/Rifle_01_Armature/Skeleton3D/Main/PackItem" unique_id=1637773729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.78)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=2114738911]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)
+[editable path="FP"]
