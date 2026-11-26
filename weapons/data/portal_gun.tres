@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_jdotv"]
+[ext_resource type="PackedScene" path="res://weapons/models/portal_gun_view.tscn" id="2_dqs8o"]
+[ext_resource type="PackedScene" path="res://weapons/models/portal_gun_world.tscn" id="3_0plfx"]
+
+[resource]
+script = ExtResource("1_jdotv")
+display_name = "Portal Gun"
+behavior = "portal"
+view_model = ExtResource("2_dqs8o")
+world_model = ExtResource("3_0plfx")
+hold_style = "heavy"
+source_game = "Portal"
+damage = 0.0
+fire_rate = 3.0
+magazine = 0
+can_aim = false
+fallback_sound = "portal"
+sound_pitch = 1.4
+tracer_color = Color(0.3, 0.7, 1, 1)
+show_tracer = false

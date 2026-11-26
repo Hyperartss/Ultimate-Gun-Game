@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_lxvcx"]
 [ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_shotgun.glb" id="2_vapce"]
 
-[node name="ShotgunView" type="Node3D" unique_id=327282083 node_paths=PackedStringArray("anim_player", "muzzle")]
+[node name="ShotgunView" type="Node3D" unique_id=196399561 node_paths=PackedStringArray("anim_player", "muzzle")]
 script = ExtResource("1_lxvcx")
 anim_player = NodePath("FP/AnimationPlayer")
 muzzle = NodePath("FP/Shotgun_01_Armature/Skeleton3D/Main/Muzzle_001")
@@ -28,7 +28,7 @@ anim_map = {
 }
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
 
-[node name="FP" parent="." unique_id=494652833 instance=ExtResource("2_vapce")]
+[node name="FP" parent="." unique_id=1104887389 instance=ExtResource("2_vapce")]
 transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
 
 [editable path="FP"]

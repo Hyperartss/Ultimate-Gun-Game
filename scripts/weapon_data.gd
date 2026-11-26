@@ -5,8 +5,13 @@ extends Resource
 
 @export var display_name := "Weapon"
 ## gun = hitscan firearm | needler = homing needles + supercombine | gravity = Zero-Point Energy Field
-## Manipulator | grenade = thrown explosive | melee = crowbar / energy sword
-@export_enum("gun", "needler", "gravity", "grenade", "melee") var behavior: String = "gun"
+## Manipulator | grenade = thrown explosive | melee = crowbar / swords | projectile = fires a
+## simulated projectile (projectile_kind) | charge = hold to charge / draw, release to fire (Mega
+## Buster, bow) | portal = blue / orange portals (LMB / RMB)
+@export_enum("gun", "needler", "gravity", "grenade", "melee", "projectile", "charge", "portal") var behavior: String = "gun"
+## Right mouse instead of aiming down sights: chainsaw = Lancer chainsaw bayonet (hold to rev, kills
+## up close) | block = lightsaber block (frontal shots and swings do nothing while held)
+@export_enum("none", "chainsaw", "block") var alt_attack: String = "none"
 
 @export_group("Models")
 ## First-person scene. Root should have weapon_model.gd.
@@ -15,6 +20,12 @@ extends Resource
 @export var world_model: PackedScene
 ## Third-person upper-body pose: gun | melee | throwable
 @export_enum("gun", "melee", "throwable") var hold_pose: String = "gun"
+## How the third-person character carries it: pistol (arms' length, two hands), rifle (shouldered,
+## hand on the foregrip), heavy (hip), melee / throwable (hangs from the animated right hand).
+## The weapon model's GripR / GripL markers decide exactly where the hands go.
+@export_enum("pistol", "rifle", "heavy", "melee", "throwable") var hold_style: String = "rifle"
+## Game the weapon comes from (shown on the HUD when you get it).
+@export var source_game := ""
 ## Third-person action played when attacking: shoot | sword_attack | melee_hook | punch | throw
 @export var tp_attack_action := "shoot"
 
@@ -37,6 +48,13 @@ extends Resource
 @export var recoil := 1.0
 @export var headshot_mult := 1.5
 @export var zoom_fov := 55.0
+## HUD skin while this weapon is held (halo, doom, minecraft, zelda, megaman, mario, halflife,
+## portal, cs, codz, goldeneye, gears, starwars, wand, cod). Empty = pick from source_game.
+@export var hud_style := ""
+## Kick the shooter gets per shot, m/s backwards (Noisy Cricket).
+@export var self_push := 0.0
+## Sniper scope: aiming hides the weapon and shows a scope overlay (AWP).
+@export var scoped := false
 @export var can_aim := true
 
 @export_group("Projectile")
@@ -53,12 +71,26 @@ extends Resource
 @export var supercombine_count := 7
 @export var supercombine_damage := 150.0
 
+## projectile / charge weapons: buster | charged | fireball | arrow | beam | bfg
+@export var projectile_kind := ""
+## Seconds the trigger is held before the shot leaves (BFG spin-up).
+@export var fire_delay := 0.0
+## charge: seconds to full charge / full draw.
+@export var charge_time := 1.0
+## charge: damage multiplier of a fully charged shot (Mega Buster charge shot).
+@export var charged_mult := 4.0
+## charge: shots tapped below this charge fire the small shot (Buster) or nothing (bow: 0.15).
+@export var min_charge := 0.0
+
 @export_group("Melee")
 @export var melee_range := 2.0
 ## Energy sword lunge distance (0 = no lunge).
 @export var lunge_range := 0.0
 ## Battery used per lunge (energy sword has 100).
 @export var battery_per_lunge := 0.0
+
+## Master Sword: swinging at full health also throws a sword beam (projectile_kind "beam").
+@export var sword_beam := false
 
 @export_group("Gravity Gun")
 @export var punt_range := 7.0
@@ -71,7 +103,7 @@ extends Resource
 ## Leave empty to use the procedural fallback sound below.
 @export var fire_sound: AudioStream
 @export var reload_sound: AudioStream
-@export_enum("shot", "heavy", "laser", "rail", "boom", "swing") var fallback_sound: String = "shot"
+@export_enum("shot", "heavy", "laser", "rail", "boom", "swing", "saw", "buster", "charge", "fireball", "bow", "portal", "bfg", "saber") var fallback_sound: String = "shot"
 @export var sound_pitch := 1.0
 
 @export_group("FX")
@@ -87,4 +119,4 @@ func is_melee() -> bool:
 	return behavior == "melee"
 
 func uses_ammo() -> bool:
-	return behavior == "gun" or behavior == "needler"
+	return magazine > 0 and behavior in ["gun", "needler", "projectile", "charge"]

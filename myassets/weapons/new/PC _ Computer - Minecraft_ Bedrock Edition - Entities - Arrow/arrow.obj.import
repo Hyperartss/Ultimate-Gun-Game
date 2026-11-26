@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b26prl6njmu4j"
+path="res://.godot/imported/arrow.obj-d6b80fd89a7f9f3b70baf9f5fc794bde.mesh"
+
+[deps]
+
+files=["res://.godot/imported/arrow.obj-d6b80fd89a7f9f3b70baf9f5fc794bde.mesh"]
+
+source_file="res://myassets/weapons/new/PC _ Computer - Minecraft_ Bedrock Edition - Entities - Arrow/arrow.obj"
+dest_files=["res://.godot/imported/arrow.obj-d6b80fd89a7f9f3b70baf9f5fc794bde.mesh", "res://.godot/imported/arrow.obj-d6b80fd89a7f9f3b70baf9f5fc794bde.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

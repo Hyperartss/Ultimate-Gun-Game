@@ -9,6 +9,7 @@ script = ExtResource("1_4otbp")
 display_name = "Assault Rifle"
 view_model = ExtResource("2_5sm7k")
 world_model = ExtResource("3_14sr4")
+source_game = "Standard Issue"
 damage = 28.0
 fire_rate = 10.0
 automatic = true

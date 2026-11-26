@@ -45,6 +45,13 @@ var _regen_t := 0.0
 var _clock := 0.0
 var _test_t := 0.0
 var _transfer := MapTransfer.new()
+var _in_explosion := false
+## Seconds since this match (re)started, for the difficulty ramp.
+var match_time := 0.0
+## Difficulty ramp 0..1: how far into the match we are (6 minutes, or the leader's ladder
+## progress, whichever is further). Bots read it to sharpen their aim and reactions.
+var heat := 0.0
+const RAMP_SECONDS := 360.0
 
 func clock() -> float:
 	return _clock
@@ -300,12 +307,45 @@ func random_patrol_point() -> Vector3:
 		return _random_nav_point()
 	return patrol[randi() % patrol.size()]
 
+# Dev aid: GG_STRIP=<action> with --autosolo plays that first-person action once after 1.5 s
+# and saves 12 frames across it to GG_STRIP_DIR (default /tmp/strip).
+var _strip_i := -1
+var _strip_next := 0.0
+var _strip_len := 0.5
+func _strip_capture() -> void:
+	var p := local_player
+	if p == null or p.viewmodel == null:
+		return
+	if _strip_i < 0 and _test_t > 1.5:
+		var act := StringName(OS.get_environment("GG_STRIP"))
+		if act == &"fire":
+			p.try_fire()
+		else:
+			p.viewmodel.play_action(act)
+		_strip_len = maxf(0.2, p.viewmodel.action_length(act))
+		_strip_i = 0
+		_strip_next = _test_t
+	if _strip_i >= 0 and _strip_i < 12 and _test_t >= _strip_next:
+		var dir := OS.get_environment("GG_STRIP_DIR") if OS.has_environment("GG_STRIP_DIR") else "/tmp/strip"
+		DirAccess.make_dir_recursive_absolute(dir)
+		get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [dir, _strip_i])
+		_strip_i += 1
+		_strip_next += _strip_len / 11.0
+
 # ---------------------------------------------------------------- per frame
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	if not match_over:
+		match_time += delta
+	var lead := 0
+	for e in get_entities():
+		lead = maxi(lead, e.level)
+	heat = 0.0 if not Game.difficulty_ramp else clampf(maxf(match_time / RAMP_SECONDS, float(lead) / maxf(1.0, Weapons.count() - 1)), 0.0, 1.0)
 	if Game.autotest != "" and Game.autotest_time > 0.0:
 		_test_t += delta
+		if OS.has_environment("GG_STRIP"):
+			_strip_capture()
 		if _test_t > Game.autotest_time:
 			_print_test_summary()
 			get_tree().quit()
@@ -321,6 +361,8 @@ func _physics_process(delta: float) -> void:
 				server_damage(String(e.name), 999.0, "", false, false, "Fell")
 
 func _print_test_summary() -> void:
+	if OS.has_environment("GG_SHOT"):
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("GG_SHOT"))
 	print("[test] summary (%s, id %d): props=%d nav_points=%d sfx=%d" % [Game.autotest, multiplayer.get_unique_id(), props.props.size(), _nav_points.size(), Sfx.plays])
 	for e in get_entities():
 		print("  %s (%s) lvl=%d k=%d d=%d alive=%s char=%s pos=%s" % [e.display_name, e.name, e.level, e.kills, e.deaths, e.alive, e.character.get_file(), e.global_position.snapped(Vector3(0.1, 0.1, 0.1))])
@@ -339,6 +381,8 @@ func _server_start() -> void:
 	var p1 := {"name": "P1", "peer": 1, "bot": false, "dname": Game.player_name,
 		"char": Game.resolve_character(Game.character), "pos": pick_spawn(null)}
 	var nbots := Game.bot_count
+	if Game.test_start_level >= 0:
+		p1["level"] = Game.test_start_level
 	if Game.test_weapon_level >= 0:
 		p1["level"] = Game.test_weapon_level
 		nbots = mini(nbots, 3)
@@ -349,7 +393,8 @@ func _server_start() -> void:
 		var skill: int = b.get("skill", -1)
 		_server_spawn({"name": "B%d" % (i + 1), "peer": 1, "bot": true, "dname": String(b.get("name", "Bot%d" % (i + 1))),
 			"char": Game.resolve_character(String(b.get("character", "random"))),
-			"skill": Game.bot_skill if skill < 0 else skill, "pos": pick_spawn(null)})
+			"skill": Game.bot_skill if skill < 0 else skill, "pos": pick_spawn(null),
+			"level": maxi(0, Game.test_start_level)})
 
 func _on_connected() -> void:
 	print("[net] connected as %d" % multiplayer.get_unique_id())
@@ -474,6 +519,7 @@ func cl_despawn(ename: String) -> void:
 	if e:
 		if e == local_player:
 			local_player = null
+		clear_portals(ename)
 		e.queue_free()
 
 # ---------------------------------------------------------------- requests from players
@@ -515,26 +561,295 @@ func _server_prop_hit(index: int, dmg: float, dir: Vector3, aname: String) -> vo
 		props.damage_prop(index, dmg, aname)
 
 ## Needles and grenades are simulated by the host.
-func request_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String) -> void:
+## power: charge / draw fraction 0..1 (Mega Buster, bow), 1 for everything else.
+func request_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String, power: float = 1.0) -> void:
 	if multiplayer.is_server():
-		_server_projectile(kind, aname, pos, dir, target)
+		_server_projectile(kind, aname, pos, dir, target, power)
 	else:
-		srv_projectile.rpc_id(1, kind, aname, pos, dir, target)
+		srv_projectile.rpc_id(1, kind, aname, pos, dir, target, power)
 
 @rpc("any_peer", "call_remote", "reliable")
-func srv_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String) -> void:
+func srv_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String, power: float) -> void:
 	if multiplayer.is_server() and _sender_owns(aname):
-		_server_projectile(kind, aname, pos, dir.normalized(), target)
+		_server_projectile(kind, aname, pos, dir.normalized(), target, clampf(power, 0.0, 1.0))
 
-func _server_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String) -> void:
+func _server_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3, target: String, power: float = 1.0) -> void:
 	var a := get_entity(aname)
 	if a == null or not a.alive or match_over:
 		return
 	var w: WeaponData = a.weapon()
+	if kind == "frag" or kind == "plasma":
+		w = (a as Object).get_script().grenade_data(kind)   # offhand grenades work with every weapon
 	var vel := dir * w.projectile_speed
-	if kind != "needle":
+	if kind == "frag" or kind == "plasma":
 		vel += Vector3.UP * 2.5 + Vector3(a.velocity.x, 0, a.velocity.z) * 0.5
-	projectiles.server_spawn(kind, aname, w, pos, vel, target)
+	elif kind == "arrow":
+		vel *= lerpf(0.3, 1.0, power)
+	projectiles.server_spawn(kind, aname, w, pos, vel, target, power)
+
+# ---------------------------------------------------------------- portals
+
+## Portal gun: owner name -> [blue, orange], each {} or {"pos", "normal", "node"}.
+var portals := {}
+## Host: entity name -> [portal owner, clock] of the last portal it went through (fall-kill credit).
+var _portal_used := {}
+
+func request_portal(aname: String, idx: int, pos: Vector3, normal: Vector3) -> void:
+	if multiplayer.is_server():
+		_server_portal(aname, idx, pos, normal)
+	else:
+		srv_portal.rpc_id(1, aname, idx, pos, normal)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_portal(aname: String, idx: int, pos: Vector3, normal: Vector3) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_server_portal(aname, idx, pos, normal.normalized())
+
+func _server_portal(aname: String, idx: int, pos: Vector3, normal: Vector3) -> void:
+	var a := get_entity(aname)
+	if a == null or not a.alive or match_over or a.weapon().behavior != "portal":
+		return
+	_portal_bisect(aname)
+	_all(&"cl_portal", [aname, clampi(idx, 0, 1), pos, normal])
+
+@rpc("authority", "call_local", "reliable")
+func cl_portal(aname: String, idx: int, pos: Vector3, normal: Vector3) -> void:
+	var pair: Array = portals.get(aname, [{}, {}])
+	var old: Dictionary = pair[idx]
+	if old.has("node") and is_instance_valid(old["node"]):
+		old["node"].queue_free()
+	var node := _portal_visual(idx, normal)
+	fx_root.add_child(node)
+	node.global_position = pos + normal * 0.03
+	var up := Vector3.UP if absf(normal.y) < 0.7 else Vector3.FORWARD
+	node.global_basis = Basis.looking_at(-normal, up)
+	pair[idx] = {"pos": pos, "normal": normal, "node": node}
+	portals[aname] = pair
+	Sfx.play(self, "portal", pos, 1.0 if idx == 0 else 0.8, false, -2.0)
+
+func _portal_visual(idx: int, normal: Vector3) -> Node3D:
+	var col := Color(0.15, 0.55, 1.0) if idx == 0 else Color(1.0, 0.5, 0.05)
+	var root := Node3D.new()
+	var floor_like := absf(normal.y) >= 0.7
+	var rim := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.48
+	tm.outer_radius = 0.58
+	tm.rings = 24
+	tm.ring_segments = 6
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = col.lightened(0.3)
+	tm.material = m
+	rim.mesh = tm
+	rim.rotation_degrees.x = 90
+	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var face := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.5
+	cm.bottom_radius = 0.5
+	cm.height = 0.01
+	cm.radial_segments = 24
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.albedo_color = Color(col.r * 0.5, col.g * 0.5, col.b * 0.5, 0.75)
+	cm.material = fm
+	face.mesh = cm
+	face.rotation_degrees.x = 90
+	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var oval := Node3D.new()
+	# wall portals are tall ovals, floor / ceiling ones round
+	oval.scale = Vector3(1.0, 1.0, 1.0) if floor_like else Vector3(0.95, 1.75, 1.0)
+	oval.add_child(rim)
+	oval.add_child(face)
+	root.add_child(oval)
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = 1.5
+	l.omni_range = 3.0
+	l.position.z = -0.4
+	root.add_child(l)
+	return root
+
+## Portal pair an entity standing at `center` (body middle) moving at `vel` should go through:
+## returns {} or {"owner", "from", "to"} (to = the other portal's dictionary).
+func portal_entry(center: Vector3, feet: Vector3, head_pos: Vector3, vel: Vector3, skip: Dictionary) -> Dictionary:
+	for owner_name in portals:
+		var pair: Array = portals[owner_name]
+		if pair[0].is_empty() or pair[1].is_empty():
+			continue
+		for i in 2:
+			var pt: Dictionary = pair[i]
+			if pt == skip:
+				continue
+			var n: Vector3 = pt["normal"]
+			var probe := center
+			if n.y > 0.7:
+				probe = feet
+			elif n.y < -0.7:
+				probe = head_pos
+			var rel: Vector3 = probe - pt["pos"]
+			var d := rel.dot(n)
+			var lat := rel - n * d
+			var tall := absf(n.y) < 0.7
+			var ok_lat := (Vector2(lat.x, lat.z).length() < 0.55 and absf(lat.y) < 0.95) if tall else lat.length() < 0.6
+			if ok_lat and d < 0.5 and d > -0.7 and vel.dot(n) < 0.5:
+				return {"owner": owner_name, "from": pt, "to": pair[1 - i]}
+	return {}
+
+func clear_portals(aname: String = "") -> void:
+	for k in portals.keys():
+		if aname != "" and k != aname:
+			continue
+		for pt in portals[k]:
+			if pt.has("node") and is_instance_valid(pt["node"]):
+				pt["node"].queue_free()
+		portals.erase(k)
+
+## An entity went through `owner_name`'s portals; telefrags whoever stands at the exit.
+func request_portal_used(ename: String, owner_name: String, exit_pos: Vector3) -> void:
+	if multiplayer.is_server():
+		_server_portal_used(ename, owner_name, exit_pos)
+	else:
+		srv_portal_used.rpc_id(1, ename, owner_name, exit_pos)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_portal_used(ename: String, owner_name: String, exit_pos: Vector3) -> void:
+	if multiplayer.is_server() and _sender_owns(ename):
+		_server_portal_used(ename, owner_name, exit_pos)
+
+func _server_portal_used(ename: String, owner_name: String, exit_pos: Vector3) -> void:
+	_portal_used[ename] = [owner_name, _clock]
+	_portal_transit.erase(ename)
+	for e in get_entities():
+		var en := String(e.name)
+		if not e.alive or en == ename or en == owner_name:
+			continue
+		if (e.global_position + Vector3(0, 0.9, 0)).distance_to(exit_pos) < 1.1:
+			server_damage(en, 999.0, owner_name, false, false, "Portal Gun (Telefrag)")
+
+## Portal gun hit on a player: they're pulled into the portal and come out of the other one
+## (if both are open). Getting pulled, walking or falling into a portal puts you "in transit"
+## for PORTAL_TRANSIT seconds; if the portal owner moves either portal while you're inside,
+## you're cut in half.
+const PORTAL_TRANSIT := 0.6
+## Host: entity name -> [portal owner, clock when the transit window closes]
+var _portal_transit := {}
+
+func request_portal_pull(tname: String, aname: String, clicked: int) -> void:
+	if multiplayer.is_server():
+		_server_portal_pull(tname, aname, clicked)
+	else:
+		srv_portal_pull.rpc_id(1, tname, aname, clicked)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_portal_pull(tname: String, aname: String, clicked: int) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_server_portal_pull(tname, aname, clampi(clicked, 0, 1))
+
+func _server_portal_pull(tname: String, aname: String, clicked: int) -> void:
+	var t := get_entity(tname)
+	var a := get_entity(aname)
+	if t == null or a == null or not t.alive or not a.alive or a.weapon().behavior != "portal" or tname == aname:
+		return
+	var pair: Array = portals.get(aname, [{}, {}])
+	if pair[1 - clicked].is_empty() or in_transit(tname) != "":
+		return
+	_portal_transit[tname] = [aname, _clock + PORTAL_TRANSIT + 0.3]
+	_portal_used[tname] = [aname, _clock]
+	_all(&"cl_portal_pull", [tname, aname, 1 - clicked])
+
+@rpc("authority", "call_local", "reliable")
+func cl_portal_pull(tname: String, aname: String, exit_idx: int) -> void:
+	var t := get_entity(tname)
+	if t:
+		t.portal_pull(aname, exit_idx)
+
+## Someone stepped / fell into a portal (their own client reports it).
+func request_portal_enter(ename: String, owner_name: String) -> void:
+	if multiplayer.is_server():
+		_portal_transit[ename] = [owner_name, _clock + PORTAL_TRANSIT + 0.3]
+	else:
+		srv_portal_enter.rpc_id(1, ename, owner_name)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_portal_enter(ename: String, owner_name: String) -> void:
+	if multiplayer.is_server() and _sender_owns(ename):
+		_portal_transit[ename] = [owner_name, _clock + PORTAL_TRANSIT + 0.3]
+
+## Host: whose portals `ename` is inside right now ("" if none).
+func in_transit(ename: String) -> String:
+	var rec: Array = _portal_transit.get(ename, ["", -1.0])
+	return rec[0] if _clock <= float(rec[1]) else ""
+
+## Host: `aname` is moving one of their portals: anyone inside their portals is cut in half.
+func _portal_bisect(aname: String) -> void:
+	for en in _portal_transit.keys():
+		if in_transit(en) != aname:
+			continue
+		_portal_transit.erase(en)
+		var e := get_entity(en)
+		if e == null or not e.alive:
+			continue
+		_all(&"cl_bisect", [e.global_position + Vector3(0, 0.6, 0)])
+		server_damage(en, 999.0, aname, false, false, "Portal Gun (Cut in Half)")
+
+@rpc("authority", "call_local", "reliable")
+func cl_bisect(pos: Vector3) -> void:
+	for i in 8:
+		fx_impact(pos + Vector3(randf_range(-0.3, 0.3), randf_range(-0.1, 0.5), randf_range(-0.3, 0.3)), Color(0.65, 0.0, 0.0))
+	fx_beam(pos + Vector3(-0.8, 0, 0), pos + Vector3(0.8, 0, 0), Color(1, 1, 1), 0.04, 0.3)
+	fx_beam(pos + Vector3(0, 0, -0.8), pos + Vector3(0, 0, 0.8), Color(1, 1, 1), 0.04, 0.3)
+	Sfx.play(self, "saber", pos, 0.5, false, 2.0)
+
+## Fall damage. A fall that starts in someone's portal counts as their kill.
+func request_fall(ename: String, dmg: float) -> void:
+	if multiplayer.is_server():
+		_server_fall(ename, dmg)
+	else:
+		srv_fall.rpc_id(1, ename, dmg)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_fall(ename: String, dmg: float) -> void:
+	if multiplayer.is_server() and _sender_owns(ename):
+		_server_fall(ename, clampf(dmg, 0.0, 400.0))
+
+func _server_fall(ename: String, dmg: float) -> void:
+	var by := ename
+	var label := "Fall"
+	var rec: Array = _portal_used.get(ename, ["", -100.0])
+	if rec[0] != "" and rec[0] != ename and _clock - float(rec[1]) < 8.0:
+		by = rec[0]
+		label = "Portal Gun"
+	server_damage(ename, dmg, by, false, false, label)
+
+# ---------------------------------------------------------------- lancer / lightsaber
+
+## Remote FX + state for right-mouse specials: saw | block_on | block_off
+func request_alt(aname: String, what: String) -> void:
+	if multiplayer.is_server():
+		_all(&"cl_alt", [aname, what])
+	else:
+		srv_alt.rpc_id(1, aname, what)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_alt(aname: String, what: String) -> void:
+	if multiplayer.is_server() and _sender_owns(aname):
+		_all(&"cl_alt", [aname, what])
+
+@rpc("authority", "call_local", "reliable")
+func cl_alt(aname: String, what: String) -> void:
+	var a := get_entity(aname)
+	if a:
+		a.on_alt(what)
+
+func server_beam(a: Vector3, b: Vector3, col: Color) -> void:
+	_all(&"cl_beam", [a, b, col])
+
+@rpc("authority", "call_local", "unreliable")
+func cl_beam(a: Vector3, b: Vector3, col: Color) -> void:
+	fx_beam(a, b, col)
 
 ## Gravity gun: action = grab | drop | launch | punt
 func request_gravity(action: String, aname: String, index: int, dir: Vector3) -> void:
@@ -600,6 +915,7 @@ func cl_knockback(tname: String, vel: Vector3) -> void:
 func server_explosion(pos: Vector3, dmg: float, radius: float, aname: String, label: String = "", fx: bool = true, color: Color = Color(1.0, 0.55, 0.15)) -> void:
 	if fx:
 		_all(&"cl_explosion", [pos, radius, color])
+	_in_explosion = true
 	for e in get_entities():
 		if not e.alive:
 			continue
@@ -608,7 +924,14 @@ func server_explosion(pos: Vector3, dmg: float, radius: float, aname: String, la
 			var amount := dmg * lerpf(1.0, 0.25, d / radius)
 			if String(e.name) == aname:
 				amount *= 0.5
+			# blast push (rocket jumps: your own rockets throw you hardest, for less damage)
+			var push: Vector3 = ((e.global_position + Vector3(0, 0.9, 0)) - pos).normalized() * (1.0 - d / radius) * 11.0
+			if String(e.name) == aname:
+				push *= 1.4
+			if push.length() > 0.5:
+				_all(&"cl_knockback", [String(e.name), push + Vector3.UP * push.length() * 0.3])
 			server_damage(String(e.name), amount, aname, false, false, label)
+	_in_explosion = false
 	for p in props.props:
 		var d: float = p.global_position.distance_to(pos)
 		if d < radius and d > 0.01:
@@ -629,6 +952,15 @@ func server_damage(tname: String, dmg: float, aname: String, melee: bool, headsh
 	var a := get_entity(aname)
 	if t == null or not t.alive:
 		return
+	# lightsaber block: shots and swings from the front just spark off the blade (explosions,
+	# telefrags and falls still hurt)
+	if t.blocking and a and a != t and not _in_explosion and not label.begins_with("Portal"):
+		var to: Vector3 = a.global_position - t.global_position
+		var fwd: Vector3 = -t.global_transform.basis.z
+		if Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z)) < deg_to_rad(75) and absf(Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z))) < deg_to_rad(75):
+			_all(&"cl_impact", [t.global_position + Vector3(0, 1.2, 0) - t.global_transform.basis.z * 0.6, Color(0.4, 0.9, 1.0)])
+			_all(&"cl_alt", [String(t.name), "deflect"])
+			return
 	t.last_hurt = _clock
 	if t.is_bot and a and a != t and (t.bot_target == null or not is_instance_valid(t.bot_target)):
 		t.bot_target = a
@@ -755,7 +1087,7 @@ func cl_death(vname: String, kname: String, wname: String, headshot: bool, humil
 		if humiliation:
 			hud.banner("HUMILIATION! %s DEMOTED" % v.display_name.to_upper())
 		elif not match_over:
-			hud.banner("+1  %s" % Weapons.get_weapon(k.level).display_name.to_upper())
+			hud.banner("+1 KILL")
 
 @rpc("authority", "call_local", "reliable")
 func cl_respawn(ename: String, pos: Vector3) -> void:
@@ -778,6 +1110,8 @@ func cl_match_over(winner_name: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func cl_match_reset() -> void:
 	match_over = false
+	match_time = 0.0
+	clear_portals()
 	hud.center_message("NEW MATCH", 2.0)
 
 @rpc("authority", "call_local", "reliable")
@@ -812,6 +1146,28 @@ func fx_tracer(a: Vector3, b: Vector3, col: Color, thick: bool) -> void:
 	mi.look_at_from_position(a + dir * minf(length, 6.0) * 0.5, b, up)
 	var tw := mi.create_tween()
 	tw.tween_property(mi, "global_position", b - dir * minf(length, 6.0) * 0.5, clampf(length / 250.0, 0.02, 0.15))
+	tw.tween_callback(mi.queue_free)
+
+## A straight line that hangs for a moment and fades (BFG tendrils, beams).
+func fx_beam(a: Vector3, b: Vector3, col: Color, width: float = 0.05, life: float = 0.25) -> void:
+	var length := a.distance_to(b)
+	if length < 0.05:
+		return
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(width, width, length)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_color = Color(col.r, col.g, col.b, 0.9)
+	bm.material = m
+	mi.mesh = bm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fx_root.add_child(mi)
+	var up := Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT
+	mi.look_at_from_position((a + b) * 0.5, b, up)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "transparency", 1.0, life)
 	tw.tween_callback(mi.queue_free)
 
 ## Muzzle flash sprite + light at the barrel. In first person it's drawn in the view-model world.

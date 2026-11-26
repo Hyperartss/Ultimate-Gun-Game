@@ -7,11 +7,15 @@ var root: Control
 var crosshair: Control
 var hp_label: Label
 var hp_fill: ColorRect
+var hp_bg: ColorRect
+## The held weapon's own game HUD (Halo, Doom, Minecraft, ...).
+var game_hud: GameHud
 var weapon_label: Label
 var ammo_label: Label
 var level_label: Label
 var next_label: Label
 var extra_label: Label
+var nade_label: Label
 var leader_label: Label
 var feed: VBoxContainer
 var center_label: Label
@@ -25,6 +29,89 @@ var board_grid: GridContainer
 var board_t := 0.0
 var pause_panel: PanelContainer
 var paused := false
+var ladder: LadderStrip
+var source_label: Label
+var charge_bar: ChargeBar
+var scope: ScopeOverlay
+# weapon-unlock card (Corridor's Ultimate Gun Game style: every kill hands you the next weapon)
+var card: Control
+var card_title: Label
+var card_game: Label
+var card_level: Label
+var card_t := 0.0
+var _seen_level := -1
+
+## Top-centre gun game ladder: one pip per weapon, done = gold, current = big, next ones dim.
+class LadderStrip extends Control:
+	var count := 1
+	var current := 0
+	var leader := -1
+	var pulse := 0.0
+	func _draw() -> void:
+		var pip := 22.0
+		var gap := 6.0
+		var w := count * pip + (count - 1) * gap
+		var x0 := (size.x - w) * 0.5
+		var font := get_theme_default_font()
+		for i in count:
+			var r := Rect2(x0 + i * (pip + gap), 10, pip, pip)
+			var col := Color(0.12, 0.13, 0.16, 0.8)
+			if i < current:
+				col = Color(1.0, 0.72, 0.18, 0.95)
+			elif i == current:
+				var g := 1.0 + sin(pulse * 6.0) * 0.1
+				r = r.grow(5.0 * g)
+				col = Color(1, 1, 1, 0.95)
+			draw_rect(Rect2(r.position + Vector2(2, 2), r.size), Color(0, 0, 0, 0.5))
+			draw_rect(r, col)
+			if i == count - 1:
+				draw_rect(r.grow(1), Color(1.0, 0.3, 0.2), false, 2.0)
+			if i == current:
+				var t := str(i + 1)
+				var ts := font.get_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, 18)
+				draw_string(font, r.position + Vector2((r.size.x - ts.x) * 0.5, r.size.y * 0.5 + 6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.05, 0.05, 0.08))
+			if i == leader and leader != current:
+				draw_rect(Rect2(r.position + Vector2(0, r.size.y + 3), Vector2(r.size.x, 3)), Color(1, 0.35, 0.3))
+
+## Sniper scope: black surround, thin crosshair (AWP).
+class ScopeOverlay extends Control:
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := size.y * 0.46
+		var black := Color(0, 0, 0, 1)
+		draw_rect(Rect2(0, 0, c.x - r, size.y), black)
+		draw_rect(Rect2(c.x + r, 0, size.x - c.x - r, size.y), black)
+		var pts := PackedVector2Array()
+		for i in 65:
+			var a := TAU * i / 64.0
+			pts.append(c + Vector2(cos(a), sin(a)) * r)
+		# the corners of the square around the lens
+		for q in 4:
+			var poly := PackedVector2Array()
+			var a0 := q * PI * 0.5
+			var corner := c + Vector2(cos(a0 + PI * 0.25), sin(a0 + PI * 0.25)) * r * 1.5
+			for i in 17:
+				var a := a0 + PI * 0.5 * i / 16.0
+				poly.append(c + Vector2(cos(a), sin(a)) * r)
+			poly.append(c + Vector2(cos(a0 + PI * 0.5), sin(a0 + PI * 0.5)) * r * 1.42)
+			poly.append(corner)
+			poly.append(c + Vector2(cos(a0), sin(a0)) * r * 1.42)
+			draw_colored_polygon(poly, black)
+		draw_polyline(pts, black, 4.0)
+		draw_line(Vector2(c.x - r, c.y), Vector2(c.x + r, c.y), black, 1.5)
+		draw_line(Vector2(c.x, c.y - r), Vector2(c.x, c.y + r), black, 1.5)
+
+## Charge / draw / spin-up meter under the crosshair.
+class ChargeBar extends Control:
+	var frac := 0.0
+	var col := Color(0.4, 0.9, 1.0)
+	func _draw() -> void:
+		if frac <= 0.001:
+			return
+		var c := size * 0.5 + Vector2(0, 46)
+		var r := Rect2(c - Vector2(60, 4), Vector2(120, 8))
+		draw_rect(r.grow(2), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(r.position, Vector2(r.size.x * frac, r.size.y)), col if frac < 0.999 else Color(1, 1, 1))
 
 class Crosshair extends Control:
 	var gap := 6.0
@@ -94,7 +181,7 @@ func _ready() -> void:
 	# bottom-left: health
 	hp_label = _label(26, HORIZONTAL_ALIGNMENT_LEFT)
 	_place(hp_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -96), Vector2(300, 34))
-	var hp_bg := ColorRect.new()
+	hp_bg = ColorRect.new()
 	hp_bg.color = Color(0, 0, 0, 0.55)
 	_place(hp_bg, Control.PRESET_BOTTOM_LEFT, Vector2(32, -58), Vector2(260, 16))
 	root.add_child(hp_bg)
@@ -103,17 +190,27 @@ func _ready() -> void:
 	_place(hp_fill, Control.PRESET_BOTTOM_LEFT, Vector2(34, -56), Vector2(256, 12))
 	root.add_child(hp_fill)
 
-	# bottom-right: weapon block
-	level_label = _label(22, HORIZONTAL_ALIGNMENT_RIGHT, Color(1, 0.8, 0.3))
-	_place(level_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -190), Vector2(530, 30))
-	weapon_label = _label(30, HORIZONTAL_ALIGNMENT_RIGHT)
-	_place(weapon_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -160), Vector2(530, 40))
+	# the game's own HUD skin for the held weapon, under everything else
+	game_hud = GameHud.new()
+	game_hud.world = world
+	game_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(game_hud)
+	# top centre, under the ladder strip: which gun you're on and where it's from (Corridor style)
+	level_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER, Color(1, 0.8, 0.3))
+	_place(level_label, Control.PRESET_CENTER_TOP, Vector2(-400, 58), Vector2(800, 24))
+	weapon_label = _label(30, HORIZONTAL_ALIGNMENT_CENTER)
+	_place(weapon_label, Control.PRESET_CENTER_TOP, Vector2(-400, 80), Vector2(800, 38))
+	next_label = _label(16, HORIZONTAL_ALIGNMENT_CENTER, Color(0.75, 0.75, 0.8))
+	_place(next_label, Control.PRESET_CENTER_TOP, Vector2(-400, 140), Vector2(800, 22))
+	# bottom-right: plain ammo readout (only for weapons whose game skin doesn't draw its own)
 	ammo_label = _label(44, HORIZONTAL_ALIGNMENT_RIGHT)
-	_place(ammo_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -120), Vector2(530, 56))
-	extra_label = _label(20, HORIZONTAL_ALIGNMENT_RIGHT, Color(0.6, 0.85, 1.0))
-	_place(extra_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -66), Vector2(530, 28))
-	next_label = _label(18, HORIZONTAL_ALIGNMENT_RIGHT, Color(0.75, 0.75, 0.8))
-	_place(next_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -38), Vector2(530, 26))
+	_place(ammo_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -96), Vector2(530, 56))
+	# offhand grenade (G) + flashlight (F)
+	nade_label = _label(20, HORIZONTAL_ALIGNMENT_RIGHT)
+	_place(nade_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -132), Vector2(530, 28))
+	extra_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER, Color(0.6, 0.85, 1.0))
+	_place(extra_label, Control.PRESET_CENTER_BOTTOM, Vector2(-500, -150), Vector2(1000, 26))
 
 	leader_label = _label(20, HORIZONTAL_ALIGNMENT_LEFT, Color(0.85, 0.85, 0.9))
 	_place(leader_label, Control.PRESET_TOP_LEFT, Vector2(28, 20), Vector2(700, 30))
@@ -130,8 +227,69 @@ func _ready() -> void:
 	banner_label = _label(28, HORIZONTAL_ALIGNMENT_CENTER, Color(1, 0.85, 0.2))
 	_place(banner_label, Control.PRESET_CENTER, Vector2(-500, 90), Vector2(1000, 40))
 
+	ladder = LadderStrip.new()
+	ladder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(ladder, Control.PRESET_CENTER_TOP, Vector2(-600, 6), Vector2(1200, 50))
+	root.add_child(ladder)
+	source_label = _label(16, HORIZONTAL_ALIGNMENT_CENTER, Color(0.65, 0.8, 1.0))
+	_place(source_label, Control.PRESET_CENTER_TOP, Vector2(-400, 116), Vector2(800, 22))
+	scope = ScopeOverlay.new()
+	scope.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scope.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scope.visible = false
+	root.add_child(scope)
+	root.move_child(scope, 0)
+	charge_bar = ChargeBar.new()
+	charge_bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	charge_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(charge_bar)
+	_build_card()
 	_build_board()
 	_build_pause()
+
+func _build_card() -> void:
+	card = Control.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(card, Control.PRESET_CENTER, Vector2(-450, 110), Vector2(900, 150))
+	root.add_child(card)
+	var bar := ColorRect.new()
+	bar.color = Color(0.03, 0.03, 0.05, 0.78)
+	bar.position = Vector2(0, 10)
+	bar.size = Vector2(900, 128)
+	card.add_child(bar)
+	var stripe := ColorRect.new()
+	stripe.color = Color(1.0, 0.65, 0.15)
+	stripe.position = Vector2(0, 10)
+	stripe.size = Vector2(900, 4)
+	card.add_child(stripe)
+	card_level = _label(20, HORIZONTAL_ALIGNMENT_CENTER, Color(1.0, 0.72, 0.25))
+	card_level.reparent(card)
+	card_level.position = Vector2(0, 20)
+	card_level.size = Vector2(900, 28)
+	card_title = _label(54, HORIZONTAL_ALIGNMENT_CENTER, Color.WHITE)
+	card_title.reparent(card)
+	card_title.position = Vector2(0, 44)
+	card_title.size = Vector2(900, 64)
+	card_game = _label(20, HORIZONTAL_ALIGNMENT_CENTER, Color(0.6, 0.8, 1.0))
+	card_game.reparent(card)
+	card_game.position = Vector2(0, 106)
+	card_game.size = Vector2(900, 28)
+	card.visible = false
+
+## Big "NEW WEAPON" card. Called whenever the local player's level changes.
+func show_unlock(w: WeaponData, level: int, demoted: bool) -> void:
+	card_level.text = ("DEMOTED  -  GUN %d / %d" if demoted else "GUN %d / %d") % [level + 1, Weapons.count()]
+	if level == Weapons.count() - 1 and not demoted:
+		card_level.text = "FINAL WEAPON  -  ONE KILL TO WIN"
+	card_title.text = w.display_name.to_upper()
+	card_game.text = ("from  " + w.source_game.to_upper()) if w.source_game != "" else ""
+	card_t = 2.6
+	card.visible = true
+	card.modulate.a = 1.0
+	card.scale = Vector2(1.25, 1.25)
+	card.pivot_offset = Vector2(450, 75)
+	if world.local_player and not demoted:
+		Sfx.play(world, "levelup", world.local_player.global_position, 1.0, true, -4.0)
 
 func _label(size: int, align := HORIZONTAL_ALIGNMENT_LEFT, col := Color.WHITE) -> Label:
 	var l := Label.new()
@@ -286,8 +444,14 @@ func _process(delta: float) -> void:
 
 	var p: Node = world.local_player
 	var has_p := p != null and is_instance_valid(p)
-	for n in [hp_label, weapon_label, ammo_label, level_label, next_label, extra_label]:
+	for n in [hp_label, weapon_label, ammo_label, level_label, next_label, extra_label, source_label, ladder, nade_label]:
 		n.visible = has_p
+	card_t -= delta
+	if card.visible:
+		card.scale = card.scale.lerp(Vector2.ONE, minf(1.0, delta * 14.0))
+		card.modulate.a = clampf(card_t / 0.4, 0.0, 1.0)
+		card.visible = card_t > 0.0
+	ladder.pulse += delta
 	var low_hp := 0.0
 	if has_p:
 		var w: WeaponData = p.weapon()
@@ -297,7 +461,35 @@ func _process(delta: float) -> void:
 		hp_fill.color = Color(0.3, 0.9, 0.35) if p.health > 40 else Color(0.95, 0.3, 0.2)
 		low_hp = clampf((50.0 - p.health) / 50.0, 0.0, 1.0) * 0.25 if p.alive else 0.0
 		weapon_label.text = w.display_name.to_upper()
+		source_label.text = w.source_game.to_upper()
+		game_hud.p = p
+		game_hud.world = world
+		game_hud.style = GameHud.style_for(w)
+		var own := game_hud.owns_readout()
+		hp_label.visible = not own
+		hp_bg.visible = not own
+		hp_fill.visible = not own
 		extra_label.text = ""
+		var plasma: bool = p.grenade_kind == "plasma"
+		nade_label.text = "%s%s  %s  [G]" % ["[F] LIGHT   " if p.flashlight_on else "", "PLASMA" if plasma else "FRAG",
+			"▮".repeat(p.grenades) + "·".repeat(maxi(0, p.GRENADE_MAX - p.grenades))]
+		nade_label.add_theme_color_override("font_color", Color(0.45, 0.75, 1.0) if plasma else Color(0.6, 0.9, 0.45))
+		nade_label.visible = p.alive
+		if p.level != _seen_level:
+			if _seen_level >= 0 and not world.match_over:
+				show_unlock(w, p.level, p.level < _seen_level)
+			_seen_level = p.level
+		ladder.count = n
+		ladder.current = p.level
+		var lead := -1
+		for e in world.get_entities():
+			if e != p and e.level > lead:
+				lead = e.level
+		ladder.leader = lead
+		ladder.queue_redraw()
+		scope.visible = w.scoped and p.alive and p.ads_blend > 0.85
+		charge_bar.frac = p.charge_frac() if p.alive else 0.0
+		charge_bar.queue_redraw()
 		match w.behavior:
 			"melee":
 				ammo_label.text = "MELEE"
@@ -305,24 +497,47 @@ func _process(delta: float) -> void:
 					extra_label.text = "BATTERY %d%%" % ceili(p.battery)
 			"grenade":
 				ammo_label.text = "x%d" % p.grenades
-				extra_label.text = "LMB throw"
+				extra_label.text = "G throw"
 			"gravity":
 				ammo_label.text = "HOLDING" if p.grav_holding else "READY"
 				extra_label.text = "LMB punt / launch    RMB pick up / drop"
+			"portal":
+				var mine: Array = world.portals.get(String(p.name), [{}, {}])
+				ammo_label.text = ("BLUE " if not mine[0].is_empty() else "blue ") + ("ORANGE" if not mine[1].is_empty() else "orange")
+				extra_label.text = "LMB blue  RMB orange  -  zap a player to pull them through, then move a portal to cut them in half"
+			"charge":
+				if w.min_charge > 0.0:
+					ammo_label.text = "DRAW %d%%" % int(p.charge_frac() * 100.0) if p.charging else "READY"
+					extra_label.text = "hold LMB to draw, release to shoot"
+				else:
+					ammo_label.text = "CHARGE %d%%" % int(p.charge_frac() * 100.0) if p.charging else "READY"
+					extra_label.text = "tap to shoot, hold to charge"
 			_:
-				if p.reload_t > 0.0:
+				if w.magazine <= 0:
+					ammo_label.text = "READY" if p.fire_cd <= 0.0 else "..."
+				elif p.reload_t > 0.0:
 					ammo_label.text = "RELOADING"
 				else:
 					ammo_label.text = "%d / %d" % [p.ammo, w.magazine]
 				if w.behavior == "needler":
 					extra_label.text = "%d needles = supercombine" % w.supercombine_count
+				elif w.alt_attack == "chainsaw":
+					extra_label.text = "RMB chainsaw"
+		if w.alt_attack == "block":
+			extra_label.text = "BLOCKING" if p.blocking else "RMB block"
+		if w.sword_beam:
+			extra_label.text = "full health: sword beam"
 		level_label.text = "GUN %d / %d" % [p.level + 1, n]
 		if p.level + 1 < n:
 			next_label.text = "NEXT: %s" % Weapons.get_weapon(p.level + 1).display_name.to_upper()
 		else:
 			next_label.text = "FINAL WEAPON — GET A KILL TO WIN"
+		ammo_label.visible = not game_hud.owns_readout()
+		# difficulty ramp readout next to the gun count
+		if Game.difficulty_ramp and world.heat > 0.05:
+			level_label.text += "     THREAT %s" % "▮".repeat(1 + int(world.heat * 4.99))
 		crosshair.show_cross = p.alive and p.ads_blend < 0.5
-		crosshair.dot_only = w.behavior == "melee" or w.behavior == "grenade"
+		crosshair.dot_only = w.behavior in ["melee", "grenade", "portal"]
 		crosshair.locked = (w.behavior == "needler" or w.lunge_range > 0.0) and p.alive and p._lock_target(40.0 if w.behavior == "needler" else w.lunge_range, 10.0) != null
 		var spread := w.spread * (1.0 + Vector2(p.velocity.x, p.velocity.z).length() / 10.0)
 		crosshair.gap = clampf(4.0 + spread * 4.0, 4.0, 40.0)

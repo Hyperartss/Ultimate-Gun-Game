@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_sdd01"]
+[ext_resource type="PackedScene" path="res://weapons/models/golden_gun_view.tscn" id="2_c7tvk"]
+[ext_resource type="PackedScene" path="res://weapons/models/golden_gun_world.tscn" id="3_mgvc7"]
+
+[resource]
+script = ExtResource("1_sdd01")
+display_name = "Golden Gun"
+view_model = ExtResource("2_c7tvk")
+world_model = ExtResource("3_mgvc7")
+hold_style = "pistol"
+source_game = "GoldenEye 007"
+damage = 999.0
+fire_rate = 2.0
+spread = 0.4
+magazine = 1
+reload_time = 1.6
+recoil = 2.5
+zoom_fov = 50.0
+sound_pitch = 0.75
+tracer_color = Color(1, 0.85, 0.3, 1)
+bot_range = 20.0

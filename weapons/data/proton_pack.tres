@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_cp3h8"]
+[ext_resource type="PackedScene" path="res://weapons/models/proton_pack_view.tscn" id="2_eoaat"]
+[ext_resource type="PackedScene" path="res://weapons/models/proton_pack_world.tscn" id="3_w0xrc"]
+
+[resource]
+script = ExtResource("1_cp3h8")
+display_name = "Proton Pack"
+view_model = ExtResource("2_eoaat")
+world_model = ExtResource("3_w0xrc")
+hold_style = "heavy"
+source_game = "Ghostbusters"
+damage = 7.0
+fire_rate = 22.0
+automatic = true
+spread = 1.2
+magazine = 150
+reload_time = 3.0
+max_range = 22.0
+recoil = 0.1
+can_aim = false
+fallback_sound = "laser"
+sound_pitch = 0.5
+tracer_color = Color(1, 0.55, 0.15, 1)
+bot_range = 16.0

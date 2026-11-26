@@ -16,10 +16,12 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 | Shift | Sprint |
 | Ctrl / C | Crouch |
 | Space | Jump |
-| LMB | Fire / attack / gravity-gun punt / throw grenade |
-| RMB | Aim down sights / gravity-gun pick up and drop |
+| LMB | Fire / attack / gravity-gun punt / blue portal. Hold to charge (Mega Buster) or draw (bow) |
+| RMB | Aim down sights / gravity-gun pick up and drop / Lancer chainsaw / orange portal / lightsaber block |
 | R | Reload |
-| V / F | Quick melee (a bash kill with the final weapon *demotes* the victim) |
+| V | Quick melee (a bash kill with the final weapon *demotes* the victim) |
+| G | Throw your grenade (any weapon, 2 carried, they regenerate) |
+| F | Flashlight on / off |
 | Tab | Scoreboard |
 | Esc | Pause (mouse sensitivity, FOV, leave) |
 
@@ -102,26 +104,136 @@ Each weapon's settings are saved to `weapons/anim/<weapon>.tres` (a `WeaponAnimP
 
 Each weapon has a `WeaponData` `.tres` in `weapons/data`, with a `behavior` field and gameplay stats. All of them work like the original games:
 
+The ladder follows Corridor Digital's *Ultimate Gun Game*: real guns first, then weapons from across fiction, ending in a melee duel (lightsaber).
+
 | # | Weapon | Source | How it works |
 |---|---|---|---|
 | 1 | Pistol | Retro pack | Semi-auto hitscan, ADS |
 | 2 | SMG | Retro pack | Full-auto hitscan, ADS |
 | 3 | Pump Shotgun | Retro pack | 9 pellets, shell-by-shell reload you can interrupt by firing |
 | 4 | Assault Rifle | Retro pack | Full-auto, ADS zoom |
-| 5 | **Needler** | Halo | Fires homing pink needles that track a locked target (the crosshair changes when locked). **7 needles stuck in one target within 2.5s → supercombine explosion.** Shots are projectiles, not hitscan. |
-| 6 | **Gravity Gun** | Half-Life 2 | **RMB** pulls a physics prop to you and holds it; RMB again drops it. **LMB** launches the held prop, or punts a nearby prop or player. Launched props kill on impact and the thrower gets the kill. Explosive barrels blow up when they hit something. It does no damage on its own. |
-| 7 | **Frag Grenade** | Halo | Thrown in an arc. It bounces, and its fuse starts on first impact. You carry 2, and they regenerate. |
-| 8 | **Plasma Grenade** | Halo | Sticks to players and walls, then detonates after a fuse. Sticking someone credits you with the kill. |
-| 9 | **Crowbar** | Half-Life | Fast melee swing |
-| 10 | **Energy Sword** | Halo | One-hit kill with a **lunge** of about 6 m toward a target in front of you. Each lunge drains **battery (10%)**. At 0% battery it can no longer lunge, but still swings at short range. |
+| 5 | **Zapper** | Duck Hunt | 3 shots, then reload. |
+| 6 | **AWP** | Counter-Strike | Bolt-action sniper. RMB scopes in; hip-fire is wild. |
+| 7 | **Golden Gun** | GoldenEye 007 | One bullet, one kill, then a reload. |
+| 8 | **Super Shotgun** | Doom | Double barrel, 20 pellets, 2 shots per reload. |
+| 9 | **M41A Pulse Rifle** | Aliens | 99-round full-auto with the red LED counter. |
+| 10 | **Lancer** | Gears of War | Full-auto rifle. **RMB revs the chainsaw bayonet.** |
+| 11 | **Ray Gun** | Call of Duty: Zombies | Green bolts that splash on impact. |
+| 12 | **DL-44 Blaster** | Star Wars | Fast red blaster bolts. |
+| 13 | **Mega Buster** | Mega Man | Tap for lemon shots, **hold to charge** a piercing shot. |
+| 14 | **Needler** | Halo | Homing needles; 7 in one target = supercombine. |
+| 15 | **Railgun** | Quake III Arena | One-shot hitscan slug, slow to cycle, perfect accuracy when zoomed. |
+| 16 | **Bow** | Minecraft | **Hold to draw, release.** Arrows drop. |
+| 17 | **Fire Flower** | Super Mario Bros. | Fireballs bounce along the floor. |
+| 18 | **Elder Wand** | Harry Potter | Avada Kedavra: slow, one-hit green curse. |
+| 19 | **Proton Pack** | Ghostbusters | Short-range continuous stream; vents (reloads) when the pack overheats. |
+| 20 | **Gravity Gun** | Half-Life 2 | RMB grabs props, LMB launches or punts. |
+| 21 | **Portal Gun** | Portal | LMB blue / RMB orange. Zap a player to pull them through; move a portal while someone is inside to cut them in half. |
+| 22 | **Flak Cannon** | Unreal Tournament | 9 shards that ricochet off walls. |
+| 23 | **Rocket Launcher** | Quake | Splash damage and knockback; rocket-jump off your own blasts. |
+| 24 | **Noisy Cricket** | Men in Black | Tiny gun, huge blast, and it throws *you* backwards every shot. |
+| 25 | **BFG 9000** | Doom | Spins up, slow ball zaps nearby players, big blast plus tracers. |
+| 26 | **Crowbar** | Half-Life | Fast diagonal chops. |
+| 27 | **Fork** | Corridor Digital | The "forkstab": quick one-hit stabs. |
+| 28 | **Buster Sword** | Final Fantasy VII | Slow, wide one-hit sweeps with long reach. |
+| 29 | **Master Sword** | The Legend of Zelda | Two hits; sword beam at full health. |
+| 30 | **Energy Sword** | Halo | One-hit kill with a ~6 m lunge. |
+| 31 | **Lightsaber** | Star Wars | One-hit kill. **Hold RMB to block** shots and swings from the front. |
+
+Explosions now push players (rockets, grenades, the BFG, the Noisy Cricket), so rocket jumps work.
+
+### Grenades and flashlight
+
+Grenades are no longer rungs on the ladder. Every life you get a random kind, **Frag** (bounces, fuse starts on first impact) or **Plasma** (sticks to players and walls), and throw it with **G** whatever you're holding. You carry 2 and they come back every 4 seconds. The HUD shows the kind and count above the ammo. Bots throw them too, more often as the threat rises. A grenade kill counts as a kill. Their stats are still in `weapons/data/frag_grenade.tres` / `plasma_grenade.tres` (built from the same specs, just kept out of `order`).
+
+Everyone has a **flashlight** on the head (**F**). Other players see your beam; only your own casts shadows, to keep it cheap. Some bots spawn with theirs on.
+
+### Difficulty ramp
+
+With **Difficulty ramp** on (main menu, on by default) the bots sharpen up as the match goes on. The ramp follows whichever is further along: 6 minutes of play, or how far up the ladder the leader is. By the end, Easy bots play like Normal ones and Hard bots aim and react much faster. The "THREAT" pips next to the gun count show the current level. The tuning is in `player.gd` (`_skill_f`, `_sk`) and `world.gd` (`heat`, `RAMP_SECONDS`).
+
+Fall damage is on for everyone. Short drops are safe; you start taking damage at about 5 m.
+
+Weapons can be taken off the ladder without deleting them: remove the id from the `order` list in `tools/build_assets.gd` and rerun the builder.
+
+### Your weapon models and the auto PSX-ify
+
+The models in `myassets/weapons/new` replace the procedural placeholders. `tools/weapon_sources.gd` lists each one with its file, which way it points and how long it should be. When the builder runs, `tools/psx_bake.gd` turns each into one small mesh in `weapons/models/src/<id>.res`:
+
+- **Merge and orient:** everything goes into one mesh, with one surface per texture, rotated so the barrel points along -Z and scaled to a real-world length.
+- **Auto PSX-ify:** anything over 1,800 triangles (the AWP, BFG, Lancer, Ray Gun, Noisy Cricket, Proton Pack, Zapper, Pulse Rifle, Golden Gun) is decimated by vertex clustering. Vertices snap to a coarse 3D grid, and the grid gets coarser until the mesh fits the budget, which also gives the faceted PS1 look.
+- **Textures:** shrunk to 128 px (256 for the already low-poly models), cut to 15-bit colour, nearest filtering, no normal or roughness maps.
+
+The bakes are cached. Delete a `.res` (or call `WeaponSources.mesh(id, true)`) to redo one after changing its entry. Grip points and left-hand and muzzle positions are in `_fiction_items()` in `tools/build_assets.gd`. `tests/srcview.tscn -- --items --ids=awp,bfg` renders side, top and back views with the grip (yellow), left hand (green) and muzzle (cyan) marked.
+
+**Still procedural:**
+- **DL-44:** `blaster_pistol` is a first-person rip whose parts are spread out in depth, so it can't be used from other angles.
+- **Railgun:** the 580k-triangle, untextured `rail gun.fbx` turns into a grey lump at a PS1 budget.
+
+The Lightsaber uses the Phantom Menace hilt with the game's glowing blade. The Bow carries the Minecraft arrow. The Proton Pack uses only the wand, cut out of the full pack. The Fire Flower `.dae` would not import in Godot because of how Brawlbox writes it, so it was converted to `I_fireflower.obj`.
+
+### HUD
+
+- **Top centre:** the ladder strip (gold = done, white = current, red outline = final weapon, red tick = the leader), then the gun number, weapon name, the game it's from, and the next weapon.
+- **New weapon card:** every kill shows the next weapon's name and source game.
+- **Game skins:** the corner readouts switch to the held weapon's own game (`scripts/game_hud.gd`):
+  - Halo: shield bar, ammo ticks and motion tracker
+  - Doom: status bar with the Doomguy face
+  - Minecraft: hotbar, hearts and XP bar
+  - Zelda: hearts and rupees
+  - Mega Man: energy bars
+  - Super Mario Bros.: MARIO / WORLD / TIME row
+  - Half-Life: amber HEALTH, SUIT and AMMO boxes
+  - Counter-Strike: health / armor / ammo / money
+  - COD Zombies: tally marks and points
+  - GoldenEye: health arcs and bullet icons
+  - Gears of War: weapon box, active-reload bar and the Crimson Omen
+  - Portal: blue and orange bracket crosshair
+  - Star Wars: health / force dials
+  - Harry Potter: lightning-bolt health
+  - Duck Hunt: SHOT / HIT / SCORE boxes
+  - Aliens: red LED ammo counter and motion tracker
+  - Quake: big yellow numbers and a face plate
+  - Unreal Tournament: blue health and ammo boxes, killing-spree callouts
+  - Ghostbusters: pack heat gauge and PKE meter
+  - Men in Black: agent readout
+  - Final Fantasy VII: battle menu window with HP and LIMIT bars
+
+  The Retro guns and the Fork use the plain readout. To pick a skin yourself, set `WeaponData.hud_style`.
+- **Under the crosshair:** the charge meter (Mega Buster, bow, BFG spin-up, Lancer chainsaw).
+
+### Arms
+
+First-person arms use hand IK built around the elbow hinge measured from the rig's rest pose, so elbows only ever bend the way an elbow bends and the forearm shares the wrist's twist (no inside-out wrists). The shoulders sit below and just behind the eye, so the arms come up from the bottom of the screen. For long guns, the IK may slide a shoulder up to 35 cm toward a foregrip it can't reach; the stretch is off screen. To change that limit, set `max_shoulder_slide` in `weapon_model.gd`.
+
+### Melee animations
+
+Swords, the crowbar and the fork are animated by **poses**: where the fist is, which way the blade points and which way the back of the hand faces, in camera space (`_esword_poses`, `_crowbar_poses`, `_msword_poses`, `_saber_poses`, `_fork_poses` in `tools/build_assets.gd`). The builder turns those into first-person keys and into third-person keys around the character's melee hold, so both views swing the same way. Rotations between keys now blend along the shortest arc (`WeaponAnimProfile._slerp_euler`), so slashes sweep cleanly. To change a swing, edit its pose rows and rerun the builder, or tweak the result in the animation editor.
+
+### Hands and grips
+
+Every weapon model is built in one **canonical frame**: barrel along −Z, up is +Y, and the origin is the centre of the right fist on the main grip. Each model has these markers:
+
+- **`GripR`**: the main grip. Marker −Z is the direction the knuckles point, and +X is the direction the palm faces. Meta `curl` and `thumb` (0–1) set how closed the fingers are.
+- **`GripL`** (optional): the support hand, for example on a foregrip or pump. Without it, the left hand rests at the side.
+- **`Muzzle`**: where shots and flashes come from.
+
+`HandIK` (`scripts/hand_ik.gd`) solves both arms onto those markers every frame, then curls the fingers around the grip. It works for both rigs:
+
+- In **third person**, the character holds the weapon on the aim line according to `WeaponData.hold_style` (pistol, rifle, heavy, melee or throwable). The torso twists for two-handed holds.
+- In **first person**, IK views (`WeaponModel.ik_rig = "fparms"`) place the weapon at the `Holder` node, and the arms follow it.
+
+Because the hands always come from the markers, a weapon can't end up out of the hands and the fingers can't bend backwards. To fix a hold, move the marker (or the `"grip"` / `"left"` entries in `tools/build_assets.gd`), not the arm bones. The Retro pack guns keep their own authored first-person arm animations.
+
+Built-in animations for IK weapons (draw, fire, reload, swing, throw, chainsaw, charge, block) are keyframes stored on the scene (`default_keys` / `default_tp_keys`). The animation editor shows them and saves your changes on top.
 
 **Adding a weapon:**
 
-1. Make a `WeaponData` resource and set its `behavior` (gun, needler, gravity, grenade or melee).
-2. Point `view_model` and `world_model` at scenes that use `WeaponModel`.
-3. Add it to the ladder.
+1. Make a `WeaponData` resource and set its `behavior` (gun, needler, gravity, grenade, melee, projectile, charge or portal), `alt_attack` (none, chainsaw or block), `hold_style` and `source_game`.
+2. Point `view_model` and `world_model` at `WeaponModel` scenes that contain `GripR` / `GripL` / `Muzzle` markers. The easiest way is to add it to `_items()` / `_fiction_items()` and the specs list in `tools/build_assets.gd`, which builds both scenes for you.
+3. Add it to the ladder (the `order` list in the builder).
 
-`WeaponModel` maps logical actions (fire, reload, ads_in, draw, melee, and so on) to your AnimationPlayer's clip names through `anim_map`. A new weapon *type*, such as a portal gun, needs a new `behavior` in `player.gd`.
+The `projectile` and `charge` behaviors pick their shot with `projectile_kind`: buster, charged, fireball, arrow, beam or bfg. Each kind's speed, gravity, size and piercing are set in `KINDS` in `scripts/projectiles.gd`. A completely new weapon mechanic still needs code in `player.gd`.
 
 ## Animations
 
@@ -139,7 +251,9 @@ The first-person animations come from the Retro Weapons Pack's FP arms clips. Th
 - **Gravity gun pose**: there are no "holding object / pull / punt" upper-body clips.
 - **Melee bash with a gun in hand**: this uses `Melee_Hook` / `Punch_Jab` instead of a rifle-butt strike.
 - **Hit reactions by direction**: only `Hit_Chest` exists.
-- **First person, for the weapons the Retro pack doesn't cover**: the needler, gravity gun, frag and plasma grenades, crowbar and energy sword have no FP clips of their own. The needler borrows the SMG arm animations, and the gravity gun borrows the rifle's. The grenades, crowbar and sword use the arms pack's generic throw and melee clips.
+- **First person, for the weapons the Retro pack doesn't cover** (everything after the assault rifle): there are no FP arm clips. These weapons use the IK hold plus simple built-in keyframes (draw, fire kick, reload dip, swings, throw, chainsaw, charge, block). Real clips for reload hand movements, bow draw, Buster charge and lightsaber flourishes would look better.
+- **Third-person rifle holds**: there are still no two-handed idle, aim or reload clips. Holds now come from hand IK on the weapon's grips, so they line up, but the body pose is generic.
+- **Bow draw, chainsaw rev, lightsaber block (third person)**: there are no character clips for these. The weapon moves with keyframes and the arms follow it through IK.
 - **FP SMG ADS**: the pack's SMG ADS clip has the left hand floating off the gun.
 - **Swim, climb, ladder, vault and mantle**: none exist (the game doesn't need them yet).
 
@@ -167,7 +281,9 @@ scripts/
   bone_offset_modifier.gd applies the editor's bone poses (hands, fingers, gun parts) in game
   anim_editor.gd     the animation editor
   props.gd           physics props, gravity-gun holding, explosive barrels
-  projectiles.gd     needles, frag and plasma grenades (server simulated)
+  projectiles.gd     needles, grenades, buster / fireball / arrow / sword beam / BFG (server simulated)
+  hand_ik.gd         arm + finger IK onto a weapon's GripR / GripL markers (FP and TP)
+  game_hud.gd        per-game HUD skins (Halo, Doom, Minecraft, ...)
   custom_map.gd      builds a map from map.json
   map_transfer.gd    zips and sends custom maps to clients
   map_editor.gd      the map editor
@@ -189,14 +305,21 @@ godot --headless --path . --script tools/build_assets.gd
 
 **Warning:** this overwrites any hand edits you've made to those generated files.
 
+To test one weapon against bots quickly, start a solo match where everyone begins on ladder weapon N (counting from 0):
+
+```
+godot --path . -- --autosolo --bots=5 --startlevel=10 --map=res://scenes/maps/dust2.tscn
+```
+
+Add `GG_STRIP=swing` (or any action) to the environment to save 12 frames of that first-person action to `/tmp/strip`, which is handy for checking animations.
+
 ### Obsolete files (safe to delete)
 
 These are leftovers from the placeholder version and are now empty or unused:
 
-- `weapons/data/01_…` through `16_…`
+- `weapons/data/01_…` through `16_…` and their old `weapons/models/*` scenes (railgun, ray gun, rocket launcher and so on; none of them are on the ladder)
 - `scripts/map_builder.gd`
 - `scripts/psx.gd`
 - `shaders/psx_lit.gdshader`
 - `shaders/psx_post.gdshader`
 - `scenes/player/character_placeholder.tscn`
-- the old weapon model scenes under `weapons/models/`

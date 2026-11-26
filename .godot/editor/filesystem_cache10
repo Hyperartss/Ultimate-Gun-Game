@@ -1,6 +1,6 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795194099
-README.md::TextFile::-1::1795157664::0::1::::<><><>0<>0<><>::
+::res://::1795681974
+README.md::TextFile::-1::1795679423::0::1::::<><><>0<>0<><>::
 ::res://assets/::1795145791
 ::res://assets/maps/::1795153578
 beaver_creek.glb::PackedScene::824811349739446853::1795146010::1795146017::1::::<><><>0<>0<>d456812a33bd3f6176b00610320a4bf9<>res://.godot/imported/beaver_creek.glb-0e582fe00d4abe2a1db134aa65222dc1.scn::uid://y1lpylow6ho0::::res://assets/maps/beaver_creek_beavercreek cliffs.png<>uid://bjycxgu41gm8w::::res://assets/maps/beaver_creek_beavercreek boulder.png<>uid://bwlueoj1i3s0h::::res://assets/maps/beaver_creek_beavercreek ground.png<>uid://bcvcceaccmneq::::res://assets/maps/beaver_creek_metal panels generic.png<>uid://2ex06cry47hd::::res://assets/maps/beaver_creek_beavercreek bridge.png<>uid://c5gorhy1cjgvp::::res://assets/maps/beaver_creek_beaver ladder.png<>uid://fhl6r5en5ipr::::res://assets/maps/beaver_creek_metal flat generic.png<>uid://b2xftbm8j24a0::::res://assets/maps/beaver_creek_metal strips narrow ext.png<>uid://xo15jjfr82g5::::res://assets/maps/beaver_creek_metal panels generic ext.png<>uid://basok4knr4u5e::::res://assets/maps/beaver_creek_metal panels ext unearthed.png<>uid://cnyw5nun8n87j::::res://assets/maps/beaver_creek_metal strips wide.png<>uid://0qxwwu3y2c3u::::res://assets/maps/beaver_creek_lights small strips.png<>uid://6p3q7cnt5csb::::res://assets/maps/beaver_creek_beavercreek_flow.png<>uid://dnf5itwg5ypx7::::res://assets/maps/beaver_creek_c10_inv.png
@@ -617,7 +617,7 @@ Snark_Pit_texture_36.png::CompressedTexture2D::6253569752191399407::1499203076::
 Snark_Pit_texture_37.png::CompressedTexture2D::6778940676637202663::1499203088::1795145565::1::::<><><>0<>0<>ee173d4bd755a680657e6cb0994bb2b6<>res://.godot/imported/Snark_Pit_texture_37.png-585726ff6e90bf517ff6012b619a172c.s3tc.ctex::
 Snark_Pit_texture_38.png::CompressedTexture2D::8272454788115285351::1499203340::1795145565::1::::<><><>0<>0<>0940e81c656320ed31fad7fb946ef047<>res://.godot/imported/Snark_Pit_texture_38.png-94c31671e8c1654df08dd853e186844c.s3tc.ctex::
 Snark_Pit_texture_39.png::CompressedTexture2D::8557292135988506141::1499203142::1795145565::1::::<><><>0<>0<>458881471ddbf4d28cf020550e1d21a3<>res://.godot/imported/Snark_Pit_texture_39.png-c18e4792453f0e852d233e179a6db725.s3tc.ctex::
-::res://myassets/weapons/::1795118613
+::res://myassets/weapons/::1795675061
 ::res://myassets/weapons/basic guns/::1795118268
 ::res://myassets/weapons/basic guns/BlockoutAssets/::1795123705
 BasicBlockoutMeshes.fbx::PackedScene::1162027366017747854::1746189906::1795123705::1::::<><><>0<>0<>b68d8e92cfad540b5ee914d173dbdd2d<>res://.godot/imported/BasicBlockoutMeshes.fbx-1b7818247ebe1962ba7d5f1a961554f6.scn::
@@ -829,6 +829,211 @@ Needler.DAE::PackedScene::6334854816953446858::1266105360::1795123707::1::::<><>
 Needler.obj::Mesh::8362595744632254259::1266105370::1795123704::1::::<><><>0<>0<>f360daf875f74d047a6b0dd7cf2c439a<>res://.godot/imported/Needler.obj-374e452cf0e9f06ccc4ab9968f2f7c85.mesh<*>res://.godot/imported/Needler.obj-374e452cf0e9f06ccc4ab9968f2f7c85.mesh::
 needler.png::CompressedTexture2D::1510059960389931629::1266104798::1795123704::1::::<><><>0<>0<>21ac05a8d2688c496d7587e32357e36b<>res://.godot/imported/needler.png-ae5a009a1502063d8a89355ce41dc918.s3tc.ctex::
 needler_card.png::CompressedTexture2D::3931759753755878033::1266104798::1795118831::1::::<><><>0<>0<>ab7b4d3fe84533e57ac87410c38fe884<>res://.godot/imported/needler_card.png-60cb5d3ae547e3c2ca3bac27214dfeb1.ctex::
+::res://myassets/weapons/new/::1795675961
+::res://myassets/weapons/new/002 Fork Spear/::1795681997
+miiWeaponSpear12.dae::PackedScene::7118444537157497312::1734817019::1795681988::1::::<><><>0<>0<>b65145c125050d40246126e320d88a8c<>res://.godot/imported/miiWeaponSpear12.dae-b9aa9ffbf03d6efeec38a319bf0aa899.scn::uid://bu7sihmeqthwk::::res://myassets/weapons/new/002 Fork Spear/miiWeaponSpear12_ALB.png
+miiWeaponSpear12.fbx::PackedScene::6092336917280975624::1734817027::1795681985::1::::<><><>0<>0<>6e09fc4dc78e3e50cb6b42a0499373b7<>res://.godot/imported/miiWeaponSpear12.fbx-b3805329304b410487472de89bb39e3f.scn::uid://bu7sihmeqthwk::::res://myassets/weapons/new/002 Fork Spear/miiWeaponSpear12_ALB.png
+miiWeaponSpear12_ALB.png::CompressedTexture2D::3857365223209679786::1734816996::1795681997::1::::<><><>0<>0<>979364050ae7d034e5ec8082f3388d40<>res://.godot/imported/miiWeaponSpear12_ALB.png-e3ab82c8f81a10aa4faaa3856a10ac83.s3tc.ctex::
+miiWeaponSpear12_CBM.png::CompressedTexture2D::6836405867879177087::1734816968::1795681979::1::::<><><>0<>0<>f3b4e02678a9f24509cdf10d47902445<>res://.godot/imported/miiWeaponSpear12_CBM.png-1ecb2376d28430ed3db8d6930208f8d7.ctex::
+miiWeaponSpear12_MSK.png::CompressedTexture2D::7486891946447714508::1734816982::1795681978::1::::<><><>0<>0<>ac45a87e8b066872c6b3c34409924b08<>res://.godot/imported/miiWeaponSpear12_MSK.png-e47bb7c29987f55c90ac625a7561d335.ctex::
+miiWeaponSpear12_NRM.png::CompressedTexture2D::2822900743182113529::1734816978::1795681978::1::::<><><>0<>0<>149637d204c1f8a6958436f8751f9d89<>res://.godot/imported/miiWeaponSpear12_NRM.png-6996583156f30bb819e6854a94c22245.ctex::
+::res://myassets/weapons/new/3DS - The Legend of Zelda_ Ocarina of Time 3D - Menu Items - Master Sword/::1795681996
+i_ctex04a_0.png::CompressedTexture2D::1925940640349752668::1612586514::1795681996::1::::<><><>0<>0<>37d351d79db2c4c600856e580da44280<>res://.godot/imported/i_ctex04a_0.png-1c6f3eeec900c8cfbdb23b20396c7369.s3tc.ctex::
+i_ctex04b_5000.png::CompressedTexture2D::225409721491341173::1635649906::1795681978::1::::<><><>0<>0<>0cc16825e3ae469180b9db902c6796e0<>res://.godot/imported/i_ctex04b_5000.png-aaebc3c6b64df1acc9f5021161419220.ctex::
+i_ctex04c_1000.png::CompressedTexture2D::8285234715657213778::1635649906::1795681978::1::::<><><>0<>0<>0ff4e986384e93e37d1ec61b21c671dc<>res://.godot/imported/i_ctex04c_1000.png-aa8f6826a7cb514d08273077cff84071.ctex::
+Master Sword.dae::PackedScene::4529493164105296655::1614790318::1795681988::1::::<><><>0<>0<>a843fb1b7a5a281155fa731fae118c76<>res://.godot/imported/Master Sword.dae-86d80368a970165d618f7ea0a49c1511.scn::uid://2o67w4xuobh1::::res://myassets/weapons/new/3DS - The Legend of Zelda_ Ocarina of Time 3D - Menu Items - Master Sword/i_ctex04a_0.png
+::res://myassets/weapons/new/bfg-9000/::1795675959
+::res://myassets/weapons/new/bfg-9000/source/::1795681987
+BFG 9000.fbx::PackedScene::2536824702538493147::1795679513::1795681987::1::::<><><>0<>0<>8d99d2057332ebfac93261d3758c3117<>res://.godot/imported/BFG 9000.fbx-e5cd6e165bdd5396373b285212d8a04b.scn::uid://b4buivmr52mmm::::res://myassets/weapons/new/bfg-9000/textures/BFG01_d.png<>uid://0jk8dr0ga70o::::res://myassets/weapons/new/bfg-9000/textures/BFG01_g.png<>uid://cf5pwxvfsgwk1::::res://myassets/weapons/new/bfg-9000/textures/BFG01_n.png<>uid://cdkp7tog6xmsa::::res://myassets/weapons/new/bfg-9000/textures/BFG02_d.png<>uid://bw015md84skve::::res://myassets/weapons/new/bfg-9000/textures/BFG02_g.png<>uid://cds0tyi6tlojm::::res://myassets/weapons/new/bfg-9000/textures/BFG02_n.png
+::res://myassets/weapons/new/bfg-9000/textures/::1795681997
+BFG01_d.png::CompressedTexture2D::4425191275498242220::1731993038::1795681997::1::::<><><>0<>0<>fdb8e8416fac09423f8f892cd4967110<>res://.godot/imported/BFG01_d.png-ee0707ace70d125d5823aab31c68bd79.s3tc.ctex::
+BFG01_g.png::CompressedTexture2D::1773966776839540768::1731993036::1795681997::1::::<><><>0<>0<>c2c5c3971d5504ce07bf5cba4fa1549d<>res://.godot/imported/BFG01_g.png-74cae6e36a82c5fbc2f8f8e756393223.s3tc.ctex::
+BFG01_M.png::CompressedTexture2D::1044679589676731374::1731993038::1795681979::1::::<><><>0<>0<>21c50eaa61d3d573b2fc57a0134591bd<>res://.godot/imported/BFG01_M.png-86ecca1651b046eade2f96ec9588fcaf.ctex::
+BFG01_n.png::CompressedTexture2D::5186668201285000822::1731993038::1795681997::1::::<><><>0<>0<>d8501777dc39114177016dfd49a68a91<>res://.godot/imported/BFG01_n.png-ba6a1b6deb0d72c7fe7e3f3c966875ad.s3tc.ctex::
+BFG01_R.png::CompressedTexture2D::5353583038407961532::1731993038::1795681979::1::::<><><>0<>0<>52172367a3b7aaceaa414bbfdfd1640f<>res://.godot/imported/BFG01_R.png-8f72ad04e65e236118e1b3ae89be72a6.ctex::
+BFG02_d.png::CompressedTexture2D::5005020596023222652::1731993040::1795681997::1::::<><><>0<>0<>a8d729c003549cdc270434bf209851db<>res://.godot/imported/BFG02_d.png-524826d0c56618fde42ff5b4e34d4272.s3tc.ctex::
+BFG02_g.png::CompressedTexture2D::3983817539663840310::1731993036::1795681997::1::::<><><>0<>0<>240f74f1db6c68afe4cbafc70e8d1c6a<>res://.godot/imported/BFG02_g.png-b7ea71058081cd60bdd1360d4912beba.s3tc.ctex::
+BFG02_M.png::CompressedTexture2D::5370019445944638578::1731993038::1795681979::1::::<><><>0<>0<>11cfdee7bf7de1ae48f8fe67479d7a7d<>res://.godot/imported/BFG02_M.png-eac2ee64dbae0bc0157339ec4f8530e7.ctex::
+BFG02_n.png::CompressedTexture2D::5022119827129906014::1731993036::1795681997::1::::<><><>0<>0<>efdcd649ea599e50761bf87d8d9e9b2a<>res://.godot/imported/BFG02_n.png-4b843518f38a6befe27d39a57d69e274.s3tc.ctex::
+BFG02_R.png::CompressedTexture2D::1414865800205250021::1731993038::1795681979::1::::<><><>0<>0<>a2d54b3d3df91523010f4aac00eea28f<>res://.godot/imported/BFG02_R.png-d0f4ed53742b28fada8fcef6cdadce54.ctex::
+internal_ground_ao_texture.jpeg::CompressedTexture2D::226920108595623639::1731993038::1795681978::1::::<><><>0<>0<>f20daec8c1776679c05795f84fc3bd81<>res://.godot/imported/internal_ground_ao_texture.jpeg-c9050621bd74fc2590c3899486a05989.ctex::
+::res://myassets/weapons/new/blaster_pistol/::1795681992
+blaster_pistol.dae::PackedScene::2208664392885350303::1792360914::1795681992::1::::<><><>0<>0<>52f0fe1377cb22a7e4318ad9b7cbea9c<>res://.godot/imported/blaster_pistol.dae-9e466dc9cfc358c53560c93edbddc205.scn::uid://c246tlx03x883::::res://myassets/weapons/new/blaster_pistol/textures/blaster_pistol_inview.png<>uid://ddeyrtrs6fuhb::::res://myassets/weapons/new/blaster_pistol/textures/blaster_pistol_inview_alpha.png
+blaster_pistol.obj::Mesh::828736989382028385::1792360914::1795681985::1::::<><><>0<>0<>7e31cfea04f5f9a27cc35eda12f0aa36<>res://.godot/imported/blaster_pistol.obj-a7b59776f9cb425b73ed91d7532f3d0b.mesh<*>res://.godot/imported/blaster_pistol.obj-a7b59776f9cb425b73ed91d7532f3d0b.mesh::uid://c246tlx03x883::::res://myassets/weapons/new/blaster_pistol/textures/blaster_pistol_inview.png<>uid://ddeyrtrs6fuhb::::res://myassets/weapons/new/blaster_pistol/textures/blaster_pistol_inview_alpha.png
+blaster_pistol_w.dae::PackedScene::4483823256495492846::1792360914::1795681992::1::::<><><>0<>0<>ff8a1a5365ca11deeac53093930dbc66<>res://.godot/imported/blaster_pistol_w.dae-186d2049b939681d6b4dfb14035cc7b1.scn::uid://b76vy1jab2ppp::::res://myassets/weapons/new/blaster_pistol/textures/blaster_pistol_inworld.png
+blaster_pistol_w.obj::Mesh::4171074864131191696::1792360914::1795681985::1::::<><><>0<>0<>d6eb8b2e592c1577c2b5d98be86c9193<>res://.godot/imported/blaster_pistol_w.obj-1b8e2e096a69e7dea1e58edf0ce2a44e.mesh<*>res://.godot/imported/blaster_pistol_w.obj-1b8e2e096a69e7dea1e58edf0ce2a44e.mesh::uid://b76vy1jab2ppp::::res://myassets/weapons/new/blaster_pistol/textures/blaster_pistol_inworld.png
+::res://myassets/weapons/new/blaster_pistol/textures/::1795681997
+blaster_pistol_inview.png::CompressedTexture2D::6729723871802362842::1792360914::1795681997::1::::<><><>0<>0<>ea738a63ca65144294b6dc44be26605a<>res://.godot/imported/blaster_pistol_inview.png-4150c21aaaa18270c404c3a2de380e47.s3tc.ctex::
+blaster_pistol_inview_alpha.png::CompressedTexture2D::7379574684397229527::1792360914::1795681996::1::::<><><>0<>0<>3bd6e5e2e6f1e0364f56f2f7b3acaa87<>res://.godot/imported/blaster_pistol_inview_alpha.png-7242fbe281afbe98e7c6a9bdbc432bf2.s3tc.ctex::
+blaster_pistol_inworld.png::CompressedTexture2D::4697778685900562545::1792360914::1795681997::1::::<><><>0<>0<>3b36853f504447031debae9b3bcd9607<>res://.godot/imported/blaster_pistol_inworld.png-96bfd7e68b5d45d3b41ffd9f342181c7.s3tc.ctex::
+w_blaster_pistol_inview_spec.png::CompressedTexture2D::518474856256173990::1792360914::1795681978::1::::<><><>0<>0<>7bda6e6aa7cbf9c05377761816b99892<>res://.godot/imported/w_blaster_pistol_inview_spec.png-9c9df06e09f83e7643ffc7a192a96aab.ctex::
+w_suppressor_spec.png::CompressedTexture2D::5766122568432830750::1792360914::1795681978::1::::<><><>0<>0<>b501f9d429d30efd76661cedc622742d<>res://.godot/imported/w_suppressor_spec.png-200fd36430207172ab7e6acfa602a505.ctex::
+::res://myassets/weapons/new/Buster Sword/::1795681996
+w001001.dae::PackedScene::1320150687456750188::1531617085::1795681993::1::::<><><>0<>0<>2f949d48d41236d278403eaa55124f25<>res://.godot/imported/w001001.dae-355513100aa9e497a25b1003449b73ee.scn::uid://c7o3eswsl2qn3::::res://myassets/weapons/new/Buster Sword/we_001_001_body_D.png
+w001001.fbx::PackedScene::8723290459250225802::1531072727::1795681993::1::::<><><>0<>0<>f0db3671dad399bcae6558c31da6c2f6<>res://.godot/imported/w001001.fbx-1f36d1d26485c7c296d0499a1c62b047.scn::uid://c7o3eswsl2qn3::::res://myassets/weapons/new/Buster Sword/we_001_001_body_D.png
+we_001_001_body_D.png::CompressedTexture2D::7049493851572773086::1531072684::1795681996::1::::<><><>0<>0<>6da4e4b09335670d0528a125d8462fe2<>res://.godot/imported/we_001_001_body_D.png-58d62d4a007dbee68b477a7f4df1f647.s3tc.ctex::
+we_001_001_body_N.png::CompressedTexture2D::6475404643345883674::1531072684::1795681978::1::::<><><>0<>0<>4b6837142a712cfd9322625de5e2a1f3<>res://.godot/imported/we_001_001_body_N.png-b5c8924b7fe70a61f19d05d99d960391.ctex::
+we_001_001_body_S.png::CompressedTexture2D::2454466956800722010::1531072684::1795681978::1::::<><><>0<>0<>cd5aee667ef3a3d9abfb2833e9a807ee<>res://.godot/imported/we_001_001_body_S.png-8a572fad13b02471e081949e895fe895.ctex::
+::res://myassets/weapons/new/Buster Sword/baseapk/::1795681996
+we_001_001_body.dae::PackedScene::7164568359760907222::1531618013::1795681992::1::::<><><>0<>0<>981909d2863c5648879f2012b87c6710<>res://.godot/imported/we_001_001_body.dae-86381e1cbca539aa3b70182e8d55392d.scn::uid://bwapoi3bixokl::::res://myassets/weapons/new/Buster Sword/baseapk/we_001_001_body_D.png
+we_001_001_body.fbx::PackedScene::1532884072291585146::1531617932::1795681992::1::::<><><>0<>0<>94745234d63baa133641ed733821d79d<>res://.godot/imported/we_001_001_body.fbx-c9b7fd9da32cc54d813304a386d6d395.scn::uid://bwapoi3bixokl::::res://myassets/weapons/new/Buster Sword/baseapk/we_001_001_body_D.png
+we_001_001_body_D.png::CompressedTexture2D::3931511463234350447::1531617805::1795681996::1::::<><><>0<>0<>4ebe54d62f0d9473f0b250b8da780bc9<>res://.godot/imported/we_001_001_body_D.png-39a20317120e2afb7f7e573f0c135427.s3tc.ctex::
+we_001_001_body_N.png::CompressedTexture2D::6773251320170101864::1531617805::1795681978::1::::<><><>0<>0<>9d191858c199dd1ab449fe4da5eda4b6<>res://.godot/imported/we_001_001_body_N.png-c9248e1e8bb4640fa5b0c42a88214d19.ctex::
+we_001_001_body_S.png::CompressedTexture2D::9136729617857297532::1531617805::1795681978::1::::<><><>0<>0<>1f4f463177f070f2680035fcfaa8832c<>res://.godot/imported/we_001_001_body_S.png-b026da2be9f55dc95ab11e15a7a7088b.ctex::
+::res://myassets/weapons/new/Counter Srike GO AWP model/::1795682000
+Model.obj::Mesh::7486764696686603113::1447097610::1795681984::1::::<><><>0<>0<>961ec155a0cc66c541141ecbaa1c4905<>res://.godot/imported/Model.obj-8d8edad4a1ab3f974707489514057795.mesh<*>res://.godot/imported/Model.obj-8d8edad4a1ab3f974707489514057795.mesh::uid://cialdyrp0x3yk::::res://myassets/weapons/new/Counter Srike GO AWP model/Tex.png<>uid://bcd3ehrg1rr8r::::res://myassets/weapons/new/Counter Srike GO AWP model/Scope.png
+Scope.png::CompressedTexture2D::2534699117437598047::1447097416::1795682010::1::::<><><>0<>0<>6f65f49181d6b83b389762178b99927c<>res://.godot/imported/Scope.png-38bb61435d540c7ef8b5719799db9aaf.s3tc.ctex::
+Tex.png::CompressedTexture2D::5335026648330562450::1447097000::1795682010::1::::<><><>0<>0<>3ce11bc1c0cb9f80daf23cea3b6c4099<>res://.godot/imported/Tex.png-4b97f782658ceb6b148bbf4e10e350b8.s3tc.ctex::
+::res://myassets/weapons/new/Custom _ Edited - Portal Customs - Objects - Portal Gun (Low-Poly)/::1795682000
+PortalGunPS1.obj::Mesh::3705564545625366590::1605028603::1795681982::1::::<><><>0<>0<>20b11122240c30124a25ea594902c713<>res://.godot/imported/PortalGunPS1.obj-0697936e05513791f5670d8c184c1ffd.mesh<*>res://.godot/imported/PortalGunPS1.obj-0697936e05513791f5670d8c184c1ffd.mesh::uid://dod8tr6w20rt3::::res://myassets/weapons/new/Custom _ Edited - Portal Customs - Objects - Portal Gun (Low-Poly)/PortalGunTex.png
+PortalGunTex.png::CompressedTexture2D::8150137527941974878::1604970821::1795682010::1::::<><><>0<>0<>b139f22ba0f00fdfd92ed5394de3ea4c<>res://.godot/imported/PortalGunTex.png-67dd41a1d91fd5e94ffd96160c5b20ab.s3tc.ctex::
+::res://myassets/weapons/new/ghostbusters-proton-pack/::1795675959
+::res://myassets/weapons/new/ghostbusters-proton-pack/source/::1795681984
+Proton Export.Obj::Mesh::2422477672905919353::1795679513::1795681984::1::::<><><>0<>0<>c404fa03cd926e6e36a2519386c8ce48<>res://.godot/imported/Proton Export.Obj-5114a0b757b6c4dbc5fffb2f970d43d9.mesh<*>res://.godot/imported/Proton Export.Obj-5114a0b757b6c4dbc5fffb2f970d43d9.mesh::
+::res://myassets/weapons/new/ghostbusters-proton-pack/textures/::1795681981
+Proton_Export_Albedo.tga.png::CompressedTexture2D::358935231216886811::1700870142::1795681981::1::::<><><>0<>0<>186c1953c0195b084c15d3329bdca0b4<>res://.godot/imported/Proton_Export_Albedo.tga.png-34fcc4131bb60dc1a8160a5632bba54e.ctex::
+Proton_Export_Height.tga.png::CompressedTexture2D::7829292396356126221::1700870142::1795681980::1::::<><><>0<>0<>ae16aec8699bf76667d8c5c93df56629<>res://.godot/imported/Proton_Export_Height.tga.png-0217617533dd10438cbe6fbfb697594d.ctex::
+Proton_Export_Metallic.tga.png::CompressedTexture2D::433473384195681846::1700870142::1795681980::1::::<><><>0<>0<>0d85b728ec4109793af2a2787d892473<>res://.godot/imported/Proton_Export_Metallic.tga.png-4109a697e64b4c1bd2c0c6044351e86c.ctex::
+Proton_Export_Normal.tga.png::CompressedTexture2D::6276812291868251891::1700870142::1795681980::1::::<><><>0<>0<>94b623a499354fb6b29012b673f30a9b<>res://.godot/imported/Proton_Export_Normal.tga.png-198a9914783ac6bd4bd3111f098973d0.ctex::
+Proton_Export_Occlusion.tga.png::CompressedTexture2D::6257765828976654218::1700870142::1795681980::1::::<><><>0<>0<>357ce0cf9eec9e918a3a65c9b167fdf2<>res://.godot/imported/Proton_Export_Occlusion.tga.png-228ae904cc49ee25e8a6a29022530d43.ctex::
+::res://myassets/weapons/new/james-bond-golden-gun/::1795675118
+::res://myassets/weapons/new/james-bond-golden-gun/source/::1795681994
+g_gun.fbx::PackedScene::3565729504852010471::1795679514::1795681994::1::::<><><>0<>0<>3e25ca429c69c79c75cf889f50ef22b7<>res://.godot/imported/g_gun.fbx-2f8006e5ffba4b097517ae4d9cb6a61f.scn::uid://cfij8j6g4b83c::::res://myassets/weapons/new/james-bond-golden-gun/textures/group2_albedo.png<>uid://d2nmpw5nwfkpt::::res://myassets/weapons/new/james-bond-golden-gun/textures/group2_normal.png
+::res://myassets/weapons/new/james-bond-golden-gun/textures/::1795681997
+group2_albedo.png::CompressedTexture2D::5140906512653134870::1561058078::1795681997::1::::<><><>0<>0<>3fc89dee2a61753b214f434fd0588aab<>res://.godot/imported/group2_albedo.png-38b73998753b6ea36228db2bd018de64.s3tc.ctex::
+group2_gloss.png::CompressedTexture2D::6849815664684188188::1561058076::1795681980::1::::<><><>0<>0<>8562a8dc17a4a5d36181c641f3ce8b10<>res://.godot/imported/group2_gloss.png-6286f54ede250e143703143bcb7d9e10.ctex::
+group2_normal.png::CompressedTexture2D::9081954333408829793::1561058078::1795681997::1::::<><><>0<>0<>ee94f3e9e0e37ae822e4ef10c8c538f6<>res://.godot/imported/group2_normal.png-3e6f353e28f271f9caeda11ccc2ff8ad.s3tc.ctex::
+group2_specular.png::CompressedTexture2D::5205351744326259763::1795679515::1795681981::1::::<><><>0<>0<>0ff177be7a3b897adc20681fdfcc414a<>res://.godot/imported/group2_specular.png-ae3545fed0c96724e8334c384b693b2b.ctex::
+::res://myassets/weapons/new/lancer/::1795675118
+::res://myassets/weapons/new/lancer/source/::1795681982
+AssaultRifle.obj::Mesh::7753733738797901654::1795679514::1795681982::1::::<><><>0<>0<>7d316a5a2d7fdc12bf8a62e529a60fd0<>res://.godot/imported/AssaultRifle.obj-3f555cc08326ee6fc9ce2ea1fbc972aa.mesh<*>res://.godot/imported/AssaultRifle.obj-3f555cc08326ee6fc9ce2ea1fbc972aa.mesh::
+::res://myassets/weapons/new/lancer/textures/::1795681979
+COG_AssaultRifle_Blades_Mask.jpg::CompressedTexture2D::6394120262181000713::1659269430::1795681979::1::::<><><>0<>0<>921f272dac59aaaef1e58491ef1eeb2f<>res://.godot/imported/COG_AssaultRifle_Blades_Mask.jpg-54bc0adf46aaa849776b877b83225aec.ctex::
+COG_AssaultRifle_Blades_Tex.tga.png::CompressedTexture2D::1890120674941748742::1659269430::1795681979::1::::<><><>0<>0<>02ead207e65a81601933299db917adad<>res://.godot/imported/COG_AssaultRifle_Blades_Tex.tga.png-8c6d5f0573e95f0c9e9e9c568174cfbd.ctex::
+COG_AssaultRifle_II_D.tga.png::CompressedTexture2D::1172148592468010693::1659269430::1795681979::1::::<><><>0<>0<>41525ad5c7ac828be1aca3d32e267853<>res://.godot/imported/COG_AssaultRifle_II_D.tga.png-3317985bf3ddaea6fb6b9854a362f3e6.ctex::
+::res://myassets/weapons/new/Mega Man Buster/::1795682000
+Mega Man (Thunder Beam) Buster.png::CompressedTexture2D::8284629541653233373::1621602686::1795681979::1::::<><><>0<>0<>55a64a9488f32bab0365db22beebf41d<>res://.godot/imported/Mega Man (Thunder Beam) Buster.png-f4705d74bd6db3c3f0d13ca0932dfd71.ctex::
+Mega Man (Thunder Beam) Buster_s2.png::CompressedTexture2D::2221197016633936175::1677429433::1795681980::1::::<><><>0<>0<>23b88cc4504d2549bffdbf9a86f25a85<>res://.godot/imported/Mega Man (Thunder Beam) Buster_s2.png-7fc66a18a7f5fed56ae73c08b6399afc.ctex::
+Mega Man (Thunder Beam) Buster_s.png::CompressedTexture2D::3114228365751003134::1677429433::1795681979::1::::<><><>0<>0<>8b85de95b6ec1fc79d30e92eb9c36ffc<>res://.godot/imported/Mega Man (Thunder Beam) Buster_s.png-1d54c97741884bf5aac2957e29d810bb.ctex::
+Mega Man Buster G.obj::Mesh::7162438270172441237::1677427351::1795681982::1::::<><><>0<>0<>673ac77928df08c703c995fbdbe3f531<>res://.godot/imported/Mega Man Buster G.obj-158d247e665107fc7deddae83c7fa78b.mesh<*>res://.godot/imported/Mega Man Buster G.obj-158d247e665107fc7deddae83c7fa78b.mesh::uid://f48jqfa7gje5::::res://myassets/weapons/new/Mega Man Buster/Mega Man Buster.png
+Mega Man Buster U.obj::Mesh::976808548124653462::1677427252::1795681982::1::::<><><>0<>0<>73cbe99470a5d9b6a905d18b2a490500<>res://.godot/imported/Mega Man Buster U.obj-3cfe956a9f5788db9a147e2785b466b6.mesh<*>res://.godot/imported/Mega Man Buster U.obj-3cfe956a9f5788db9a147e2785b466b6.mesh::uid://f48jqfa7gje5::::res://myassets/weapons/new/Mega Man Buster/Mega Man Buster.png
+Mega Man Buster.png::CompressedTexture2D::412831754104966330::1596732642::1795682010::1::::<><><>0<>0<>b9f939a5754174494c1bea67bd2936a5<>res://.godot/imported/Mega Man Buster.png-a2b91b4ca12ce1b50e6f7990dccdb802.s3tc.ctex::
+Mega Man Buster_g.png::CompressedTexture2D::8634433531618284698::1596732642::1795681980::1::::<><><>0<>0<>2ae6f3801792e0b015e13fcc67eccf31<>res://.godot/imported/Mega Man Buster_g.png-c0fa441f27f1079f806b1b247f659902.ctex::
+Mega Man Buster_s2.png::CompressedTexture2D::6623789997834019587::1677429435::1795681975::1::::<><><>0<>0<>154a2594a9f0cfbb91cd8572e1723674<>res://.godot/imported/Mega Man Buster_s2.png-20faf9bb54174de1c794863e20adbc2d.ctex::
+Mega Man Buster_s.png::CompressedTexture2D::6468500747640966129::1677429435::1795681975::1::::<><><>0<>0<>cf7d5ce608f9793211b9913e165aa140<>res://.godot/imported/Mega Man Buster_s.png-5862d6624cd6f236f7b1055b05d78cc6.ctex::
+::res://myassets/weapons/new/minecraft-bow/::1795675118
+::res://myassets/weapons/new/minecraft-bow/source/::1795681997
+Bow.fbx::PackedScene::7058426365402886959::1590566288::1795681995::1::::<><><>0<>0<>a2374d07b2aceecc4ce3a970b8df4077<>res://.godot/imported/Bow.fbx-8c116ee410df456e4816a28edeb917da.scn::uid://dk4v7gaqbi864::::res://myassets/weapons/new/minecraft-bow/source/Bow_0.png
+Bow_0.png::CompressedTexture2D::7922349960449170575::1795681995::1795681997::1::::<><><>0<>0<>1a0910c100f2eab27d4d7ce433acc877<>res://.godot/imported/Bow_0.png-d8e91c873eee63a59c903b7a7fc6b581.s3tc.ctex::
+::res://myassets/weapons/new/minecraft-bow/textures/::1795681975
+Bow.png::CompressedTexture2D::5521304463401490533::1590566288::1795681975::1::::<><><>0<>0<>1738116025987af5c19980995fc955b9<>res://.godot/imported/Bow.png-25d50cad1f736552524e4a1fbadb949d.ctex::
+::res://myassets/weapons/new/nes-zapper-pbr/::1795675118
+::res://myassets/weapons/new/nes-zapper-pbr/source/::1795681982
+c473a149123a437c8980ff855b744b86.obj::Mesh::5765024615661637644::1551041340::1795681982::1::::<><><>0<>0<>735f064d18e574e80a143cccd92b2dd4<>res://.godot/imported/c473a149123a437c8980ff855b744b86.obj-40e598579e946cd1d5429645d4f4641e.mesh<*>res://.godot/imported/c473a149123a437c8980ff855b744b86.obj-40e598579e946cd1d5429645d4f4641e.mesh::
+::res://myassets/weapons/new/nes-zapper-pbr/textures/::1795681977
+albedo.png::CompressedTexture2D::2072823854582957405::1551041340::1795681977::1::::<><><>0<>0<>55e6279f7e068c02922e96fd6889045d<>res://.godot/imported/albedo.png-546b909d42d927f5949087fcf4b6395a.ctex::
+gloss.png::CompressedTexture2D::6384851627453931013::1551041340::1795681976::1::::<><><>0<>0<>b3f57cc9ca47ea881b7c6726b9b92c26<>res://.godot/imported/gloss.png-9d2c1e55ffc03a1578b8bc79241501e7.ctex::
+normal.png::CompressedTexture2D::8455082877066194334::1551041340::1795681977::1::::<><><>0<>0<>65acc52d15c8326238f6837e91fb89d1<>res://.godot/imported/normal.png-9e8400d1fd3aaabfc957bcf43c087935.ctex::
+specular.png::CompressedTexture2D::5773321602034407025::1551041340::1795681976::1::::<><><>0<>0<>223c0c8d0f9dccb56c889702dbcd3de6<>res://.godot/imported/specular.png-4de477c8b796cee666a180e7a33df208.ctex::
+::res://myassets/weapons/new/noisy-cricket/::1795675959
+::res://myassets/weapons/new/noisy-cricket/source/::1795681995
+model.dae::PackedScene::5013306631733824402::1795679514::1795681995::1::::<><><>0<>0<>947d8e000960d7e838d2697297cceceb<>res://.godot/imported/model.dae-074877403f9abcdf4eddaebebeb6620c.scn::
+::res://myassets/weapons/new/noisy-cricket/textures/::1795681977
+initialShadingGroup_albedo.jpeg::CompressedTexture2D::5310215163929055499::1642840598::1795681977::1::::<><><>0<>0<>197c731767e44d1ec25c99d0cde9c5af<>res://.godot/imported/initialShadingGroup_albedo.jpeg-2cc3f0f884494b3882b3488ef83e4c3f.ctex::
+initialShadingGroup_AO.jpeg::CompressedTexture2D::316179843314819644::1642840598::1795681976::1::::<><><>0<>0<>c4fb8affc07aa1eb7a5d33b8c2fca591<>res://.godot/imported/initialShadingGroup_AO.jpeg-09cc7da0040171a38d42fd0b10dd2fa7.ctex::
+initialShadingGroup_emissive.jpeg::CompressedTexture2D::7275640604110187642::1642840598::1795681976::1::::<><><>0<>0<>f6b8d005d321f1a9d08d677bf8484b13<>res://.godot/imported/initialShadingGroup_emissive.jpeg-b4e7c109393e8d9189ce0284c85fff24.ctex::
+initialShadingGroup_metallic.jpeg::CompressedTexture2D::6067457753779424545::1642840598::1795681975::1::::<><><>0<>0<>d712e8297bbd6b72a2c6da5fb0c71363<>res://.godot/imported/initialShadingGroup_metallic.jpeg-6052a79295a5cae74ef5370490a894dd.ctex::
+initialShadingGroup_normal.png::CompressedTexture2D::6111014252649659653::1642840598::1795681976::1::::<><><>0<>0<>3a25a2d8c935745c771980794d71e673<>res://.godot/imported/initialShadingGroup_normal.png-54fd65860b34313a524d46599d8265be.ctex::
+initialShadingGroup_opacity.jpeg::CompressedTexture2D::5402465024889597526::1642840598::1795681975::1::::<><><>0<>0<>a14cbff48742c6f13079a607b114c2c7<>res://.godot/imported/initialShadingGroup_opacity.jpeg-61711b52f8b4f88ccc5b117867272167.ctex::
+initialShadingGroup_roughness.jpeg::CompressedTexture2D::8791609401520452112::1642840598::1795681976::1::::<><><>0<>0<>14479fa9f2d4b3e47697a9e045f96483<>res://.godot/imported/initialShadingGroup_roughness.jpeg-d0d5797536166c8b1c205cca72c4a5a6.ctex::
+::res://myassets/weapons/new/NSMBW-Fireflower/::1795681995
+I_fireflower.dae::PackedScene::752632457102233088::1323474282::1795681995::1::::<><><>0<>0<>8b7af69bfa88d4dfdb04175092b06202<>res://.godot/imported/I_fireflower.dae-047dadc6cef1ac716b93d0a8b9ef2b38.scn::
+I_fireflower.obj::Mesh::2465958787420742481::1795679515::1795681985::1::::<><><>0<>0<>972c89a2c18eee720e3fe4d08838d471<>res://.godot/imported/I_fireflower.obj-15d3941524eb55a17c4d31b5deeafe61.mesh<*>res://.godot/imported/I_fireflower.obj-15d3941524eb55a17c4d31b5deeafe61.mesh::uid://c6xocomfh6mrv::::res://myassets/weapons/new/NSMBW-Fireflower/I_fireflower.png
+I_fireflower.png::CompressedTexture2D::6997030572097440527::1323474362::1795682011::1::::<><><>0<>0<>77a07a9760841311469461a8f8314dd3<>res://.godot/imported/I_fireflower.png-03c1aee2bcc3ed1e3e35a2495ffee829.s3tc.ctex::
+lm_01i.png::CompressedTexture2D::39469588918445677::1323474366::1795681975::1::::<><><>0<>0<>f3b9c9b65608724c2d4ff83d5e6a36b4<>res://.godot/imported/lm_01i.png-e1408298cddb2ff75fc6b9bbe24a1445.ctex::
+lm_01p.png::CompressedTexture2D::3294452384616065906::1323474370::1795681975::1::::<><><>0<>0<>65038fc5fb7f25ba0e3ecd4e0a84fb28<>res://.godot/imported/lm_01p.png-213efd089e427128d3f01673087538e7.ctex::
+lm_02i.png::CompressedTexture2D::2845428025505741240::1323474372::1795681975::1::::<><><>0<>0<>4f26e9d4ba26753387be4b11be7dd0b7<>res://.godot/imported/lm_02i.png-a97543657ba18527c07ac36732fdf793.ctex::
+lm_02p.png::CompressedTexture2D::905089311056804042::1323474374::1795681975::1::::<><><>0<>0<>2e21e3076e76edf252a3c3b22329eb98<>res://.godot/imported/lm_02p.png-622df7aed9b813a3116b8a2c4b7d0aa6.ctex::
+::res://myassets/weapons/new/PC _ Computer - Harry Potter and the Chamber of Secrets - Interactive Props - Wand/::1795681984
+README.txt::TextFile::-1::1423881035::0::1::::<><><>0<>0<><>::
+skWandmesh.obj::Mesh::3788338731923196402::1424024526::1795681984::1::::<><><>0<>0<>2928cc5ecaa0401cc067b5731f25cf7c<>res://.godot/imported/skWandmesh.obj-fd9929cfe975504eaa29773bcfd900f2.mesh<*>res://.godot/imported/skWandmesh.obj-fd9929cfe975504eaa29773bcfd900f2.mesh::uid://rh85vp7g2aws::::res://myassets/weapons/new/PC _ Computer - Harry Potter and the Chamber of Secrets - Interactive Props - Wand/skWandTex0.png
+skWandTex0.png::CompressedTexture2D::1209719348328841974::1424024465::1795682010::1::::<><><>0<>0<>d400edbd50f1aa7a339b25e93c3d6d17<>res://.godot/imported/skWandTex0.png-9762ed89a66261fa3c1bd8c59d50a241.s3tc.ctex::
+::res://myassets/weapons/new/PC _ Computer - Minecraft_ Bedrock Edition - Entities - Arrow/::1795681984
+arrow.obj::Mesh::4346456911932680451::1674776750::1795681984::1::::<><><>0<>0<>421d2b6a2d4ba8b43f74b389e47f611a<>res://.godot/imported/arrow.obj-d6b80fd89a7f9f3b70baf9f5fc794bde.mesh<*>res://.godot/imported/arrow.obj-d6b80fd89a7f9f3b70baf9f5fc794bde.mesh::uid://gf2veg6h5kqd::::res://myassets/weapons/new/PC _ Computer - Minecraft_ Bedrock Edition - Entities - Arrow/arrows.png
+arrows.png::CompressedTexture2D::433132031856461323::1674755951::1795682010::1::::<><><>0<>0<>743d3e83a7f851ebd47ab4c4e1d3cbb3<>res://.godot/imported/arrows.png-bf671559bd4155514224bfee08f781cc.s3tc.ctex::
+pink arrow.obj::Mesh::8825442884517356214::1674776836::1795681982::1::::<><><>0<>0<>e1bf3a2792527837541b374461e4b7ad<>res://.godot/imported/pink arrow.obj-515e2c79c536154ef15929527c0f7b86.mesh<*>res://.godot/imported/pink arrow.obj-515e2c79c536154ef15929527c0f7b86.mesh::uid://gf2veg6h5kqd::::res://myassets/weapons/new/PC _ Computer - Minecraft_ Bedrock Edition - Entities - Arrow/arrows.png
+::res://myassets/weapons/new/PC _ Computer - Star Wars Episode I_ The Phantom Menace - Weapons - Lightsaber/::1795681982
+Blade.obj::Mesh::2137082588838777835::1685566851::1795681982::1::::<><><>0<>0<>3700af3a9f68e4a3a81ad160eb2273d5<>res://.godot/imported/Blade.obj-4c831ca74a35c8500668c57f2d18de19.mesh<*>res://.godot/imported/Blade.obj-4c831ca74a35c8500668c57f2d18de19.mesh::uid://b26vmkfx8p5g::::res://myassets/weapons/new/PC _ Computer - Star Wars Episode I_ The Phantom Menace - Weapons - Lightsaber/Tex_1.png<>uid://b47kmrcdw8454::::res://myassets/weapons/new/PC _ Computer - Star Wars Episode I_ The Phantom Menace - Weapons - Lightsaber/Tex_2.png
+Lightsaber.obj::Mesh::6101266231382595999::1685563546::1795681982::1::::<><><>0<>0<>978148ec23a6702968f1321c860083a3<>res://.godot/imported/Lightsaber.obj-c73fb66bb2d00603f56cf0f1c8392a72.mesh<*>res://.godot/imported/Lightsaber.obj-c73fb66bb2d00603f56cf0f1c8392a72.mesh::uid://w8iropixs52b::::res://myassets/weapons/new/PC _ Computer - Star Wars Episode I_ The Phantom Menace - Weapons - Lightsaber/obisabr.png
+obisabr.png::CompressedTexture2D::1612795879253130447::1685557097::1795682010::1::::<><><>0<>0<>6d5d31cfd57ca54402aa4b792a70b70a<>res://.godot/imported/obisabr.png-37e39da0a04af024bc8c9cbf2167e2d8.s3tc.ctex::
+Tex_1.png::CompressedTexture2D::127847417432883670::1685563358::1795682010::1::::<><><>0<>0<>51a20d4fae3d99e1798200218cc59339<>res://.godot/imported/Tex_1.png-734af29c411b8ed2890af0ecdb89e323.s3tc.ctex::
+Tex_2.png::CompressedTexture2D::4488586732934074965::1685563332::1795682010::1::::<><><>0<>0<>47a062640d910d8122fef5176c053c48<>res://.godot/imported/Tex_2.png-b3da307405e9cac6ab7c69cca0199837.s3tc.ctex::
+Tex_3.png::CompressedTexture2D::2746901592298707972::1685563990::1795681975::1::::<><><>0<>0<>baede8018458608338f9acdd4e9b84c7<>res://.godot/imported/Tex_3.png-85f2d0cd4216900b3bdb6173bda170a7.ctex::
+::res://myassets/weapons/new/PC _ Computer - Unreal Tournament - Weapons - Flak Cannon/::1795681985
+BotPack.u-Skins.Flak_t1(Texture)_0.png::CompressedTexture2D::8098412149859134062::1651953109::1795682010::1::::<><><>0<>0<>1fa9f31bd5cf46faf46046f2808c4276<>res://.godot/imported/BotPack.u-Skins.Flak_t1(Texture)_0.png-7e225185c60c2d036a52a2419f4675de.s3tc.ctex::
+BotPack.u-Skins.Flak_t2(Texture)_0.png::CompressedTexture2D::1441798460548798057::1651953109::1795682010::1::::<><><>0<>0<>c06be26cc657576609c7007b9a41cf18<>res://.godot/imported/BotPack.u-Skins.Flak_t2(Texture)_0.png-d09353e0239aaff999898090e767c266.s3tc.ctex::
+BotPack.u-Skins.Flak_t3(Texture)_0.png::CompressedTexture2D::6189055713938259837::1651953109::1795682010::1::::<><><>0<>0<>cfdd50a7789e0b91e83e320776a2c1e9<>res://.godot/imported/BotPack.u-Skins.Flak_t3(Texture)_0.png-63f17b2ee76ce9c0ca8ecb55f84aca6e.s3tc.ctex::
+BotPack.u-Skins.Flak_t4(Texture)_0.png::CompressedTexture2D::3440262066419546759::1651953109::1795682010::1::::<><><>0<>0<>d869c1b36a0555378dac806332e7e393<>res://.godot/imported/BotPack.u-Skins.Flak_t4(Texture)_0.png-bb3f61f80d00e982bc2c86a4e08ad6d7.s3tc.ctex::
+Flak.obj::Mesh::7852343734552489284::1647572756::1795681985::1::::<><><>0<>0<>0b9d5b3ffc3e33689130bd5eaf5fd86c<>res://.godot/imported/Flak.obj-5d46653d7fac32d0f93b207bfd307180.mesh<*>res://.godot/imported/Flak.obj-5d46653d7fac32d0f93b207bfd307180.mesh::uid://dnm6wuv3lgbjy::::res://myassets/weapons/new/PC _ Computer - Unreal Tournament - Weapons - Flak Cannon/BotPack.u-Skins.Flak_t1(Texture)_0.png<>uid://usohe0xamku0::::res://myassets/weapons/new/PC _ Computer - Unreal Tournament - Weapons - Flak Cannon/BotPack.u-Skins.Flak_t2(Texture)_0.png<>uid://cuga3w7b8syc0::::res://myassets/weapons/new/PC _ Computer - Unreal Tournament - Weapons - Flak Cannon/BotPack.u-Skins.Flak_t3(Texture)_0.png<>uid://bpaqu4le6k5ap::::res://myassets/weapons/new/PC _ Computer - Unreal Tournament - Weapons - Flak Cannon/BotPack.u-Skins.Flak_t4(Texture)_0.png
+::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/::1795681985
+RocketLauncher0_tex08.png::CompressedTexture2D::2773532755250241172::1786231942::1795682010::1::::<><><>0<>0<>74ea71511091ec51258d13407e99f3aa<>res://.godot/imported/RocketLauncher0_tex08.png-f1dbe63e1d69b654ddea11ca8751fd3d.s3tc.ctex::
+RocketLauncher0_tex09.png::CompressedTexture2D::7042602779458192070::1786231942::1795682011::1::::<><><>0<>0<>c41ee7c9dba6ce85d5ef87f6caf7a3fb<>res://.godot/imported/RocketLauncher0_tex09.png-bfd628ccbcb90acd773a1f8404dfa6b4.s3tc.ctex::
+RocketLauncher0_tex10.png::CompressedTexture2D::8065725646871515260::1786231942::1795682010::1::::<><><>0<>0<>412783927b798707b9962bf436ca0c1e<>res://.godot/imported/RocketLauncher0_tex10.png-016aec01e2179aa838de4541520878af.s3tc.ctex::
+RocketLauncher0_tex25.png::CompressedTexture2D::8257873054792637802::1786231942::1795682010::1::::<><><>0<>0<>17fd2a34888651f9e642892539a96bd1<>res://.godot/imported/RocketLauncher0_tex25.png-95877afb319157a43420f2c1b8152e5c.s3tc.ctex::
+RocketLauncher0_tex41.png::CompressedTexture2D::7517968791995215654::1786231942::1795682010::1::::<><><>0<>0<>f796490bdd7ab3dcf6845a3560640248<>res://.godot/imported/RocketLauncher0_tex41.png-9f66de436efe2b62f960b74942cacff6.s3tc.ctex::
+RocketLauncher0_tex78.png::CompressedTexture2D::5921060626385422167::1786231942::1795682010::1::::<><><>0<>0<>1cfc702f904f1825db1e4298554df735<>res://.godot/imported/RocketLauncher0_tex78.png-ebaea30b3f236fae09ff8b8cd66376f8.s3tc.ctex::
+RocketLauncher0_tex82.png::CompressedTexture2D::5446010424619887093::1786231942::1795682011::1::::<><><>0<>0<>1c697e177e3e1aec92a6b3f61e82eb63<>res://.godot/imported/RocketLauncher0_tex82.png-c0ea6cdc373a1bd5e7b6a71573ac351b.s3tc.ctex::
+RocketLauncher.obj::Mesh::2464471929104265463::1786231979::1795681985::1::::<><><>0<>0<>40a0a76b631cee69a9aed1e4bc4fc532<>res://.godot/imported/RocketLauncher.obj-c7e192e9a501c4238c7025ebae158be3.mesh<*>res://.godot/imported/RocketLauncher.obj-c7e192e9a501c4238c7025ebae158be3.mesh::uid://c7lqvyq8uq183::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex09.png<>uid://cqmhad8fmuuyx::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex78.png<>uid://dfd0323ww3nwg::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex41.png<>uid://bfrrxdhwu32ls::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex08.png<>uid://cjuc84nvjasft::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex82.png<>uid://dpwf7y53f88eg::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex25.png<>uid://dm6dk8mw1ckc7::::res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rocket Launcher/RocketLauncher0_tex10.png
+::res://myassets/weapons/new/pulse rifle/::1795681985
+pulse rifle (pick up).obj::Mesh::6735440299684246245::1324003194::1795681985::1::::<><><>0<>0<>6b1528d4281ea5f6d7ae58806205a722<>res://.godot/imported/pulse rifle (pick up).obj-203c92cc7349827dd2b73ecce6507896.mesh<*>res://.godot/imported/pulse rifle (pick up).obj-203c92cc7349827dd2b73ecce6507896.mesh::uid://drbwk5acarvvm::::res://myassets/weapons/new/pulse rifle/tex3.png
+pulse rifle.obj::Mesh::4721330136243472217::1324003070::1795681985::1::::<><><>0<>0<>2747a5eaa02e774e06c338c8872c4fff<>res://.godot/imported/pulse rifle.obj-0753f1562015261646ed89d875c6773e.mesh<*>res://.godot/imported/pulse rifle.obj-0753f1562015261646ed89d875c6773e.mesh::uid://dwcogamfh0eww::::res://myassets/weapons/new/pulse rifle/tex1.png
+tex1.png::CompressedTexture2D::8708406138061467498::1324002842::1795682011::1::::<><><>0<>0<>e4c663c9e4a9934fdf696915a5f94e0a<>res://.godot/imported/tex1.png-4d3a32ac5bf90c71810dd19c04e77623.s3tc.ctex::
+tex2.png::CompressedTexture2D::8811939180569187145::1324002788::1795681979::1::::<><><>0<>0<>212e23fc44857661f90c63f0c6df6778<>res://.godot/imported/tex2.png-33f82aa30374f343831352699e7549ba.ctex::
+tex3.png::CompressedTexture2D::8355891978251892978::1324002866::1795682010::1::::<><><>0<>0<>3adac74ade33572637f24c77ba371e04<>res://.godot/imported/tex3.png-0749143e4092a2b37067425ed10ba1e3.s3tc.ctex::
+tex4.png::CompressedTexture2D::5827292708905552886::1324002820::1795681976::1::::<><><>0<>0<>f98b6ca71de9db6a74613ffe6f3875d2<>res://.godot/imported/tex4.png-4177e9c71f66c8c1865259315f1c198e.ctex::
+::res://myassets/weapons/new/rail-gun/::1795675118
+::res://myassets/weapons/new/rail-gun/source/::1795681991
+rail gun.fbx::PackedScene::8093392671678557714::1707439880::1795681991::1::::<><><>0<>0<>3389d4c8f9e0f349d57018b0fee54072<>res://.godot/imported/rail gun.fbx-c17ece8b35c05f7b7325025903c27c12.scn::
+::res://myassets/weapons/new/rail-gun/textures/::1795681976
+internal_ground_ao_texture.jpeg::CompressedTexture2D::5735276953784588464::1707439880::1795681976::1::::<><><>0<>0<>c99349e73878352863299e3e9b0588c9<>res://.godot/imported/internal_ground_ao_texture.jpeg-0c1a3cfa1067ce696bf3d3eac416fbc9.ctex::
+::res://myassets/weapons/new/ray-gun/::1795675119
+::res://myassets/weapons/new/ray-gun/source/::1795681988
+RaY Gun.fbx::PackedScene::3502595099087280429::1686163004::1795681988::1::::<><><>0<>0<>83d722f626fe961c62776df99eae4778<>res://.godot/imported/RaY Gun.fbx-d4e09cfb701c38345ae6c1a11ac3f8db.scn::
+::res://myassets/weapons/new/ray-gun/textures/::1795681981
+RaY_Gun_energy_meter_BaseColor.png::CompressedTexture2D::2070496358354809539::1686163006::1795681977::1::::<><><>0<>0<>a6495fc573c7a6afc5450d2ae85d1554<>res://.godot/imported/RaY_Gun_energy_meter_BaseColor.png-3884166c9f64e575c34e8c3c8edc307a.ctex::
+RaY_Gun_energy_meter_Emissive.png::CompressedTexture2D::4539164582912567402::1686163004::1795681977::1::::<><><>0<>0<>19047c40b24cb1684eb788f9cbdb1c1e<>res://.godot/imported/RaY_Gun_energy_meter_Emissive.png-2c6d3e15db5a0c86dd9d25f9ad77ef19.ctex::
+RaY_Gun_energy_meter_Height.png::CompressedTexture2D::6774660267793336279::1686163006::1795681977::1::::<><><>0<>0<>b57524bc8eca54c50bb1a31caa88918d<>res://.godot/imported/RaY_Gun_energy_meter_Height.png-d57be4767e54a7b55935f07de5b23e4d.ctex::
+RaY_Gun_energy_meter_Metallic.png::CompressedTexture2D::7310417108358652947::1686163004::1795681979::1::::<><><>0<>0<>51a02c3f7b42ea98271bc71e9ae09515<>res://.godot/imported/RaY_Gun_energy_meter_Metallic.png-67dc68da37933cfe6a1fbae6a8f22249.ctex::
+RaY_Gun_energy_meter_Normal.png::CompressedTexture2D::7909782752717358647::1686163006::1795681978::1::::<><><>0<>0<>f16edbb78059f36e6f1ddfdfc7c70036<>res://.godot/imported/RaY_Gun_energy_meter_Normal.png-ce4cff0956fab73048bc3a01ed1fb5fe.ctex::
+RaY_Gun_energy_meter_Roughness.png::CompressedTexture2D::1265540333584581926::1686163006::1795681978::1::::<><><>0<>0<>282f4f5868dd5e599cd116c34427c657<>res://.godot/imported/RaY_Gun_energy_meter_Roughness.png-f43ef9e5fbd146280e412d2c5abaa300.ctex::
+RaY_Gun_glass_BaseColor.png::CompressedTexture2D::4667036120839699839::1686163006::1795681978::1::::<><><>0<>0<>71e3524aeee63e8fb280658a31fddfb9<>res://.godot/imported/RaY_Gun_glass_BaseColor.png-95473241b6b0251f9158adbbc8989245.ctex::
+RaY_Gun_glass_Height.png::CompressedTexture2D::6732915261806997057::1686163004::1795681978::1::::<><><>0<>0<>68d1e459921f97f4e5754a783b7500a9<>res://.godot/imported/RaY_Gun_glass_Height.png-907f3655e42b5a434adf08d3977bb1b5.ctex::
+RaY_Gun_glass_Metallic.png::CompressedTexture2D::863092531630096207::1686163006::1795681978::1::::<><><>0<>0<>21a21c77b24a97099dbd6f9c59cb8ac0<>res://.godot/imported/RaY_Gun_glass_Metallic.png-7ff42cd53824935c77ea810aff78584e.ctex::
+RaY_Gun_glass_Normal.png::CompressedTexture2D::9092615962215169421::1686163006::1795681976::1::::<><><>0<>0<>4defc4d386aeba9162497c883ecf92ca<>res://.godot/imported/RaY_Gun_glass_Normal.png-ca8904799368b4bef33cb022875a53cf.ctex::
+RaY_Gun_glass_Roughness.png::CompressedTexture2D::3125855128383177137::1686163006::1795681976::1::::<><><>0<>0<>1ca80fef5649c2473fb4f46d05db8d59<>res://.godot/imported/RaY_Gun_glass_Roughness.png-836ef356a84d6607f6de2bf2d9059ef3.ctex::
+RaY_Gun_plasma_in_the_middle_BaseColor.png::CompressedTexture2D::5520672395146905273::1686163004::1795681979::1::::<><><>0<>0<>2f6235d68cd15dc84b33975c8b52347f<>res://.godot/imported/RaY_Gun_plasma_in_the_middle_BaseColor.png-1005f869c76fdb059dafa650e41210ad.ctex::
+RaY_Gun_plasma_in_the_middle_Emissive.png::CompressedTexture2D::2376977610817648893::1686163006::1795681979::1::::<><><>0<>0<>b5106f5427ce8076ed04de9fb96184d4<>res://.godot/imported/RaY_Gun_plasma_in_the_middle_Emissive.png-ede4e5244807bfc3ea328d3066ded01d.ctex::
+RaY_Gun_plasma_in_the_middle_Height.png::CompressedTexture2D::6894600762320583772::1686163006::1795681977::1::::<><><>0<>0<>680418737d78c86025e044c8d565f844<>res://.godot/imported/RaY_Gun_plasma_in_the_middle_Height.png-07cc608172e0ee4dd7ba9c39df1a3752.ctex::
+RaY_Gun_plasma_in_the_middle_Metallic.png::CompressedTexture2D::6330618841087996365::1686163006::1795681978::1::::<><><>0<>0<>508734cbb679aaed6d722e5dd00e07e3<>res://.godot/imported/RaY_Gun_plasma_in_the_middle_Metallic.png-c78fd52c412b89cb28b7e7e3943acfdd.ctex::
+RaY_Gun_plasma_in_the_middle_Normal.png::CompressedTexture2D::2674171656730328248::1686163004::1795681977::1::::<><><>0<>0<>32a09c70c2fc3f0d05888172b0c67433<>res://.godot/imported/RaY_Gun_plasma_in_the_middle_Normal.png-3c7e98983ebc8a7e61b68f955d2e60b4.ctex::
+RaY_Gun_plasma_in_the_middle_Roughness.png::CompressedTexture2D::473481648790358721::1686163004::1795681978::1::::<><><>0<>0<>8c2879611c3461645daff3401636a898<>res://.godot/imported/RaY_Gun_plasma_in_the_middle_Roughness.png-7d1946ccbb385757b86a519ea72c6b10.ctex::
+RaY_Gun_ray_gun_BaseColor.png::CompressedTexture2D::1471587577409947142::1686163006::1795681981::1::::<><><>0<>0<>1d995b9e5eab171a107cb26e34d33b77<>res://.godot/imported/RaY_Gun_ray_gun_BaseColor.png-ec7a47f888719204f132df2acd775b0d.ctex::
+RaY_Gun_ray_gun_Height.png::CompressedTexture2D::4006555461091726540::1686163006::1795681978::1::::<><><>0<>0<>a9d2e51b75e3a148999cbf98f7681872<>res://.godot/imported/RaY_Gun_ray_gun_Height.png-a9b4b49f6488b9a7760a519abc06fc51.ctex::
+RaY_Gun_ray_gun_Metallic.png::CompressedTexture2D::7986087278589305734::1686163004::1795681978::1::::<><><>0<>0<>28e4069833f71125602783c582359c8c<>res://.godot/imported/RaY_Gun_ray_gun_Metallic.png-2d0df06e32e265459dce2408592426ca.ctex::
+RaY_Gun_ray_gun_Normal.png::CompressedTexture2D::7261335330243142367::1686163004::1795681981::1::::<><><>0<>0<>14f285319399f0635c29671790c7c863<>res://.godot/imported/RaY_Gun_ray_gun_Normal.png-0f2f24cdef914e5657d46c27e91e7cf7.ctex::
+RaY_Gun_ray_gun_Roughness.png::CompressedTexture2D::3484712456291927966::1686163006::1795681980::1::::<><><>0<>0<>20105acc2ce0425642241448a5633242<>res://.godot/imported/RaY_Gun_ray_gun_Roughness.png-fdb54e8ef80e9333ed82f619e5c75079.ctex::
+::res://myassets/weapons/new/retro-super-shotgun/::1795675119
+::res://myassets/weapons/new/retro-super-shotgun/source/::1795681997
+super_shotgun_psone_3.png::CompressedTexture2D::2427327369042624316::1795681986::1795681997::1::::<><><>0<>0<>358e10547824606615eab0159ed93253<>res://.godot/imported/super_shotgun_psone_3.png-a7765b730268cec19e53c36086fceeef.s3tc.ctex::
+super_shotgun_psone_2.png::CompressedTexture2D::3534664999750022778::1795681986::1795681996::1::::<><><>0<>0<>bb62154550d31664b8072de713b4e3b2<>res://.godot/imported/super_shotgun_psone_2.png-311ea8d1d65899f89f3b45707fe143dd.s3tc.ctex::
+super_shotgun_psone_1.png::CompressedTexture2D::8150485392524660080::1795681986::1795681996::1::::<><><>0<>0<>710fd4417340261567a0a7eb26f5a762<>res://.godot/imported/super_shotgun_psone_1.png-025f8c315e162048d230ae120cc1c56f.s3tc.ctex::
+super_shotgun_psone_0.png::CompressedTexture2D::2327437978622915805::1795681986::1795681997::1::::<><><>0<>0<>389b81a8a0e1f503494b04a63e31c509<>res://.godot/imported/super_shotgun_psone_0.png-26b45e31b694c881e5d9fb3fbce5ced7.s3tc.ctex::
+super_shotgun_psone.fbx::PackedScene::6876904653066032713::1614816524::1795681986::1::::<><><>0<>0<>75d11ae4be032ec9f445a79a8c0ebfee<>res://.godot/imported/super_shotgun_psone.fbx-20bce379cf29ccff01289dd1524e4761.scn::uid://8fotfmosb2pl::::res://myassets/weapons/new/retro-super-shotgun/source/super_shotgun_psone_0.png<>uid://doefkk8inwno7::::res://myassets/weapons/new/retro-super-shotgun/source/super_shotgun_psone_1.png<>uid://bqmhofbmvut83::::res://myassets/weapons/new/retro-super-shotgun/source/super_shotgun_psone_2.png<>uid://bat2yytfs15k7::::res://myassets/weapons/new/retro-super-shotgun/source/super_shotgun_psone_3.png
+::res://myassets/weapons/new/retro-super-shotgun/textures/::1795681976
+buckshot.png::CompressedTexture2D::6264498153156305367::1614816524::1795681976::1::::<><><>0<>0<>bedf21dc3307322147cfa6ca8c5698fe<>res://.godot/imported/buckshot.png-985a3b3d7686a55c013b6d2b6d3de9ae.ctex::
+buckshot_brass.png::CompressedTexture2D::7075960501977622160::1614816524::1795681976::1::::<><><>0<>0<>f817968cc2aea148c0dd2b431e073649<>res://.godot/imported/buckshot_brass.png-df2576e9a7e055549600d2b63c814335.ctex::
+gunmetal.png::CompressedTexture2D::7204914346347303104::1614816524::1795681976::1::::<><><>0<>0<>98f78fd73937536b645af5f9e49fdd53<>res://.godot/imported/gunmetal.png-03d7202abf5d0eccdb4e83e3d5faa040.ctex::
+gunwood.png::CompressedTexture2D::1446645606088310688::1614816524::1795681976::1::::<><><>0<>0<>9da6c662ac92cc5a4c9a7d87f2cdbd92<>res://.godot/imported/gunwood.png-d84f8af5ae66984bf56bf8394aa381d0.ctex::
 ::res://scenes/::1795125599
 anim_editor.tscn::PackedScene::-1::1795125599::0::1::::<><><>0<>0<><>::res://scripts/anim_editor.gd
 customize.tscn::PackedScene::-1::1795123584::0::1::::<><><>0<>0<><>::res://scripts/customize.gd
@@ -846,41 +1051,46 @@ player.tscn::PackedScene::-1::1795123585::0::1::::<><><>0<>0<><>::res://scripts/
 barrel.tscn::PackedScene::-1::1795156192::0::1::::<><><>0<>0<><>::res://materials/barrel_blue.tres
 crate.tscn::PackedScene::-1::1795156192::0::1::::<><><>0<>0<><>::res://materials/crate.tres
 explosive_barrel.tscn::PackedScene::-1::1795156192::0::1::::<><><>0<>0<><>::res://materials/barrel_red.tres
-::res://scripts/::1795193630
+::res://scripts/::1795679422
 aim_modifier.gd::GDScript::3000023125426897593::1795152131::0::1::::AimModifier<>SkeletonModifier3D<><>0<>0<><>::
-anim_editor.gd::GDScript::9001871074090897369::1795133471::0::1::::<>Node<><>0<>0<><>::
+anim_editor.gd::GDScript::9001871074090897369::1795642185::0::1::::<>Node<><>0<>0<><>::
 anim_lib.gd::GDScript::7055169387663801159::1795125598::0::1::::<>Node<><>0<>0<><>::
 blockout_box.gd::GDScript::1753013468565472289::1795123587::0::1::::BlockoutBox<>StaticBody3D<><>0<>1<><>::
 bone_offset_modifier.gd::GDScript::8926779231159286905::1795129796::0::1::::BoneOffsetModifier<>SkeletonModifier3D<><>0<>0<><>::
-character_model.gd::GDScript::1484051849192795532::1795153735::0::1::::CharacterModel<>Node3D<><>0<>0<><>::
+character_model.gd::GDScript::1484051849192795532::1795599761::0::1::::CharacterModel<>Node3D<><>0<>0<><>::
 customize.gd::GDScript::5039196635129749208::1795123588::0::1::::<>Control<><>0<>0<><>::
 custom_map.gd::GDScript::7838099581985374928::1795123588::0::1::::<>RefCounted<><>0<>0<><>::
-game.gd::GDScript::3984646837391334599::1795157643::0::1::::<>Node<><>0<>0<><>::
-grip_lock.gd::GDScript::546934196590470807::1795193595::0::1::::GripLock<>SkeletonModifier3D<><>0<>0<><>::
-hud.gd::GDScript::415051082279396054::1795154088::0::1::::<>CanvasLayer<><>0<>0<><>::
+game.gd::GDScript::3984646837391334599::1795679422::0::1::::<>Node<><>0<>0<><>::
+game_hud.gd::GDScript::4384294636329747478::1795672204::0::1::::GameHud<>Control<><>0<>0<><>::
+grip_lock.gd::GDScript::546934196590470807::1795194408::0::1::::GripLock<>SkeletonModifier3D<><>0<>0<><>::
+hand_ik.gd::GDScript::2486311357691679371::1795672202::0::1::::HandIK<>SkeletonModifier3D<><>0<>0<><>::
+hud.gd::GDScript::415051082279396054::1795679421::0::1::::<>CanvasLayer<><>0<>0<><>::
 lighting.gd::GDScript::7076596106400717995::1795156445::0::1::::MapLighting<>RefCounted<><>0<>0<><>::
 map_builder.gd::GDScript::3140332157491317452::1795123589::0::1::::<>RefCounted<><>0<>0<><>::
 map_editor.gd::GDScript::650218744166685250::1795123590::0::1::::<>Node3D<><>0<>0<><>::
 map_geometry.gd::GDScript::5701639435809717307::1795145943::0::1::::<>Node3D<><>0<>0<><>::
 map_transfer.gd::GDScript::5001113666483237497::1795123590::0::1::::<>RefCounted<><>0<>0<><>::
-menu.gd::GDScript::4446639106440057350::1795152183::0::1::::<>Control<><>0<>0<><>::
-player.gd::GDScript::6789710762105499571::1795157642::0::1::::<>CharacterBody3D<><>0<>0<><>::
-projectiles.gd::GDScript::7947021075708131306::1795123591::0::1::::<>Node3D<><>0<>0<><>::
+menu.gd::GDScript::4446639106440057350::1795642185::0::1::::<>Control<><>0<>0<><>::
+player.gd::GDScript::6789710762105499571::1795679421::0::1::::<>CharacterBody3D<><>0<>0<><>::
+projectiles.gd::GDScript::7947021075708131306::1795672203::0::1::::<>Node3D<><>0<>0<><>::
 props.gd::GDScript::1286131594764697711::1795156191::0::1::::<>Node3D<><>0<>0<><>::
 psx.gd::GDScript::2628649804492730122::1795145060::0::1::::Psx<>RefCounted<><>0<>0<><>::
-sfx.gd::GDScript::5266259325891943166::1795152283::0::1::::Sfx<>RefCounted<><>0<>0<><>::
+sfx.gd::GDScript::5266259325891943166::1795679421::0::1::::Sfx<>RefCounted<><>0<>0<><>::
 weapons.gd::GDScript::3912816076588881820::1795123625::0::1::::Weapons<>RefCounted<><>0<>0<><>::
-weapon_anim_profile.gd::GDScript::7835690452825674743::1795130381::0::1::::WeaponAnimProfile<>Resource<><>0<>0<><>::
-weapon_data.gd::GDScript::4952455507578018613::1795123623::0::1::::WeaponData<>Resource<><>0<>0<><>::
+weapon_anim_profile.gd::GDScript::7835690452825674743::1795642185::0::1::::WeaponAnimProfile<>Resource<><>0<>0<><>::
+weapon_data.gd::GDScript::4952455507578018613::1795672204::0::1::::WeaponData<>Resource<><>0<>0<><>::
 weapon_ladder.gd::GDScript::520317486846907012::1795123624::0::1::::WeaponLadder<>Resource<><>0<>0<><>::
-weapon_model.gd::GDScript::1211420198810467793::1795193725::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
-world.gd::GDScript::4536108313284676655::1795153736::0::1::::<>Node3D<><>0<>0<><>::
+weapon_model.gd::GDScript::1211420198810467793::1795672203::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
+world.gd::GDScript::4536108313284676655::1795679421::0::1::::<>Node3D<><>0<>0<><>::
 ::res://shaders/::1795155843
 grit.gdshader::Shader::2916728138269834241::1795154088::0::1::::<><><>0<>0<><>::
 muzzle_flash.gdshader::Shader::1629520182479501601::1795145060::0::1::::<><><>0<>0<><>::
 psx_lit.gdshader::Shader::8332133566873729409::1795123626::0::1::::<><><>0<>0<><>::
 psx_post.gdshader::Shader::259906819707456449::1795123626::0::1::::<><><>0<>0<><>::
 vignette.gdshader::Shader::1106103444828045511::1795153736::0::1::::<><><>0<>0<><>::
+::res://tests/::1795681975
+srcview.gd::GDScript::233452368775629516::1795679423::0::1::::<>Node3D<><>0<>0<><>::
+srcview.tscn::PackedScene::-1::1795679423::0::1::::<><><>0<>0<><>::res://tests/srcview.gd
 ::res://textures/::1795123704
 brick.png::CompressedTexture2D::4525941314876667770::1795123626::1795123704::1::::<><><>0<>0<>5dea29c9425874c0e80f44fb4ad3c719<>res://.godot/imported/brick.png-a862f8fe817e29f6d92f427a7f45acbc.ctex::
 concrete.png::CompressedTexture2D::6985854491717262501::1795123627::1795123704::1::::<><><>0<>0<>6b9f4b93ca7797e993f70e3cf559cc3e<>res://.godot/imported/concrete.png-8f9f059bf109dbd4461c6d6a89a5897b.ctex::
@@ -888,14 +1098,15 @@ crate.png::CompressedTexture2D::7145298930212087852::1795123627::1795123704::1::
 dirt.png::CompressedTexture2D::4999518640088739925::1795123628::1795123704::1::::<><><>0<>0<>91a4aaa1506445edcce9f4ea7cf20335<>res://.godot/imported/dirt.png-8f3447f5703c4d1ffe16a06c7c96ba03.ctex::
 metal.png::CompressedTexture2D::6486611270009923480::1795123628::1795123704::1::::<><><>0<>0<>db28f211a75653db6bee4171ae68255e<>res://.godot/imported/metal.png-9741d6c86524c0d6f8de2fc968cc73c2.ctex::
 tile.png::CompressedTexture2D::3386620891754367503::1795123629::1795123704::1::::<><><>0<>0<>cbc1fcb71561827ae6f1389bc4b63de1<>res://.godot/imported/tile.png-8644383a6c109d9e066d6d3d1e5f8130.ctex::
-::res://tools/::1795193714
+::res://tools/::1795681975
 aim_check.gd::GDScript::3944690977238109866::1795152151::0::1::::<>Node3D<><>0<>0<><>::
 aim_check.tscn::PackedScene::-1::1795150289::0::1::::<><><>0<>0<><>::res://tools/aim_check.gd
 audio_check.gd::GDScript::2491928747844295864::1795152027::0::1::::<>Node3D<><>0<>0<><>::
 audio_check.tscn::PackedScene::-1::1795151996::0::1::::<><><>0<>0<><>::res://tools/audio_check.gd
-build_assets.gd::GDScript::6106880538261522301::1795157662::0::1::::<>SceneTree<><>0<>0<><>::
+build_assets.gd::GDScript::6106880538261522301::1795679422::0::1::::<>SceneTree<><>0<>0<><>::
 check_maps.gd::GDScript::8402202021255865564::1795157663::0::1::::<>SceneTree<><>0<>0<><>::
 make_map_props.gd::GDScript::2562492607795063391::1795157663::0::1::::<>SceneTree<><>0<>0<><>::
+psx_bake.gd::GDScript::7308443500912146723::1795679422::0::1::::PsxBake<>RefCounted<><>0<>0<><>::
 retarget_setup.gd::GDScript::4388861419831727172::1795123630::0::1::::<>SceneTree<><>0<>0<><>::
 shot_aim.gd::GDScript::4702846145040893153::1795148709::0::1::::<>Node3D<><>0<>0<><>::
 shot_aim.tscn::PackedScene::-1::1795148214::0::1::::<><><>0<>0<><>::res://tools/shot_aim.gd
@@ -905,9 +1116,10 @@ shot_pose.gd::GDScript::1772996116256173289::1795152184::0::1::::<>Node3D<><>0<>
 shot_pose.tscn::PackedScene::-1::1795150388::0::1::::<><><>0<>0<><>::res://tools/shot_pose.gd
 shot_weapon.gd::GDScript::2753251339015715661::1795157724::0::1::::<>Node3D<><>0<>0<><>::
 shot_weapon.tscn::PackedScene::-1::1795156446::0::1::::<><><>0<>0<><>::res://tools/shot_weapon.gd
+weapon_sources.gd::GDScript::6344665205539686541::1795679422::0::1::::WeaponSources<>RefCounted<><>0<>0<><>::
 ::res://tools/blender/::1795145783
-::res://weapons/::1795128959
-gun_game_ladder.tres::Resource/WeaponLadder::-1::1795123674::0::1::::<><><>0<>0<><>::res://scripts/weapon_ladder.gd<>res://scripts/weapon_data.gd<>res://weapons/data/pistol.tres<>res://weapons/data/smg.tres<>res://weapons/data/shotgun.tres<>res://weapons/data/assault_rifle.tres<>res://weapons/data/needler.tres<>res://weapons/data/gravity_gun.tres<>res://weapons/data/frag_grenade.tres<>res://weapons/data/plasma_grenade.tres<>res://weapons/data/crowbar.tres<>res://weapons/data/energy_sword.tres
+::res://weapons/::1795679423
+gun_game_ladder.tres::Resource/WeaponLadder::-1::1795679423::0::1::::<><><>0<>0<><>::res://scripts/weapon_ladder.gd<>res://scripts/weapon_data.gd<>res://weapons/data/pistol.tres<>res://weapons/data/smg.tres<>res://weapons/data/shotgun.tres<>res://weapons/data/assault_rifle.tres<>res://weapons/data/zapper.tres<>res://weapons/data/awp.tres<>res://weapons/data/golden_gun.tres<>res://weapons/data/super_shotgun.tres<>res://weapons/data/pulse_rifle.tres<>res://weapons/data/lancer.tres<>res://weapons/data/ray_gun.tres<>res://weapons/data/dl44.tres<>res://weapons/data/mega_buster.tres<>res://weapons/data/needler.tres<>res://weapons/data/railgun.tres<>res://weapons/data/bow.tres<>res://weapons/data/fire_flower.tres<>res://weapons/data/wand.tres<>res://weapons/data/proton_pack.tres<>res://weapons/data/gravity_gun.tres<>res://weapons/data/portal_gun.tres<>res://weapons/data/flak_cannon.tres<>res://weapons/data/rocket_launcher.tres<>res://weapons/data/noisy_cricket.tres<>res://weapons/data/bfg.tres<>res://weapons/data/crowbar.tres<>res://weapons/data/fork.tres<>res://weapons/data/buster_sword.tres<>res://weapons/data/master_sword.tres<>res://weapons/data/energy_sword.tres<>res://weapons/data/lightsaber.tres
 ::res://weapons/anim/::1795135686
 pistol.tres::Resource/WeaponAnimProfile::-1::1795134256::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
 shotgun.tres::Resource/WeaponAnimProfile::-1::1795136977::0::1::::<><><>0<>0<><>::res://scripts/weapon_anim_profile.gd
@@ -920,7 +1132,7 @@ smg.tres::Resource/WeaponAnimProfile::-1::1795135686::0::1::::<><><>0<>0<><>::re
 fp_shotgun.glb::PackedScene::5377485322803296885::1795136641::1795144678::1::::<><><>0<>0<>751eb67c0a368c5c61c15d7f484ddbcb<>res://.godot/imported/fp_shotgun.glb-43b071345d7c1febebcd0140d4b47907.scn::uid://msrn5ce1oxu5::::res://weapons/anim/_backup_before_arm_fix/glb/fp_shotgun_FPS_Arms_Albedo.png
 fp_shotgun_FPS_Arms_Albedo.png::CompressedTexture2D::880481906434435250::1795144678::1795144679::1::::<><><>0<>0<>1df933a3dfa34eaf6becb96b83e3766b<>res://.godot/imported/fp_shotgun_FPS_Arms_Albedo.png-d751781328737639f6d4c6eb0cf33455.s3tc.ctex::
 tp_shotgun.glb::PackedScene::5012547280138195833::1795136641::1795144679::1::::<><><>0<>0<>ea18fd5676469a489e7cd78e0b21933a<>res://.godot/imported/tp_shotgun.glb-701372bf7d0c9afbefd0289d35711654.scn::
-::res://weapons/data/::1795123674
+::res://weapons/data/::1795679430
 01_service_pistol.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
 02_magnum_revolver.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
 03_machine_pistol.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
@@ -937,60 +1149,144 @@ tp_shotgun.glb::PackedScene::5012547280138195833::1795136641::1795144679::1::::<
 14_railgun.tres::Resource::-1::1795123633::0::1::::<><><>0<>0<><>::
 15_rocket_launcher.tres::Resource::-1::1795123633::0::1::::<><><>0<>0<><>::
 16_energy_sword.tres::Resource::-1::1795123633::0::1::::<><><>0<>0<><>::
-assault_rifle.tres::Resource/WeaponData::-1::1795123672::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/assault_rifle_view.tscn<>res://weapons/models/assault_rifle_world.tscn
-crowbar.tres::Resource/WeaponData::-1::1795123672::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/crowbar_view.tscn<>res://weapons/models/crowbar_world.tscn
-energy_sword.tres::Resource/WeaponData::-1::1795123672::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/energy_sword_view.tscn<>res://weapons/models/energy_sword_world.tscn
-frag_grenade.tres::Resource/WeaponData::-1::1795123672::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/frag_grenade_view.tscn<>res://weapons/models/frag_grenade_world.tscn
-gravity_gun.tres::Resource/WeaponData::-1::1795123673::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/gravity_gun_view.tscn<>res://weapons/models/gravity_gun_world.tscn
-needler.tres::Resource/WeaponData::-1::1795123673::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/needler_view.tscn<>res://weapons/models/needler_world.tscn
-pistol.tres::Resource/WeaponData::-1::1795123673::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/pistol_view.tscn<>res://weapons/models/pistol_world.tscn
-plasma_grenade.tres::Resource/WeaponData::-1::1795123673::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/plasma_grenade_view.tscn<>res://weapons/models/plasma_grenade_world.tscn
-shotgun.tres::Resource/WeaponData::-1::1795123673::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/shotgun_view.tscn<>res://weapons/models/shotgun_world.tscn
-smg.tres::Resource/WeaponData::-1::1795123674::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/smg_view.tscn<>res://weapons/models/smg_world.tscn
-::res://weapons/models/::1795128217
-assault_rifle_view.tscn::PackedScene::-1::1795128213::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_rifle.glb
-assault_rifle_world.tscn::PackedScene::-1::1795128213::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_rifle.glb
+assault_rifle.tres::Resource/WeaponData::-1::1795679423::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/assault_rifle_view.tscn<>res://weapons/models/assault_rifle_world.tscn
+awp.tres::Resource/WeaponData::-1::1795679424::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/awp_view.tscn<>res://weapons/models/awp_world.tscn
+bfg.tres::Resource/WeaponData::-1::1795679424::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/bfg_view.tscn<>res://weapons/models/bfg_world.tscn
+bow.tres::Resource/WeaponData::-1::1795679424::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/bow_view.tscn<>res://weapons/models/bow_world.tscn
+buster_sword.tres::Resource/WeaponData::-1::1795679424::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/buster_sword_view.tscn<>res://weapons/models/buster_sword_world.tscn
+crowbar.tres::Resource/WeaponData::-1::1795679424::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/crowbar_view.tscn<>res://weapons/models/crowbar_world.tscn
+dl44.tres::Resource/WeaponData::-1::1795679425::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/dl44_view.tscn<>res://weapons/models/dl44_world.tscn
+energy_sword.tres::Resource/WeaponData::-1::1795679425::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/energy_sword_view.tscn<>res://weapons/models/energy_sword_world.tscn
+fire_flower.tres::Resource/WeaponData::-1::1795679425::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/fire_flower_view.tscn<>res://weapons/models/fire_flower_world.tscn
+flak_cannon.tres::Resource/WeaponData::-1::1795679425::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/flak_cannon_view.tscn<>res://weapons/models/flak_cannon_world.tscn
+fork.tres::Resource/WeaponData::-1::1795679425::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/fork_view.tscn<>res://weapons/models/fork_world.tscn
+frag_grenade.tres::Resource/WeaponData::-1::1795679426::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/frag_grenade_view.tscn<>res://weapons/models/frag_grenade_world.tscn
+golden_gun.tres::Resource/WeaponData::-1::1795679426::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/golden_gun_view.tscn<>res://weapons/models/golden_gun_world.tscn
+gravity_gun.tres::Resource/WeaponData::-1::1795679426::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/gravity_gun_view.tscn<>res://weapons/models/gravity_gun_world.tscn
+lancer.tres::Resource/WeaponData::-1::1795679426::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/lancer_view.tscn<>res://weapons/models/lancer_world.tscn
+lightsaber.tres::Resource/WeaponData::-1::1795679427::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/lightsaber_view.tscn<>res://weapons/models/lightsaber_world.tscn
+master_sword.tres::Resource/WeaponData::-1::1795679427::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/master_sword_view.tscn<>res://weapons/models/master_sword_world.tscn
+mega_buster.tres::Resource/WeaponData::-1::1795679427::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/mega_buster_view.tscn<>res://weapons/models/mega_buster_world.tscn
+needler.tres::Resource/WeaponData::-1::1795679427::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/needler_view.tscn<>res://weapons/models/needler_world.tscn
+noisy_cricket.tres::Resource/WeaponData::-1::1795679427::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/noisy_cricket_view.tscn<>res://weapons/models/noisy_cricket_world.tscn
+pistol.tres::Resource/WeaponData::-1::1795679427::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/pistol_view.tscn<>res://weapons/models/pistol_world.tscn
+plasma_grenade.tres::Resource/WeaponData::-1::1795679428::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/plasma_grenade_view.tscn<>res://weapons/models/plasma_grenade_world.tscn
+portal_gun.tres::Resource/WeaponData::-1::1795679428::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/portal_gun_view.tscn<>res://weapons/models/portal_gun_world.tscn
+proton_pack.tres::Resource/WeaponData::-1::1795679428::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/proton_pack_view.tscn<>res://weapons/models/proton_pack_world.tscn
+pulse_rifle.tres::Resource/WeaponData::-1::1795679428::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/pulse_rifle_view.tscn<>res://weapons/models/pulse_rifle_world.tscn
+railgun.tres::Resource/WeaponData::-1::1795679429::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/railgun_view.tscn<>res://weapons/models/railgun_world.tscn
+ray_gun.tres::Resource/WeaponData::-1::1795679429::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/ray_gun_view.tscn<>res://weapons/models/ray_gun_world.tscn
+rocket_launcher.tres::Resource/WeaponData::-1::1795679429::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/rocket_launcher_view.tscn<>res://weapons/models/rocket_launcher_world.tscn
+shotgun.tres::Resource/WeaponData::-1::1795679429::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/shotgun_view.tscn<>res://weapons/models/shotgun_world.tscn
+smg.tres::Resource/WeaponData::-1::1795679429::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/smg_view.tscn<>res://weapons/models/smg_world.tscn
+super_shotgun.tres::Resource/WeaponData::-1::1795679430::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/super_shotgun_view.tscn<>res://weapons/models/super_shotgun_world.tscn
+wand.tres::Resource/WeaponData::-1::1795679430::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/wand_view.tscn<>res://weapons/models/wand_world.tscn
+zapper.tres::Resource/WeaponData::-1::1795679430::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/zapper_view.tscn<>res://weapons/models/zapper_world.tscn
+::res://weapons/models/::1795679512
+assault_rifle_view.tscn::PackedScene::-1::1795679430::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_rifle.glb
+assault_rifle_world.tscn::PackedScene::-1::1795679430::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_rifle.glb
+awp_view.tscn::PackedScene::-1::1795679431::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/awp.res
+awp_world.tscn::PackedScene::-1::1795679431::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/awp.res
 battle_rifle_view.tscn::PackedScene::-1::1795123674::0::1::::<><><>0<>0<><>::
 battle_rifle_world.tscn::PackedScene::-1::1795123675::0::1::::<><><>0<>0<><>::
+bfg_view.tscn::PackedScene::-1::1795679431::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/bfg.res
+bfg_world.tscn::PackedScene::-1::1795679465::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/bfg.res
 blaster_pistol_view.tscn::PackedScene::-1::1795123675::0::1::::<><><>0<>0<><>::
 blaster_pistol_world.tscn::PackedScene::-1::1795123675::0::1::::<><><>0<>0<><>::
-crowbar_view.tscn::PackedScene::-1::1795128214::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/crowbar.glb
-crowbar_world.tscn::PackedScene::-1::1795128214::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/crowbar.glb
-energy_sword_view.tscn::PackedScene::-1::1795128214::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/energy_sword.glb
-energy_sword_world.tscn::PackedScene::-1::1795128214::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/energy_sword.glb
-frag_grenade_view.tscn::PackedScene::-1::1795128214::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/frag_grenade.glb
-frag_grenade_world.tscn::PackedScene::-1::1795128215::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/frag_grenade.glb
-gravity_gun_view.tscn::PackedScene::-1::1795128215::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_rifle.glb<>res://scripts/bone_offset_modifier.gd<>res://assets/weapons/props/gravity_gun.glb
-gravity_gun_world.tscn::PackedScene::-1::1795128215::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/gravity_gun.glb
+bow_view.tscn::PackedScene::-1::1795679466::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/bow.res<>res://weapons/models/src/arrow.res
+bow_world.tscn::PackedScene::-1::1795679466::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/bow.res<>res://weapons/models/src/arrow.res
+buster_sword_view.tscn::PackedScene::-1::1795679466::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/buster_sword.res
+buster_sword_world.tscn::PackedScene::-1::1795679466::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/buster_sword.res
+crowbar_view.tscn::PackedScene::-1::1795679466::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/crowbar.glb
+crowbar_world.tscn::PackedScene::-1::1795679467::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/crowbar.glb
+dl44_view.tscn::PackedScene::-1::1795679467::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb
+dl44_world.tscn::PackedScene::-1::1795679467::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd
+energy_sword_view.tscn::PackedScene::-1::1795679467::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/energy_sword.glb
+energy_sword_world.tscn::PackedScene::-1::1795679467::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/energy_sword.glb
+fire_flower_view.tscn::PackedScene::-1::1795679468::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/flower.res
+fire_flower_world.tscn::PackedScene::-1::1795679468::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/flower.res
+flak_cannon_view.tscn::PackedScene::-1::1795679468::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/flak_cannon.res
+flak_cannon_world.tscn::PackedScene::-1::1795679468::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/flak_cannon.res
+fork_view.tscn::PackedScene::-1::1795679468::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/fork.res
+fork_world.tscn::PackedScene::-1::1795679469::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/fork.res
+frag_grenade_view.tscn::PackedScene::-1::1795679469::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/frag_grenade.glb
+frag_grenade_world.tscn::PackedScene::-1::1795679469::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/frag_grenade.glb
+golden_gun_view.tscn::PackedScene::-1::1795679469::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/golden_gun.res
+golden_gun_world.tscn::PackedScene::-1::1795679469::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/golden_gun.res
+gravity_gun_view.tscn::PackedScene::-1::1795679470::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/gravity_gun.glb
+gravity_gun_world.tscn::PackedScene::-1::1795679470::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/gravity_gun.glb
+lancer_view.tscn::PackedScene::-1::1795679470::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/lancer.res
+lancer_world.tscn::PackedScene::-1::1795679470::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/lancer.res
+lightsaber_view.tscn::PackedScene::-1::1795679470::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/lightsaber.res
+lightsaber_world.tscn::PackedScene::-1::1795679471::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/lightsaber.res
 lmg_view.tscn::PackedScene::-1::1795123677::0::1::::<><><>0<>0<><>::
 lmg_world.tscn::PackedScene::-1::1795123677::0::1::::<><><>0<>0<><>::
 machine_pistol_view.tscn::PackedScene::-1::1795123677::0::1::::<><><>0<>0<><>::
 machine_pistol_world.tscn::PackedScene::-1::1795123677::0::1::::<><><>0<>0<><>::
 magnum_revolver_view.tscn::PackedScene::-1::1795123678::0::1::::<><><>0<>0<><>::
 magnum_revolver_world.tscn::PackedScene::-1::1795123678::0::1::::<><><>0<>0<><>::
-needler_view.tscn::PackedScene::-1::1795128215::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_smg.glb<>res://scripts/bone_offset_modifier.gd<>res://assets/weapons/props/needler_fp.glb
-needler_world.tscn::PackedScene::-1::1795128215::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/needler.glb
-pistol_view.tscn::PackedScene::-1::1795128216::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_pistol.glb
-pistol_world.tscn::PackedScene::-1::1795128216::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_pistol.glb
-plasma_grenade_view.tscn::PackedScene::-1::1795128216::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/plasma_grenade.glb
-plasma_grenade_world.tscn::PackedScene::-1::1795128216::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/plasma_grenade.glb
+master_sword_view.tscn::PackedScene::-1::1795679471::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/master_sword.res
+master_sword_world.tscn::PackedScene::-1::1795679471::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/master_sword.res
+mega_buster_view.tscn::PackedScene::-1::1795679471::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/buster.res
+mega_buster_world.tscn::PackedScene::-1::1795679471::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/buster.res
+needler_view.tscn::PackedScene::-1::1795679472::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/needler_fp.glb
+needler_world.tscn::PackedScene::-1::1795679472::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/needler.glb
+noisy_cricket_view.tscn::PackedScene::-1::1795679472::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/noisy_cricket.res
+noisy_cricket_world.tscn::PackedScene::-1::1795679472::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/noisy_cricket.res
+pistol_view.tscn::PackedScene::-1::1795679472::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_pistol.glb
+pistol_world.tscn::PackedScene::-1::1795679473::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_pistol.glb
+plasma_grenade_view.tscn::PackedScene::-1::1795679473::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://assets/weapons/props/plasma_grenade.glb
+plasma_grenade_world.tscn::PackedScene::-1::1795679473::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/props/plasma_grenade.glb
 plasma_repeater_view.tscn::PackedScene::-1::1795123679::0::1::::<><><>0<>0<><>::
 plasma_repeater_world.tscn::PackedScene::-1::1795123679::0::1::::<><><>0<>0<><>::
-pulse_rifle_view.tscn::PackedScene::-1::1795123679::0::1::::<><><>0<>0<><>::
-pulse_rifle_world.tscn::PackedScene::-1::1795123680::0::1::::<><><>0<>0<><>::
+portal_gun_view.tscn::PackedScene::-1::1795679473::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/portal_gun.res
+portal_gun_world.tscn::PackedScene::-1::1795679473::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/portal_gun.res
+proton_pack_view.tscn::PackedScene::-1::1795679474::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/proton.res
+proton_pack_world.tscn::PackedScene::-1::1795679474::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/proton.res
+pulse_rifle_view.tscn::PackedScene::-1::1795679474::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/pulse_rifle.res
+pulse_rifle_world.tscn::PackedScene::-1::1795679474::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/pulse_rifle.res
 pump_shotgun_view.tscn::PackedScene::-1::1795123680::0::1::::<><><>0<>0<><>::
 pump_shotgun_world.tscn::PackedScene::-1::1795123680::0::1::::<><><>0<>0<><>::
-railgun_view.tscn::PackedScene::-1::1795123680::0::1::::<><><>0<>0<><>::
-railgun_world.tscn::PackedScene::-1::1795123680::0::1::::<><><>0<>0<><>::
-ray_gun_view.tscn::PackedScene::-1::1795123681::0::1::::<><><>0<>0<><>::
-ray_gun_world.tscn::PackedScene::-1::1795123681::0::1::::<><><>0<>0<><>::
-rocket_launcher_view.tscn::PackedScene::-1::1795123681::0::1::::<><><>0<>0<><>::
-rocket_launcher_world.tscn::PackedScene::-1::1795123681::0::1::::<><><>0<>0<><>::
+railgun_view.tscn::PackedScene::-1::1795679475::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb
+railgun_world.tscn::PackedScene::-1::1795679475::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd
+ray_gun_view.tscn::PackedScene::-1::1795679475::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/ray_gun.res
+ray_gun_world.tscn::PackedScene::-1::1795679475::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/ray_gun.res
+rocket_launcher_view.tscn::PackedScene::-1::1795679476::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/rocket_launcher.res
+rocket_launcher_world.tscn::PackedScene::-1::1795679505::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/rocket_launcher.res
 service_pistol_view.tscn::PackedScene::-1::1795123681::0::1::::<><><>0<>0<><>::
 service_pistol_world.tscn::PackedScene::-1::1795123682::0::1::::<><><>0<>0<><>::
-shotgun_view.tscn::PackedScene::-1::1795128216::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_shotgun.glb
-shotgun_world.tscn::PackedScene::-1::1795128217::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_shotgun.glb
-smg_view.tscn::PackedScene::-1::1795128217::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_smg.glb
-smg_world.tscn::PackedScene::-1::1795128217::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_smg.glb
+shotgun_view.tscn::PackedScene::-1::1795679505::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_shotgun.glb
+shotgun_world.tscn::PackedScene::-1::1795679505::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_shotgun.glb
+smg_view.tscn::PackedScene::-1::1795679505::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_smg.glb
+smg_world.tscn::PackedScene::-1::1795679506::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_smg.glb
 sniper_rifle_view.tscn::PackedScene::-1::1795123683::0::1::::<><><>0<>0<><>::
 sniper_rifle_world.tscn::PackedScene::-1::1795123683::0::1::::<><><>0<>0<><>::
+super_shotgun_view.tscn::PackedScene::-1::1795679511::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/super_shotgun.res
+super_shotgun_world.tscn::PackedScene::-1::1795679511::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/super_shotgun.res
+wand_view.tscn::PackedScene::-1::1795679512::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/wand.res
+wand_world.tscn::PackedScene::-1::1795679512::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/wand.res
+zapper_view.tscn::PackedScene::-1::1795679512::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://myassets/character/firstperson/arms_gloves_01.png<>res://myassets/character/firstperson/arms_rig.glb<>res://weapons/models/src/zapper.res
+zapper_world.tscn::PackedScene::-1::1795679512::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://weapons/models/src/zapper.res
+::res://weapons/models/src/::1795679511
+arrow.res::ArrayMesh::-1::1795679505::0::1::::<><><>0<>0<><>::
+awp.res::ArrayMesh::-1::1795679506::0::1::::<><><>0<>0<><>::
+bfg.res::ArrayMesh::-1::1795679506::0::1::::<><><>0<>0<><>::
+bow.res::ArrayMesh::-1::1795679506::0::1::::<><><>0<>0<><>::
+buster.res::ArrayMesh::-1::1795679507::0::1::::<><><>0<>0<><>::
+buster_sword.res::ArrayMesh::-1::1795679507::0::1::::<><><>0<>0<><>::
+flak_cannon.res::ArrayMesh::-1::1795679507::0::1::::<><><>0<>0<><>::
+flower.res::ArrayMesh::-1::1795679507::0::1::::<><><>0<>0<><>::
+fork.res::ArrayMesh::-1::1795679507::0::1::::<><><>0<>0<><>::
+golden_gun.res::ArrayMesh::-1::1795679508::0::1::::<><><>0<>0<><>::
+lancer.res::ArrayMesh::-1::1795679508::0::1::::<><><>0<>0<><>::
+lightsaber.res::ArrayMesh::-1::1795679508::0::1::::<><><>0<>0<><>::
+master_sword.res::ArrayMesh::-1::1795679509::0::1::::<><><>0<>0<><>::
+noisy_cricket.res::ArrayMesh::-1::1795679509::0::1::::<><><>0<>0<><>::
+portal_gun.res::ArrayMesh::-1::1795679509::0::1::::<><><>0<>0<><>::
+proton.res::ArrayMesh::-1::1795679509::0::1::::<><><>0<>0<><>::
+pulse_rifle.res::ArrayMesh::-1::1795679510::0::1::::<><><>0<>0<><>::
+ray_gun.res::ArrayMesh::-1::1795679510::0::1::::<><><>0<>0<><>::
+rocket_launcher.res::ArrayMesh::-1::1795679510::0::1::::<><><>0<>0<><>::
+super_shotgun.res::ArrayMesh::-1::1795679511::0::1::::<><><>0<>0<><>::
+wand.res::ArrayMesh::-1::1795679511::0::1::::<><><>0<>0<><>::
+zapper.res::ArrayMesh::-1::1795679511::0::1::::<><><>0<>0<><>::

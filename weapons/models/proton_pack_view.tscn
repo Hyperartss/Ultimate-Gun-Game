@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_pxuq5"]
+[ext_resource type="Texture2D" path="res://myassets/character/firstperson/arms_gloves_01.png" id="2_gyt3s"]
+[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_5xvq6"]
+[ext_resource type="ArrayMesh" path="res://weapons/models/src/proton.res" id="4_340rt"]
+
+[node name="ProtonPackView" type="Node3D" unique_id=529232032 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
+script = ExtResource("1_pxuq5")
+anim_player = NodePath("Arms/AnimationPlayer")
+muzzle = NodePath("Holder/Item/Muzzle")
+anim_map = {
+"crouch_idle": "rest",
+"crouch_walk": "rest",
+"idle": "rest",
+"sprint": "rest",
+"walk": "rest"
+}
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+procedural_bob = true
+throwable_item = NodePath("Holder/Item")
+ik_rig = "fparms"
+ik_holder = NodePath("Holder")
+ik_left_rest = NodePath("LeftRest")
+arms_skin = ExtResource("2_gyt3s")
+default_keys = {
+"charge": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, -0.015, 0.04),
+"rot": Vector3(-3, 0, 0),
+"t": 0.25
+}, {
+"pos": Vector3(0.006, -0.01, 0.05),
+"rot": Vector3(2, 0, 0),
+"t": 0.5
+}, {
+"pos": Vector3(-0.006, -0.015, 0.05),
+"rot": Vector3(-2, 0, 0),
+"t": 0.75
+}],
+"charge_hold": [{
+"pos": Vector3(0, -0.01, 0.03),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.004, -0.008, 0.03),
+"rot": Vector3(0.6, 0, 0),
+"t": 0.05
+}, {
+"pos": Vector3(-0.004, -0.012, 0.03),
+"rot": Vector3(-0.6, 0, 0),
+"t": 0.1
+}],
+"draw": [{
+"pos": Vector3(0.02, -0.28, 0.06),
+"rot": Vector3(-45, 10, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.32
+}],
+"fire": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0.008, 0.01125),
+"rot": Vector3(1.75, 0, 0),
+"t": 0.035
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.16
+}],
+"melee": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.07, 0.04, -0.16),
+"rot": Vector3(18, 28, 32),
+"t": 0.09
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.35
+}],
+"reload": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.02, -0.11, 0.03),
+"rot": Vector3(-22, 8, 28),
+"t": 0.28
+}, {
+"pos": Vector3(0.02, -0.13, 0.03),
+"rot": Vector3(-26, 8, 32),
+"t": 0.55
+}, {
+"pos": Vector3(0.02, -0.11, 0.03),
+"rot": Vector3(-20, 6, 26),
+"t": 0.9
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 1.2
+}],
+"sprint": [{
+"pos": Vector3(0.04, -0.07, 0.04),
+"rot": Vector3(-18, 28, 12),
+"t": 0.0
+}]
+}
+
+[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_5xvq6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
+
+[node name="Holder" type="Node3D" parent="." unique_id=278048380]
+transform = Transform3D(0.9961947, 0.0060796766, 0.08694343, 0, 0.9975641, -0.06975647, -0.08715574, 0.06949103, 0.9937681, 0.17, -0.27, -0.44)
+
+[node name="Item" type="Node3D" parent="Holder" unique_id=1092201034]
+
+[node name="Model" type="Node3D" parent="Holder/Item" unique_id=734916796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.05)
+
+[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1845473792]
+mesh = ExtResource("4_340rt")
+
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1777457776]
+transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
+metadata/curl = 0.9
+metadata/thumb = 0.65
+
+[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=1219168464]
+transform = Transform3D(1, 0, 0, 0, 0.9961947, 0.087155744, 0, -0.087155744, 0.9961947, 0, 0, -0.2)
+metadata/curl = 0.85
+metadata/thumb = 0.5
+
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=240668173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.3)
+
+[node name="LeftRest" type="Marker3D" parent="." unique_id=1780979843]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

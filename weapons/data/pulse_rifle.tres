@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_pfwjn"]
+[ext_resource type="PackedScene" path="res://weapons/models/pulse_rifle_view.tscn" id="2_rafnw"]
+[ext_resource type="PackedScene" path="res://weapons/models/pulse_rifle_world.tscn" id="3_dhmqx"]
+
+[resource]
+script = ExtResource("1_pfwjn")
+display_name = "M41A Pulse Rifle"
+view_model = ExtResource("2_rafnw")
+world_model = ExtResource("3_dhmqx")
+source_game = "Aliens"
+damage = 19.0
+fire_rate = 14.0
+automatic = true
+spread = 2.4
+magazine = 99
+reload_time = 2.0
+recoil = 0.5
+can_aim = false
+sound_pitch = 1.25
+bot_range = 16.0

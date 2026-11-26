@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_27gp5"]
+[ext_resource type="PackedScene" path="res://weapons/models/mega_buster_view.tscn" id="2_j7f6q"]
+[ext_resource type="PackedScene" path="res://weapons/models/mega_buster_world.tscn" id="3_gkic1"]
+
+[resource]
+script = ExtResource("1_27gp5")
+display_name = "Mega Buster"
+behavior = "charge"
+view_model = ExtResource("2_j7f6q")
+world_model = ExtResource("3_gkic1")
+hold_style = "pistol"
+source_game = "Mega Man"
+damage = 20.0
+fire_rate = 7.0
+magazine = 0
+recoil = 0.4
+can_aim = false
+projectile_speed = 34.0
+projectile_kind = "buster"
+charge_time = 1.2
+charged_mult = 5.0
+fallback_sound = "buster"
+tracer_color = Color(1, 0.95, 0.4, 1)
+show_tracer = false
+bot_range = 16.0

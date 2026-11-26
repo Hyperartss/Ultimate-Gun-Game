@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_is6xb"]
+[ext_resource type="PackedScene" path="res://weapons/models/lancer_view.tscn" id="2_rac6v"]
+[ext_resource type="PackedScene" path="res://weapons/models/lancer_world.tscn" id="3_1c1h2"]
+
+[resource]
+script = ExtResource("1_is6xb")
+display_name = "Lancer"
+alt_attack = "chainsaw"
+view_model = ExtResource("2_rac6v")
+world_model = ExtResource("3_1c1h2")
+source_game = "Gears of War"
+damage = 26.0
+fire_rate = 10.5
+automatic = true
+magazine = 60
+reload_time = 2.2
+recoil = 0.8
+can_aim = false
+sound_pitch = 0.85
+tracer_color = Color(1, 0.75, 0.4, 1)

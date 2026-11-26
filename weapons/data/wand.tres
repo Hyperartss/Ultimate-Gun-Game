@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_m57d3"]
+[ext_resource type="PackedScene" path="res://weapons/models/wand_view.tscn" id="2_yvpod"]
+[ext_resource type="PackedScene" path="res://weapons/models/wand_world.tscn" id="3_ycyl8"]
+
+[resource]
+script = ExtResource("1_m57d3")
+display_name = "Elder Wand"
+behavior = "projectile"
+view_model = ExtResource("2_yvpod")
+world_model = ExtResource("3_ycyl8")
+hold_style = "pistol"
+source_game = "Harry Potter"
+damage = 200.0
+fire_rate = 0.9
+magazine = 0
+recoil = 0.5
+can_aim = false
+projectile_speed = 70.0
+projectile_kind = "spell"
+fallback_sound = "laser"
+sound_pitch = 0.6
+show_tracer = false
+bot_range = 20.0

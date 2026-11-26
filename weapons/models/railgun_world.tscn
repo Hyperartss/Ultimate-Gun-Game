@@ -1,3 +1,317 @@
 [gd_scene format=3]
 
-[node name="Obsolete" type="Node3D"]
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_uqbne"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o2oat"]
+albedo_color = Color(0.3, 0.32, 0.35, 1)
+metallic = 0.3
+roughness = 0.55
+metadata/keep = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_riak5"]
+material = SubResource("StandardMaterial3D_o2oat")
+size = Vector3(0.07, 0.1, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t7tgy"]
+albedo_color = Color(0.3, 0.32, 0.35, 1)
+metallic = 0.3
+roughness = 0.55
+metadata/keep = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_icmn6"]
+material = SubResource("StandardMaterial3D_t7tgy")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.35
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cllva"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+metallic = 0.3
+roughness = 0.55
+metadata/keep = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_6j4tk"]
+material = SubResource("StandardMaterial3D_cllva")
+size = Vector3(0.05, 0.11, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_15anf"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_5uea2"]
+material = SubResource("StandardMaterial3D_15anf")
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2jbrd"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_g8tvf"]
+material = SubResource("StandardMaterial3D_2jbrd")
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p1xb1"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_o4a4p"]
+material = SubResource("StandardMaterial3D_p1xb1")
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4ryf7"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_4jbfk"]
+material = SubResource("StandardMaterial3D_4ryf7")
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gfwlg"]
+albedo_color = Color(0.2, 1, 0.4, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.2, 1, 0.4, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="TorusMesh" id="TorusMesh_43yl1"]
+material = SubResource("StandardMaterial3D_gfwlg")
+inner_radius = 0.03
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
+
+[node name="RailgunWorld" type="Node3D" unique_id=1205176008 node_paths=PackedStringArray("muzzle")]
+script = ExtResource("1_uqbne")
+muzzle = NodePath("Item/Muzzle")
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+default_tp_keys = {
+"block": [{
+"pos": Vector3(-0.22, 0.22, 0.05),
+"rot": Vector3(10, 30, 75),
+"t": 0.0
+}],
+"chainsaw": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, -0.02, -0.12),
+"rot": Vector3(-6, 0, 0),
+"t": 0.1
+}, {
+"pos": Vector3(0.012, -0.02, -0.16),
+"rot": Vector3(-3, 0, 0),
+"t": 0.14
+}, {
+"pos": Vector3(-0.012, -0.02, -0.16),
+"rot": Vector3(-9, 0, 0),
+"t": 0.19
+}, {
+"pos": Vector3(0.012, -0.02, -0.16),
+"rot": Vector3(-3, 0, 0),
+"t": 0.24000000000000002
+}, {
+"pos": Vector3(-0.012, -0.02, -0.16),
+"rot": Vector3(-9, 0, 0),
+"t": 0.29000000000000004
+}, {
+"pos": Vector3(0.012, -0.02, -0.16),
+"rot": Vector3(-3, 0, 0),
+"t": 0.34
+}, {
+"pos": Vector3(-0.012, -0.02, -0.16),
+"rot": Vector3(-9, 0, 0),
+"t": 0.39
+}, {
+"pos": Vector3(0.012, -0.02, -0.16),
+"rot": Vector3(-3, 0, 0),
+"t": 0.44000000000000006
+}, {
+"pos": Vector3(-0.012, -0.02, -0.16),
+"rot": Vector3(-9, 0, 0),
+"t": 0.49000000000000005
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.75
+}],
+"charge_hold": [{
+"pos": Vector3(0, 0.02, 0.1),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}],
+"melee_hook": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.05, 0.28, 0.12),
+"rot": Vector3(42, 0, -20),
+"t": 0.13
+}, {
+"pos": Vector3(-0.38, -0.12, -0.28),
+"rot": Vector3(-72, 42, 40),
+"t": 0.3
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.62
+}],
+"punch": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.06, 0.06, -0.24),
+"rot": Vector3(15, 20, 0),
+"t": 0.1
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.36
+}],
+"reload": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.06, -0.13, 0.06),
+"rot": Vector3(-25, 0, 30),
+"t": 0.3
+}, {
+"pos": Vector3(-0.06, -0.14, 0.06),
+"rot": Vector3(-28, 0, 32),
+"t": 1.0
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 1.3
+}],
+"shoot": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0.012, 0.05),
+"rot": Vector3(7, 0, 0),
+"t": 0.04
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.16
+}],
+"sword_attack": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.05, 0.28, 0.12),
+"rot": Vector3(42, 0, -20),
+"t": 0.13
+}, {
+"pos": Vector3(-0.38, -0.12, -0.28),
+"rot": Vector3(-72, 42, 40),
+"t": 0.3
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.62
+}],
+"throw": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.05, 0.36, 0.26),
+"rot": Vector3(-60, 0, 0),
+"t": 0.2
+}, {
+"pos": Vector3(0, 0.2, -0.42),
+"rot": Vector3(30, 0, 0),
+"t": 0.36
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.62
+}]
+}
+
+[node name="Item" type="Node3D" parent="." unique_id=1302216581]
+
+[node name="Model" type="Node3D" parent="Item" unique_id=1647774281]
+
+[node name="box0" type="MeshInstance3D" parent="Item/Model" unique_id=1031421406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.18)
+mesh = SubResource("BoxMesh_riak5")
+
+[node name="cyl1" type="MeshInstance3D" parent="Item/Model" unique_id=1818837165]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.6)
+mesh = SubResource("CylinderMesh_icmn6")
+
+[node name="box2" type="MeshInstance3D" parent="Item/Model" unique_id=1787328800]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, -0.03, 0)
+mesh = SubResource("BoxMesh_6j4tk")
+
+[node name="torus3" type="MeshInstance3D" parent="Item/Model" unique_id=1307472206]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.45)
+mesh = SubResource("TorusMesh_5uea2")
+
+[node name="torus4" type="MeshInstance3D" parent="Item/Model" unique_id=1373598439]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.51)
+mesh = SubResource("TorusMesh_g8tvf")
+
+[node name="torus5" type="MeshInstance3D" parent="Item/Model" unique_id=1509945967]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.57)
+mesh = SubResource("TorusMesh_o4a4p")
+
+[node name="torus6" type="MeshInstance3D" parent="Item/Model" unique_id=830065991]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.63)
+mesh = SubResource("TorusMesh_4jbfk")
+
+[node name="torus7" type="MeshInstance3D" parent="Item/Model" unique_id=1585843624]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.07, -0.69)
+mesh = SubResource("TorusMesh_43yl1")
+
+[node name="GripR" type="Marker3D" parent="Item" unique_id=1714892066]
+transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
+metadata/curl = 0.9
+metadata/thumb = 0.65
+
+[node name="GripL" type="Marker3D" parent="Item" unique_id=875407837]
+transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0, -0.3)
+metadata/curl = 0.75
+metadata/thumb = 0.5
+
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=2074208295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, -0.78)

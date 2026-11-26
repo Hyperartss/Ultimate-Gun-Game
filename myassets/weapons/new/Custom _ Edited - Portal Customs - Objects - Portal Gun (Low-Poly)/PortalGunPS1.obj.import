@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bs2advk253ipa"
+path="res://.godot/imported/PortalGunPS1.obj-0697936e05513791f5670d8c184c1ffd.mesh"
+
+[deps]
+
+files=["res://.godot/imported/PortalGunPS1.obj-0697936e05513791f5670d8c184c1ffd.mesh"]
+
+source_file="res://myassets/weapons/new/Custom _ Edited - Portal Customs - Objects - Portal Gun (Low-Poly)/PortalGunPS1.obj"
+dest_files=["res://.godot/imported/PortalGunPS1.obj-0697936e05513791f5670d8c184c1ffd.mesh", "res://.godot/imported/PortalGunPS1.obj-0697936e05513791f5670d8c184c1ffd.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_3o0h1"]
+[ext_resource type="PackedScene" path="res://weapons/models/fork_view.tscn" id="2_lupq1"]
+[ext_resource type="PackedScene" path="res://weapons/models/fork_world.tscn" id="3_sd8rr"]
+
+[resource]
+script = ExtResource("1_3o0h1")
+display_name = "Fork"
+behavior = "melee"
+view_model = ExtResource("2_lupq1")
+world_model = ExtResource("3_sd8rr")
+hold_pose = "melee"
+hold_style = "melee"
+source_game = "Corridor Digital"
+tp_attack_action = "sword_attack"
+damage = 200.0
+fire_rate = 2.6
+magazine = 0
+can_aim = false
+melee_range = 1.7
+fallback_sound = "swing"
+sound_pitch = 1.5
+show_tracer = false
+bot_range = 1.5

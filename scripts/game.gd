@@ -13,12 +13,16 @@ const BOT_NAMES := ["Viper", "Rook", "Nomad", "Havoc", "Jinx", "Wraith", "Sarge"
 var mode := "solo"          # "solo", "host", "join"
 ## Animation Editor "Test in game": start on this weapon level (-1 = normal) and return here.
 var test_weapon_level := -1
+## Test runs (--startlevel=N): everyone, bots included, starts on ladder weapon N (0-based).
+var test_start_level := -1
 var return_scene := ""
 var map_path := "res://scenes/maps/dust2.tscn"
 var join_ip := "127.0.0.1"
 var port := DEFAULT_PORT
 var bot_count := 5
 var bot_skill := 1          # 0 easy, 1 normal, 2 hard
+## Bots sharpen up as the match goes on (time played and how far up the ladder the leader is).
+var difficulty_ramp := true
 var player_name := "Player"
 var character := "random"   # catalog path or "random"
 ## Bot roster: [{name, character ("random" or path), skill (-1 = use bot_skill)}]
@@ -49,6 +53,7 @@ func _ready() -> void:
 		elif a.begins_with("--ip="): join_ip = a.substr(5)
 		elif a.begins_with("--map="): map_path = a.substr(6)
 		elif a.begins_with("--speed="): Engine.time_scale = float(a.substr(8))
+		elif a.begins_with("--startlevel="): test_start_level = int(a.substr(13))
 
 # ---------------------------------------------------------------- settings
 
@@ -61,6 +66,7 @@ func load_settings() -> void:
 		fov = cf.get_value("player", "fov", fov)
 		bot_count = cf.get_value("match", "bot_count", bot_count)
 		bot_skill = cf.get_value("match", "bot_skill", bot_skill)
+		difficulty_ramp = cf.get_value("match", "difficulty_ramp", difficulty_ramp)
 		map_path = cf.get_value("match", "map", map_path)
 		join_ip = cf.get_value("net", "ip", join_ip)
 		port = cf.get_value("net", "port", port)
@@ -77,6 +83,7 @@ func save_settings() -> void:
 	cf.set_value("player", "fov", fov)
 	cf.set_value("match", "bot_count", bot_count)
 	cf.set_value("match", "bot_skill", bot_skill)
+	cf.set_value("match", "difficulty_ramp", difficulty_ramp)
 	cf.set_value("match", "map", map_path)
 	cf.set_value("net", "ip", join_ip)
 	cf.set_value("net", "port", port)
@@ -168,7 +175,9 @@ func _setup_input() -> void:
 	_add_action("sprint", [KEY_SHIFT])
 	_add_action("crouch", [KEY_CTRL, KEY_C])
 	_add_action("reload", [KEY_R])
-	_add_action("melee", [KEY_V, KEY_F])
+	_add_action("melee", [KEY_V])
+	_add_action("grenade", [KEY_G])
+	_add_action("flashlight", [KEY_F])
 	_add_action("scoreboard", [KEY_TAB])
 	_add_action("pause", [KEY_ESCAPE])
 	_add_action("fire", [], [MOUSE_BUTTON_LEFT])

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://barp4ap31bsf6"
+path="res://.godot/imported/Proton Export.Obj-5114a0b757b6c4dbc5fffb2f970d43d9.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Proton Export.Obj-5114a0b757b6c4dbc5fffb2f970d43d9.mesh"]
+
+source_file="res://myassets/weapons/new/ghostbusters-proton-pack/source/Proton Export.Obj"
+dest_files=["res://.godot/imported/Proton Export.Obj-5114a0b757b6c4dbc5fffb2f970d43d9.mesh", "res://.godot/imported/Proton Export.Obj-5114a0b757b6c4dbc5fffb2f970d43d9.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

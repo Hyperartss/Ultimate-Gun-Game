@@ -45,6 +45,8 @@ var level := 0
 var kills := 0
 var deaths := 0
 var last_hurt := -100.0
+## Weapon level the current view/world models were built for (not always == level, see set_stats).
+var _shown_level := -1
 
 var model: CharacterModel
 var tp_weapon: Node3D
@@ -71,6 +73,14 @@ var crouching := false
 var sprinting := false
 var grenades := GRENADE_MAX
 var grenade_regen_t := 0.0
+## Offhand grenade (G): every life rolls a kind, frag or plasma.
+var grenade_kind := "frag"
+var grenade_cd := 0.0
+var nade_anim := 0.0
+var bot_nade_t := 4.0
+## Flashlight (F), on the head so everyone sees where it points.
+var flashlight: SpotLight3D
+var flashlight_on := false
 var battery := 100.0
 var grav_holding := false
 var swing_alt := false
@@ -79,6 +89,29 @@ var lunge_target: Node = null
 var shake := 0.0
 var _sway := Vector2.ZERO
 var _was_ads := false
+# fiction weapons
+## Mega Buster / bow: seconds the trigger has been held (charging = trigger is down).
+var charge := 0.0
+var charging := false
+var _charge_full_sfx := false
+## Lancer chainsaw: seconds until the revving saw bites.
+var saw_t := 0.0
+## BFG spin-up: seconds until the queued shot leaves.
+var fire_delay_t := 0.0
+## Lightsaber block (synced through world.request_alt so the host can honour it).
+var blocking := false
+const FALL_SAFE_SPEED := 13.0
+const FALL_DAMAGE_PER_MS := 10.0
+var _portal_skip := {}
+var _portal_skip_t := 0.0
+# portal transit: sinking into one portal before popping out of the other
+var _transit_t := 0.0
+var _transit_owner := ""
+var _transit_exit := 0
+var _transit_to := {}
+var _transit_speed := 0.0
+var _transit_sink := Vector3.DOWN
+var _transit_start := Vector3.ZERO
 
 # networking
 var net_pos := Vector3.ZERO
@@ -104,12 +137,34 @@ var bot_stuck_t := 0.0
 var bot_aim_t := 0.0
 var bot_burst_left := 5
 var bot_pause_t := 0.0
+var bot_charge_goal := 1.0
+var bot_portal_t := -100.0
 
 ## How far a bot's aim wanders off the target (metres at 10 m, scaled with range) per skill.
 const BOT_AIM_SLOP := [1.3, 0.65, 0.3]
 ## Shots per burst, then the pause after it, per skill: they stop shooting instead of tracking
 ## like a laser.
 const BOT_BURST := [[3, 0.55], [5, 0.35], [8, 0.2]]
+
+## Bot skill as a smooth value: the chosen tier plus the match's difficulty ramp (world.heat),
+## so an Easy bot ends a long match playing like a Normal one, and Hard bots get very sharp.
+static var _nade_cache := {}
+
+## Weapon data for an offhand grenade kind ("frag" / "plasma").
+static func grenade_data(kind: String) -> WeaponData:
+	if not _nade_cache.has(kind):
+		_nade_cache[kind] = load("res://weapons/data/%s_grenade.tres" % ("plasma" if kind == "plasma" else "frag"))
+	return _nade_cache[kind]
+
+func _skill_f() -> float:
+	return float(bot_skill) + (world.heat * 1.25 if world else 0.0)
+
+## Picks a value from a per-tier table [easy, normal, hard] at the current skill, carrying the
+## last step on past Hard.
+func _sk(table: Array) -> float:
+	var f := _skill_f()
+	var i := clampi(int(floor(f)), 0, table.size() - 2)
+	return lerpf(float(table[i]), float(table[i + 1]), f - i)
 
 func is_entity() -> bool:
 	return true
@@ -173,8 +228,35 @@ func _ready() -> void:
 		nav.queue_free()
 		nav = null
 	_refresh_weapon()
+	_build_flashlight()
+	if is_local_human() and OS.get_environment("GG_FLASH") != "":
+		set_flashlight(true)   # dev: screenshots with the light on
+	grenade_kind = "plasma" if randf() < 0.5 else "frag"
 	if not alive:
 		_set_visible_alive(false)
+
+func _build_flashlight() -> void:
+	flashlight = SpotLight3D.new()
+	flashlight.name = "Flashlight"
+	flashlight.position = Vector3(0.18, -0.12, -0.1)
+	flashlight.light_color = Color(1.0, 0.95, 0.82)
+	flashlight.light_energy = 3.0
+	flashlight.spot_range = 24.0
+	flashlight.spot_angle = 26.0
+	flashlight.spot_angle_attenuation = 0.6
+	flashlight.spot_attenuation = 0.8
+	# one shadowed light (yours) keeps it cheap with a full lobby
+	flashlight.shadow_enabled = is_local_human()
+	flashlight.visible = false
+	head.add_child(flashlight)
+
+func set_flashlight(on: bool) -> void:
+	flashlight_on = on
+	if flashlight:
+		flashlight.visible = on and alive
+
+func toggle_flashlight() -> void:
+	world.request_alt(String(name), "flash_off" if flashlight_on else "flash_on")
 
 ## Own body/weapon render on layer 2, which the local camera doesn't draw.
 func _hide_from_own_camera(n: Node) -> void:
@@ -223,12 +305,14 @@ func _build_viewmodel_overlay() -> void:
 
 func _refresh_weapon() -> void:
 	var w := weapon()
+	_shown_level = level
 	ammo = w.magazine
 	reload_t = 0.0
 	reload_phase = &""
 	fire_cd = 0.25
 	grav_holding = false
 	battery = 100.0
+	_reset_specials()
 	if tp_weapon:
 		tp_weapon.queue_free()
 		tp_weapon = null
@@ -245,6 +329,7 @@ func _refresh_weapon() -> void:
 		model.set_bone_source(tp_weapon if tp_weapon is WeaponModel else null)
 		model.set_weapon_clips(prof.tp_clips, prof.tp_speed)
 		model.set_hold(StringName(w.hold_pose))
+		model.set_weapon_hold(w.hold_style, tp_weapon)
 	if viewmodel_pivot:
 		if viewmodel:
 			viewmodel.queue_free()
@@ -253,6 +338,17 @@ func _refresh_weapon() -> void:
 			viewmodel = w.view_model.instantiate() as WeaponModel
 			viewmodel_pivot.add_child(viewmodel)
 			viewmodel.apply_profile(prof, true)
+
+func _reset_specials() -> void:
+	_transit_t = 0.0
+	charge = 0.0
+	charging = false
+	saw_t = 0.0
+	fire_delay_t = 0.0
+	if blocking:
+		blocking = false
+		if is_sim() and world:
+			world.request_alt(String(name), "block_off")
 
 ## Third-person hold slot used by a weapon (its keys play while the weapon is held).
 static func hold_slot(w: WeaponData) -> String:
@@ -273,8 +369,11 @@ func _tp_action(action: StringName, duration: float = 0.0) -> void:
 func set_stats(new_level: int, k: int, d: int) -> void:
 	kills = k
 	deaths = d
-	if new_level != level:
-		level = new_level
+	level = new_level
+	# A humiliation writes the victim's lower level straight onto this node before cl_stats
+	# arrives, and on the host that is the very node the call lands on, so comparing against
+	# the previous value skipped the swap and the demoted player kept the old gun in hand.
+	if level != _shown_level:
 		_refresh_weapon()
 
 func add_shake(amount: float) -> void:
@@ -285,11 +384,15 @@ func add_shake(amount: float) -> void:
 func _physics_process(delta: float) -> void:
 	_tick_weapon(delta)
 	if is_sim():
-		if is_bot:
+		if _transit_t > 0.0:
+			_tick_transit(delta)
+		elif is_bot:
 			_bot_physics(delta)
 		else:
 			_human_physics(delta)
 		_apply_crouch(delta)
+		if alive and _transit_t <= 0.0:
+			_check_portals(delta)
 		send_t -= delta
 		if send_t <= 0.0 and world.has_peers():
 			send_t = 1.0 / 30.0
@@ -322,6 +425,8 @@ func _update_model(delta: float) -> void:
 	var local_vel := global_transform.basis.inverse() * vel
 	model.update_locomotion(local_vel, grounded, crouching, sprinting)
 	model.set_aim_pitch(head.rotation.x)
+	if tp_weapon is WeaponModel:
+		(tp_weapon as WeaponModel).set_base(&"block" if blocking else (&"charge_hold" if charging else &"idle"))
 	model.set_aim_world_dir(-head.global_transform.basis.z)
 
 func _tick_weapon(delta: float) -> void:
@@ -331,7 +436,9 @@ func _tick_weapon(delta: float) -> void:
 	recoil = move_toward(recoil, 0.0, delta * 12.0)
 	shake = move_toward(shake, 0.0, delta * 1.5)
 	var w := weapon()
-	if w.behavior == "grenade" and grenades < GRENADE_MAX:
+	grenade_cd -= delta
+	nade_anim -= delta
+	if grenades < GRENADE_MAX:
 		grenade_regen_t -= delta
 		if grenade_regen_t <= 0.0:
 			grenades += 1
@@ -340,6 +447,21 @@ func _tick_weapon(delta: float) -> void:
 		reload_t -= delta
 		if reload_t <= 0.0:
 			_reload_phase_done()
+	if saw_t > 0.0:
+		saw_t -= delta
+		if saw_t <= 0.0 and is_sim() and alive:
+			# the Lancer's chainsaw bayonet: whoever is in front gets cut in half
+			_melee_hit(2.6, 400.0, false)
+	if fire_delay_t > 0.0:
+		fire_delay_t -= delta
+		if fire_delay_t <= 0.0 and is_sim() and alive:
+			_launch_projectile(w.projectile_kind, 1.0)
+	if charging:
+		charge = minf(charge + delta, w.charge_time)
+		if charge >= w.charge_time and not _charge_full_sfx:
+			_charge_full_sfx = true
+			if is_local_human():
+				Sfx.play(world, "charge", head.global_position, 1.6, true, -8.0)
 
 func _apply_crouch(delta: float) -> void:
 	head.position.y = lerpf(head.position.y, CROUCH_EYE if crouching else EYE_HEIGHT, minf(1.0, delta * 12.0))
@@ -358,10 +480,17 @@ func _move(dir: Vector3, speed: float, jump: bool, delta: float) -> void:
 	else:
 		velocity.y -= GRAVITY * delta
 	var accel := 11.0 if is_on_floor() else 2.5
+	if saw_t > 0.0 or blocking:
+		speed *= 0.45
 	var target := dir * speed
 	velocity.x = lerpf(velocity.x, target.x, minf(1.0, accel * delta))
 	velocity.z = lerpf(velocity.z, target.z, minf(1.0, accel * delta))
+	var vy := velocity.y
+	var was_air := not is_on_floor()
 	move_and_slide()
+	# fall damage (Portal flings kill: see world.request_fall)
+	if was_air and is_on_floor() and alive and -vy > FALL_SAFE_SPEED:
+		world.request_fall(String(name), (-vy - FALL_SAFE_SPEED) * FALL_DAMAGE_PER_MS)
 
 # ---------------------------------------------------------------- local human
 
@@ -382,7 +511,7 @@ func _human_physics(delta: float) -> void:
 		inp = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var w := weapon()
 	crouching = not blocked and Input.is_action_pressed("crouch")
-	var want_ads := not blocked and Input.is_action_pressed("aim") and w.can_aim and w.behavior == "gun" and reload_t <= 0.0
+	var want_ads := not blocked and Input.is_action_pressed("aim") and w.can_aim and w.behavior == "gun" and w.alt_attack == "none" and reload_t <= 0.0
 	ads = want_ads
 	sprinting = not blocked and Input.is_action_pressed("sprint") and inp.y < -0.2 and not ads and not crouching
 	var speed := WALK_SPEED
@@ -400,8 +529,31 @@ func _human_physics(delta: float) -> void:
 	if ads != _was_ads and viewmodel:
 		viewmodel.play_action(&"ads_in" if ads else &"ads_out")
 	_was_ads = ads
+	if w.alt_attack == "block":
+		var want_block := Input.is_action_pressed("aim") and alive and lunge_t <= 0.0
+		if want_block != blocking:
+			blocking = want_block
+			world.request_alt(String(name), "block_on" if blocking else "block_off")
+	if Input.is_action_just_pressed("flashlight"):
+		toggle_flashlight()
+	if Input.is_action_just_pressed("grenade"):
+		throw_grenade()
 	if Input.is_action_just_pressed("melee"):
 		try_melee()
+	elif w.alt_attack == "chainsaw" and Input.is_action_just_pressed("aim"):
+		start_saw()
+	elif w.behavior == "portal":
+		if Input.is_action_just_pressed("fire"):
+			portal_shot(0)
+		if Input.is_action_just_pressed("aim"):
+			portal_shot(1)
+	elif w.behavior == "charge":
+		if Input.is_action_just_pressed("fire"):
+			charge_press()
+		elif charging and not Input.is_action_pressed("fire"):
+			charge_release()
+	elif blocking:
+		pass
 	elif w.behavior == "gravity":
 		if Input.is_action_just_pressed("fire"):
 			gravity_primary()
@@ -449,6 +601,11 @@ func _update_view(delta: float) -> void:
 		base = &"crouch_walk" if moving else &"crouch_idle"
 	elif moving:
 		base = &"walk"
+	# held poses: bow at full draw, Mega Buster charging, lightsaber guard
+	if blocking and viewmodel.has_action(&"block"):
+		base = &"block"
+	elif charging and viewmodel.has_action(&"charge_hold"):
+		base = &"charge_hold"
 	viewmodel.set_base(base)
 	_sway = _sway.lerp(Vector2.ZERO, minf(1.0, delta * 8.0))
 	var bob := Vector3.ZERO
@@ -457,12 +614,17 @@ func _update_view(delta: float) -> void:
 	var pos := bob + Vector3(-_sway.x, _sway.y, 0) * (1.0 - ads_blend * 0.7)
 	pos.z += recoil * 0.004
 	var rot := Vector3(recoil * 0.006, -_sway.x * 2.0, 0)
+	if nade_anim > 0.0:
+		# offhand throw: the weapon ducks out of the way while the other arm throws
+		var k := sin(clampf(nade_anim / 0.5, 0.0, 1.0) * PI)
+		pos += Vector3(0.04, -0.12, 0.05) * k
+		rot += Vector3(-0.35, 0.0, -0.25) * k
 	if melee_anim > 0.0 and not viewmodel.has_action(&"melee"):
 		var m := melee_anim / 0.3
 		pos += Vector3(-0.05, 0.0, -0.15 * m)
 	viewmodel_pivot.position = viewmodel_pivot.position.lerp(pos, minf(1.0, delta * 18.0))
 	viewmodel_pivot.rotation = viewmodel_pivot.rotation.lerp(rot, minf(1.0, delta * 14.0))
-	viewmodel_pivot.visible = alive
+	viewmodel_pivot.visible = alive and not (weapon().scoped and ads_blend > 0.85)
 
 # ---------------------------------------------------------------- firearms
 
@@ -480,16 +642,25 @@ func try_fire(extra_spread: float = 0.0) -> void:
 		"gravity":
 			gravity_primary()
 			return
+		"portal":
+			portal_shot(0)
+			return
+		"charge":
+			return
+	if saw_t > 0.0 or fire_delay_t > 0.0 or blocking:
+		return
 	if reload_t > 0.0:
 		if w.shell_reload and ammo > 0:
 			_cancel_reload()
 		else:
 			return
-	if ammo <= 0:
+	if w.uses_ammo() and ammo <= 0:
 		start_reload()
 		return
 	if w.behavior == "needler":
 		fire_needle(extra_spread)
+	elif w.behavior == "projectile":
+		fire_projectile()
 	else:
 		fire_hitscan(extra_spread)
 
@@ -674,23 +845,276 @@ func _muzzle_world() -> Vector3:
 		return (tp_weapon as WeaponModel).get_muzzle_position()
 	return head.global_position - head.global_transform.basis.z * 0.5
 
-# ---------------------------------------------------------------- grenades
+# ---------------------------------------------------------------- fiction weapons
 
-func throw_grenade() -> void:
+## Fire Flower / BFG: one projectile per shot (the BFG spins up first, like Doom's).
+func fire_projectile() -> void:
 	var w := weapon()
-	if grenades <= 0:
-		return
-	grenades -= 1
-	if grenade_regen_t <= 0.0:
-		grenade_regen_t = GRENADE_REGEN
 	fire_cd = 1.0 / w.fire_rate
-	var b := head.global_transform.basis
-	var dir := (-b.z + b.y * 0.15).normalized()
-	var origin := head.global_position + b.x * 0.25 - b.z * 0.3
+	if w.uses_ammo():
+		ammo -= 1
+	recoil += w.recoil
+	if w.fire_delay > 0.0:
+		fire_delay_t = w.fire_delay
+		Sfx.play(world, "bfg", head.global_position, 1.0, is_local_human(), -2.0)
+		if viewmodel:
+			viewmodel.play_action(&"charge")
+		return
+	_launch_projectile(w.projectile_kind, 1.0)
+
+## Where a shot from the muzzle should fly so it lands under the crosshair.
+func _aim_dir_from(muzzle: Vector3) -> Vector3:
+	var fwd := -head.global_transform.basis.z
+	var exclude: Array[RID] = [get_rid()]
+	var res := _ray(head.global_position, head.global_position + fwd * 200.0, exclude)
+	var point: Vector3 = res["position"] if not res.is_empty() else head.global_position + fwd * 200.0
+	if point.distance_to(head.global_position) < 2.0:
+		return fwd
+	return (point - muzzle).normalized()
+
+func _launch_projectile(kind: String, power: float) -> void:
+	var w := weapon()
+	var muzzle := _muzzle_world()
+	var dir := _aim_dir_from(muzzle)
+	if kind == "fireball":
+		dir = (dir + Vector3.DOWN * 0.12).normalized()
+	if w.self_push > 0.0 and is_sim():
+		# Noisy Cricket: the tiny gun throws you across the room
+		velocity += -dir * w.self_push + Vector3.UP * w.self_push * 0.25
+	if is_local_human():
+		head.rotate_x(deg_to_rad(w.recoil * 0.3))
+		add_shake(0.05 * w.recoil)
 	play_fire_fx(PackedVector3Array(), is_local_human())
 	if world.has_peers():
 		_net_send(&"net_fire", [PackedVector3Array()])
-	world.request_projectile("plasma" if w.sticky else "frag", String(name), origin, dir, "")
+	if w.pellets > 1:
+		# Flak Cannon: a fistful of shards in a cone
+		var b := Basis.looking_at(dir)
+		for i in w.pellets:
+			var a := randf() * TAU
+			var r := deg_to_rad(w.spread) * sqrt(randf())
+			var d2 := (b * Vector3(sin(r) * cos(a), sin(r) * sin(a), -cos(r))).normalized()
+			world.request_projectile(kind, String(name), muzzle, d2, "", power)
+		return
+	world.request_projectile(kind, String(name), muzzle, dir, "", power)
+
+## Mega Buster: tap = lemon shot, hold = charge shot. Bow: hold to draw, release to loose.
+func charge_press() -> void:
+	var w := weapon()
+	if not alive or fire_cd > 0.0 or melee_anim > 0.0 or lunge_t > 0.0:
+		return
+	if w.min_charge <= 0.0:
+		fire_cd = 1.0 / w.fire_rate
+		_launch_projectile(w.projectile_kind, 0.0)
+	charging = true
+	charge = 0.0
+	_charge_full_sfx = false
+	if w.min_charge > 0.0:
+		Sfx.play(world, "bow", head.global_position, 0.6, is_local_human(), -10.0)
+
+func charge_release() -> void:
+	var w := weapon()
+	if not charging:
+		return
+	charging = false
+	var frac := charge / maxf(0.01, w.charge_time)
+	charge = 0.0
+	if not alive:
+		return
+	if w.min_charge <= 0.0:
+		# Buster: only a real charge makes the big shot
+		if frac >= 0.45:
+			fire_cd = 0.35
+			_launch_projectile("charged", frac)
+	elif frac >= w.min_charge:
+		fire_cd = 1.0 / w.fire_rate
+		_launch_projectile(w.projectile_kind, frac)
+
+## 0..1 for the HUD meter.
+func charge_frac() -> float:
+	var w := weapon()
+	if charging:
+		return clampf(charge / maxf(0.01, w.charge_time), 0.0, 1.0)
+	if fire_delay_t > 0.0:
+		return 1.0 - fire_delay_t / maxf(0.01, w.fire_delay)
+	if saw_t > 0.0:
+		return 1.0 - saw_t / 0.55
+	return 0.0
+
+## Lancer (Gears of War): rev the chainsaw bayonet, cut whoever is in front.
+func start_saw() -> void:
+	if not alive or saw_t > 0.0 or fire_cd > 0.0 or lunge_t > 0.0:
+		return
+	if reload_t > 0.0:
+		_cancel_reload()
+	saw_t = 0.55
+	fire_cd = 0.9
+	world.request_alt(String(name), "saw")
+
+## Right-mouse specials seen by everyone (and the host's copy of the block state).
+func on_alt(what: String) -> void:
+	var fp := is_local_human()
+	match what:
+		"saw":
+			if not is_sim():
+				saw_t = 0.55
+			if fp and viewmodel:
+				viewmodel.play_action(&"chainsaw")
+			_tp_action(&"chainsaw")
+			Sfx.play(world, "saw", head.global_position, 1.0, fp, 0.0)
+			if fp:
+				add_shake(0.35)
+		"block_on":
+			blocking = true
+			Sfx.play(world, "saber", head.global_position, 0.7, fp, -6.0)
+		"block_off":
+			blocking = false
+		"throw":
+			nade_anim = 0.5
+			_tp_action(&"throw")
+			Sfx.play(world, "swing", head.global_position, 1.1, fp, -2.0)
+		"flash_on", "flash_off":
+			set_flashlight(what == "flash_on")
+			Sfx.play(world, "click", head.global_position, 1.6, fp, -10.0)
+		"deflect":
+			Sfx.play(world, "saber", head.global_position, 1.6, fp, -2.0)
+			if fp and viewmodel:
+				viewmodel.play_action(&"deflect")
+
+## Portal gun: LMB blue, RMB orange. Shooting a player opens the portal on the floor under them.
+func portal_shot(idx: int) -> void:
+	if not alive or fire_cd > 0.0 or melee_anim > 0.0:
+		return
+	fire_cd = 0.25
+	var fwd := -head.global_transform.basis.z
+	var exclude: Array[RID] = [get_rid()]
+	var res := _ray(head.global_position, head.global_position + fwd * 90.0, exclude, 1 | 2 | 4)
+	var col := Color(0.2, 0.6, 1.0) if idx == 0 else Color(1.0, 0.55, 0.1)
+	var mp := _muzzle_world()
+	world.fx_beam(mp, res["position"] if not res.is_empty() else head.global_position + fwd * 90.0, col, 0.04, 0.2)
+	play_fire_fx(PackedVector3Array(), is_local_human())
+	if world.has_peers():
+		_net_send(&"net_fire", [PackedVector3Array()])
+	if res.is_empty():
+		return
+	var c: Object = res["collider"]
+	var pos: Vector3 = res["position"]
+	var n: Vector3 = res["normal"]
+	var mine: Array = world.portals.get(String(name), [{}, {}])
+	if c.has_method("is_entity") and not mine[1 - idx].is_empty():
+		# zap a player: they're pulled through and come out of your other portal
+		if is_local_human():
+			world.hud.hitmarker()
+		world.request_portal_pull(String(c.name), String(name), idx)
+		return
+	if c.has_method("is_entity"):
+		var ex2: Array[RID] = [get_rid(), (c as CollisionObject3D).get_rid()]
+		var down := _ray(c.global_position + Vector3(0, 0.3, 0), c.global_position + Vector3(0, -3.0, 0), ex2, 1)
+		if down.is_empty():
+			return
+		pos = down["position"]
+		n = down["normal"]
+	elif world.props and world.props.index_of(c) >= 0:
+		return   # portals don't stick to loose props
+	if absf(n.y) < 0.7:
+		# stand wall portals on the floor so you can walk through them
+		var ex3: Array[RID] = []
+		var fl := _ray(pos + n * 0.35, pos + n * 0.35 + Vector3.DOWN * 1.9, ex3, 1)
+		if not fl.is_empty():
+			pos.y = (fl["position"] as Vector3).y + 1.0
+	world.request_portal(String(name), idx, pos, n)
+
+## Zapped by someone's portal gun: sink into the floor and come out of their other portal.
+func portal_pull(owner_name: String, exit_idx: int) -> void:
+	Sfx.play(world, "portal", global_position, 0.7, is_local_human(), 0.0)
+	if not is_sim() or not alive:
+		return
+	var pair: Array = world.portals.get(owner_name, [{}, {}])
+	if pair[exit_idx].is_empty():
+		return
+	_begin_transit(owner_name, exit_idx, Vector3.DOWN, 4.0, false)
+
+## Walk / fall into a portal: you sink through it for PORTAL_TRANSIT seconds (move a portal
+## now and whoever is inside is cut in half), then come out of its partner with your speed.
+func _check_portals(delta: float) -> void:
+	_portal_skip_t -= delta
+	if world.portals.is_empty():
+		return
+	var skip: Dictionary = _portal_skip if _portal_skip_t > 0.0 else {}
+	var hit: Dictionary = world.portal_entry(global_position + Vector3(0, 0.9, 0), global_position, head.global_position, velocity, skip)
+	if hit.is_empty():
+		return
+	var owner_name := String(hit["owner"])
+	var pair: Array = world.portals.get(owner_name, [{}, {}])
+	var exit_idx := 0 if pair[0] == hit["to"] else 1
+	_begin_transit(owner_name, exit_idx, -(hit["from"]["normal"] as Vector3), maxf(velocity.length(), 3.0), true)
+
+func _begin_transit(owner_name: String, exit_idx: int, sink: Vector3, speed: float, report: bool) -> void:
+	var pair: Array = world.portals.get(owner_name, [{}, {}])
+	_transit_t = world.PORTAL_TRANSIT
+	_transit_owner = owner_name
+	_transit_exit = exit_idx
+	_transit_to = pair[exit_idx]
+	_transit_speed = speed
+	_transit_sink = sink.normalized()
+	_transit_start = global_position
+	velocity = Vector3.ZERO
+	Sfx.play(world, "portal", global_position, 1.1, is_local_human(), -4.0)
+	if report:
+		world.request_portal_enter(String(name), owner_name)
+
+func _tick_transit(delta: float) -> void:
+	velocity = Vector3.ZERO
+	if not alive:
+		_transit_t = 0.0
+		return
+	var pair: Array = world.portals.get(_transit_owner, [{}, {}])
+	if pair[_transit_exit].is_empty() or not is_same(pair[_transit_exit], _transit_to):
+		# the portal moved under us: the host cuts us in half; just stop where we were
+		_transit_t = 0.0
+		global_position = _transit_start
+		return
+	_transit_t -= delta
+	global_position += _transit_sink * (2.0 / world.PORTAL_TRANSIT) * delta
+	if _transit_t <= 0.0:
+		_portal_exit()
+
+func _portal_exit() -> void:
+	var to := _transit_to
+	var n2: Vector3 = to["normal"]
+	var feet: Vector3
+	if n2.y > 0.7:
+		feet = to["pos"] + n2 * 0.15
+	elif n2.y < -0.7:
+		feet = to["pos"] + Vector3(0, -2.0, 0)
+	else:
+		feet = to["pos"] + n2 * 0.6 + Vector3(0, -0.95, 0)
+	global_position = feet
+	net_pos = feet
+	velocity = n2 * _transit_speed
+	if absf(n2.y) < 0.7:
+		velocity.y += 1.5
+		rotation.y = atan2(-n2.x, -n2.z)
+	_portal_skip = to
+	_portal_skip_t = 0.4
+	Sfx.play(world, "portal", feet, 1.3, is_local_human(), -4.0)
+	world.request_portal_used(String(name), _transit_owner, feet + Vector3(0, 0.9, 0))
+
+# ---------------------------------------------------------------- grenades
+
+## Offhand throw on G: any weapon, any time (a short cooldown), the kind rolled at spawn.
+func throw_grenade() -> void:
+	if not alive or grenades <= 0 or grenade_cd > 0.0 or _transit_t > 0.0:
+		return
+	grenades -= 1
+	grenade_cd = 0.9
+	if grenade_regen_t <= 0.0:
+		grenade_regen_t = GRENADE_REGEN
+	var b := head.global_transform.basis
+	var dir := (-b.z + b.y * 0.15).normalized()
+	var origin := head.global_position - b.x * 0.2 - b.z * 0.3
+	world.request_alt(String(name), "throw")
+	world.request_projectile(grenade_kind, String(name), origin, dir, "")
 
 # ---------------------------------------------------------------- gravity gun
 
@@ -770,6 +1194,8 @@ func on_gravity_fx(action: String) -> void:
 ## Weapon attack for crowbar / energy sword. The sword lunges at a target in range (Halo).
 func melee_attack() -> void:
 	var w := weapon()
+	if blocking:
+		return
 	fire_cd = 1.0 / w.fire_rate
 	if w.lunge_range > 0.0 and battery >= w.battery_per_lunge:
 		var t := _lock_target(w.lunge_range, 14.0)
@@ -785,6 +1211,10 @@ func melee_attack() -> void:
 	if world.has_peers():
 		_net_send(&"net_melee", [true])
 	_melee_hit(w.melee_range, w.damage, true)
+	# Zelda: at full hearts the Master Sword throws a beam
+	if w.sword_beam and health >= MAX_HEALTH - 0.5:
+		var muzzle := head.global_position - head.global_transform.basis.z * 0.6 - head.global_transform.basis.y * 0.15
+		world.request_projectile("beam", String(name), muzzle, _aim_dir_from(muzzle), "", 1.0)
 
 func _lunge_step(delta: float) -> void:
 	lunge_t -= delta
@@ -864,7 +1294,7 @@ func play_fire_fx(ends: PackedVector3Array, first_person: bool) -> void:
 			world.fx_tracer(mp, e, w.tracer_color, w.thick_tracer)
 			if mp.distance_to(e) < w.max_range - 0.5:
 				world.fx_impact(e)
-	if w.behavior == "gun" or w.behavior == "needler":
+	if w.behavior in ["gun", "needler", "projectile", "charge"]:
 		if first_person and viewmodel:
 			world.fx_flash(viewmodel.get_muzzle_position(), w.tracer_color, viewmodel_pivot)
 		else:
@@ -876,6 +1306,8 @@ func play_fire_fx(ends: PackedVector3Array, first_person: bool) -> void:
 			get_tree().create_timer(0.6).timeout.connect(func() -> void:
 				if is_instance_valid(viewmodel):
 					viewmodel.set_item_visible(true))
+		elif w.behavior == "projectile" and w.fire_delay > 0.0:
+			viewmodel.play_action(&"fire")
 		elif not (ads and viewmodel.play_action(&"ads_fire")):
 			viewmodel.play_action(&"fire")
 	_tp_action(StringName(w.tp_attack_action))
@@ -967,6 +1399,7 @@ func die() -> void:
 	alive = false
 	collision_layer = 0
 	ads = false
+	_reset_specials()
 	lunge_t = 0.0
 	grav_holding = false
 	bot_target = null
@@ -991,6 +1424,10 @@ func respawn_at(pos: Vector3) -> void:
 	reload_phase = &""
 	fire_cd = 0.3
 	grenades = GRENADE_MAX
+	grenade_kind = "plasma" if randf() < 0.5 else "frag"
+	bot_nade_t = randf_range(3.0, 8.0)
+	if is_bot and multiplayer.is_server() and not flashlight_on and randf() < 0.4:
+		world.request_alt(String(name), "flash_on")
 	battery = 100.0
 	grav_holding = false
 	bot_target = null
@@ -1013,6 +1450,8 @@ func _set_visible_alive(v: bool) -> void:
 	name_tag.visible = v and not is_local_human()
 	if viewmodel_pivot:
 		viewmodel_pivot.visible = v
+	if flashlight:
+		flashlight.visible = v and flashlight_on
 
 # ---------------------------------------------------------------- bot AI (host)
 
@@ -1035,10 +1474,9 @@ func _aim_at(point: Vector3, delta: float, turn: float, extra_pitch: float = 0.0
 	return to
 
 ## Launch angle to hit a point with a lobbed projectile (speed v, gravity g). 0.6 rad if out of range.
-func _lob_pitch(to: Vector3, v: float) -> float:
+func _lob_pitch(to: Vector3, v: float, g: float = 14.0) -> float:
 	var x := Vector2(to.x, to.z).length()
 	var y := to.y
-	var g := 14.0
 	var disc := v * v * v * v - g * (g * x * x + 2.0 * y * v * v)
 	if disc < 0.0 or x < 0.1:
 		return 0.6
@@ -1057,8 +1495,8 @@ func _bot_physics(delta: float) -> void:
 		var t: Node = world.bot_find_target(self)
 		if t != null and t != bot_target:
 			bot_target = t
-			bot_react_t = [0.65, 0.4, 0.2][bot_skill] + randf() * 0.2
-			bot_burst_left = int(BOT_BURST[bot_skill][0])
+			bot_react_t = maxf(0.08, _sk([0.65, 0.4, 0.2])) + randf() * 0.2
+			bot_burst_left = int(round(_sk([BOT_BURST[0][0], BOT_BURST[1][0], BOT_BURST[2][0]])))
 		elif t == null and bot_target != null:
 			if not is_instance_valid(bot_target) or not bot_target.alive or global_position.distance_to(bot_target.global_position) > 35.0:
 				bot_target = null
@@ -1067,7 +1505,7 @@ func _bot_physics(delta: float) -> void:
 	var jump := false
 	crouching = false
 	sprinting = false
-	var turn: float = [4.5, 7.0, 12.0][bot_skill]
+	var turn: float = _sk([4.5, 7.0, 12.0])
 	if w.behavior == "gravity" and not grav_holding and (bot_target == null or randf() < 0.02):
 		move_dir = _bot_seek_prop(delta, turn)
 	elif bot_target != null and is_instance_valid(bot_target) and bot_target.alive:
@@ -1076,12 +1514,14 @@ func _bot_physics(delta: float) -> void:
 		var dist := aim.distance_to(head.global_position)
 		# Not an aimbot: the aim point wanders off by a skill-sized amount, and the wander grows
 		# with range, so close fights stay lethal while long shots miss like a human's would.
-		var slop: float = BOT_AIM_SLOP[bot_skill] * clampf(dist / 10.0, 1.0, 2.2)
+		var slop: float = maxf(0.12, _sk(BOT_AIM_SLOP)) * clampf(dist / 10.0, 1.0, 2.2)
 		aim += Vector3(sin(bot_aim_t * 2.3) * 0.7, sin(bot_aim_t * 1.7) * 0.35, cos(bot_aim_t * 2.9) * 0.7) * slop
 		var to := aim - head.global_position
 		var extra := 0.0
 		if w.behavior == "grenade":
 			extra = _lob_pitch(to, w.projectile_speed) - atan2(to.y, Vector2(to.x, to.z).length())
+		elif w.projectile_kind == "arrow" and dist > 8.0:
+			extra = _lob_pitch(to, w.projectile_speed, 14.0 * 0.85) - atan2(to.y, Vector2(to.x, to.z).length())
 		_aim_at(aim, delta, turn, extra)
 		var pref := w.bot_range
 		var flat := Vector3(to.x, 0, to.z).normalized()
@@ -1103,6 +1543,10 @@ func _bot_physics(delta: float) -> void:
 		bot_react_t -= delta
 		var fwd := -head.global_transform.basis.z
 		var aim_dir := fwd.rotated(head.global_transform.basis.x, -extra) if extra != 0.0 else fwd
+		bot_nade_t -= delta
+		if sees and bot_nade_t <= 0.0 and grenades > 0 and dist > 6.0 and dist < 14.0 and bot_react_t <= 0.0:
+			throw_grenade()
+			bot_nade_t = randf_range(5.0, 12.0) / (1.0 + world.heat)
 		if sees and bot_react_t <= 0.0 and bot_pause_t <= 0.0 and aim_dir.angle_to(to) < deg_to_rad(12):
 			match w.behavior:
 				"melee":
@@ -1114,17 +1558,31 @@ func _bot_physics(delta: float) -> void:
 				"gravity":
 					if grav_holding and dist < 25.0:
 						gravity_primary()
+				"charge":
+					if not charging:
+						charge_press()
+					elif charge >= w.charge_time * (0.98 if w.min_charge > 0.0 else bot_charge_goal):
+						charge_release()
+						bot_charge_goal = 0.0 if randf() < 0.5 else 1.0
+				"portal":
+					_bot_portal(dist)
 				_:
-					if dist < 1.6:
+					if w.alt_attack == "chainsaw" and dist < 2.4:
+						start_saw()
+					elif dist < 1.6:
 						try_melee()
 					else:
+						# snipers scope in for the shot
+						ads = w.scoped and dist > 5.0
 						# far shots are sprayed wider, and every burst ends in a pause
-						try_fire([5.0, 3.0, 1.6][bot_skill] + maxf(0.0, dist - 12.0) * 0.12)
+						try_fire(maxf(0.8, _sk([5.0, 3.0, 1.6])) + maxf(0.0, dist - 12.0) * 0.12)
 						bot_burst_left -= 1
 						if bot_burst_left <= 0:
-							bot_burst_left = int(BOT_BURST[bot_skill][0])
-							bot_pause_t = float(BOT_BURST[bot_skill][1])
+							bot_burst_left = int(round(_sk([BOT_BURST[0][0], BOT_BURST[1][0], BOT_BURST[2][0]])))
+							bot_pause_t = maxf(0.08, _sk([BOT_BURST[0][1], BOT_BURST[1][1], BOT_BURST[2][1]]))
 	else:
+		if charging:
+			charge_release()
 		bot_goal_t -= delta
 		if bot_goal_t <= 0.0 or global_position.distance_to(bot_goal) < 2.0:
 			bot_goal = world.random_patrol_point()
@@ -1150,6 +1608,36 @@ func _bot_physics(delta: float) -> void:
 	else:
 		bot_stuck_t = 0.0
 	_move(move_dir, speed, jump, delta)
+
+## Portal gun bot: hang the orange portal high on a ceiling, then drop the target into it by
+## opening the blue one under their feet (the fall does the rest). Too close: melee.
+func _bot_portal(dist: float) -> void:
+	if dist < 1.8:
+		try_melee()
+		return
+	# someone's inside our portals: move one to cut them in half
+	if bot_target and world.in_transit(String(bot_target.name)) == String(name):
+		if fire_cd <= 0.0 and randf() < _sk([0.04, 0.12, 0.3]):
+			_bot_place_orange(true)
+		return
+	var mine: Array = world.portals.get(String(name), [{}, {}])
+	if mine[1].is_empty() or world.clock() - bot_portal_t > 12.0:
+		_bot_place_orange(false)
+		return
+	portal_shot(0)
+
+## Orange portal on a high ceiling (so pulled players fall) or on the floor nearby.
+func _bot_place_orange(anywhere: bool) -> void:
+	var exclude: Array[RID] = [get_rid()]
+	var up := _ray(head.global_position, head.global_position + Vector3.UP * 40.0, exclude, 1)
+	var spot: Dictionary = up if not up.is_empty() and (up["position"] as Vector3).y - global_position.y > 7.0 and not anywhere else {}
+	if spot.is_empty():
+		var side := global_transform.basis.x * randf_range(-5.0, 5.0) + global_transform.basis.z * randf_range(1.0, 4.0)
+		spot = _ray(global_position + side + Vector3.UP, global_position + side + Vector3.DOWN * 3.0, exclude, 1)
+	if not spot.is_empty():
+		bot_portal_t = world.clock()
+		world.request_portal(String(name), 1, spot["position"], spot["normal"])
+		fire_cd = 0.25
 
 ## Props are easy to slide past but hard to walk through, so bots steer around them instead of
 ## leaning on a crate for the rest of the round.

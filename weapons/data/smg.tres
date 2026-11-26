@@ -9,6 +9,7 @@ script = ExtResource("1_sgrlh")
 display_name = "SMG"
 view_model = ExtResource("2_jlgvq")
 world_model = ExtResource("3_c4wn5")
+source_game = "Standard Issue"
 damage = 22.0
 fire_rate = 13.0
 automatic = true

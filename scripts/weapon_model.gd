@@ -50,6 +50,24 @@ signal action_finished(action: StringName)
 ## Nodes shown only while the weapon is "loaded" (e.g. a grenade in hand), hidden after throwing.
 @export var throwable_item: Node3D
 
+@export_group("Hand IK (non-pack weapons)")
+## Arms rig whose hands are solved onto the weapon's GripR/GripL ("fparms" for the first-person
+## arms_rig). Empty = the view has its own authored hand animation (Retro Weapons Pack guns).
+@export var ik_rig := ""
+## Node the weapon hangs from. Profile rest pose and keys move this node; the hands follow it.
+@export var ik_holder: Node3D
+## Where the left hand goes on a one-handed weapon (out of view).
+@export var ik_left_rest: Node3D
+## Texture for the first-person arms (the arms pack's gloved or bare skin, same UV layout).
+@export var arms_skin: Texture2D
+## Built-in key animation per action (action -> keyframes, see WeaponAnimProfile). A profile's
+## keys for the same action replace these.
+@export var default_keys: Dictionary = {}
+@export var default_speeds: Dictionary = {}
+## Same for the third-person model (keys move the weapon in the aim frame; the arms follow it).
+@export var default_tp_keys: Dictionary = {}
+
+var hand_ik: HandIK
 var _base := &"idle"
 var _busy := &""
 
@@ -126,7 +144,8 @@ func _texture_body_mat(m: Material, seen: Dictionary, tint: Color) -> void:
 		return
 	seen[id] = true
 	var s := m as StandardMaterial3D
-	if s.albedo_texture != null or s.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+	# "keep": hand-picked colours (the procedural fiction weapons) stay as they are
+	if s.albedo_texture != null or s.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or s.has_meta("keep"):
 		return
 	var tex := pack_albedo(String(s.resource_name))
 	if tex != null:
@@ -179,8 +198,12 @@ static func _body_texture() -> ImageTexture:
 
 func _enter_tree() -> void:
 	if _orig_map.is_empty():
-		_orig = transform
+		_orig = _offset_node().transform
 		_orig_map = anim_map.duplicate()
+
+## Node the rest pose and keys move: the IK holder (hands follow it) or the whole model.
+func _offset_node() -> Node3D:
+	return ik_holder if ik_holder != null else self
 
 func _ready() -> void:
 	_texture_gun_bodies()
@@ -196,7 +219,13 @@ func _ready() -> void:
 				anim_player.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 		anim_player.animation_finished.connect(_on_finished)
 	_ensure_bone_modifiers()
-	_lock_fingers()
+	if ik_rig == "":
+		_lock_fingers()
+	else:
+		_setup_hand_ik()
+	if _keys.is_empty() and not default_keys.is_empty():
+		_keys = default_keys.duplicate()
+		_speeds = default_speeds.duplicate()
 	if editor_mode:
 		return
 	if not play_action(&"draw"):
@@ -245,18 +274,20 @@ func default_clip(key: String) -> String:
 ## base_alias: for third person, the hold slot whose keys play while idle ("aim" etc).
 func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> void:
 	if _orig_map.is_empty():
-		_orig = transform
+		_orig = _offset_node().transform
 		_orig_map = anim_map.duplicate()
 	anim_map = _orig_map.duplicate()
 	_profile = p
 	_fp = fp
 	_base_alias = base_alias
 	if p == null:
-		_keys = {}
-		_speeds = {}
+		_keys = default_keys.duplicate() if fp else default_tp_keys.duplicate()
+		_speeds = default_speeds.duplicate() if fp else {}
 	else:
-		_speeds = p.speeds(fp).duplicate()
-		_keys = {}
+		_speeds = default_speeds.duplicate() if fp else {}
+		for k in p.speeds(fp):
+			_speeds[k] = p.speeds(fp)[k]
+		_keys = default_keys.duplicate() if fp else default_tp_keys.duplicate()
 		for k in p.keys(fp):
 			if not (p.keys(fp)[k] as Array).is_empty():
 				_keys[k] = p.keys(fp)[k]
@@ -386,7 +417,7 @@ func _process(delta: float) -> void:
 	_apply_offset()
 
 func _apply_offset() -> void:
-	transform = WeaponAnimProfile.compose(_orig, _rest[0], _rest[1], _rest[2], _offset[0], _offset[1])
+	_offset_node().transform = WeaponAnimProfile.compose(_orig, _rest[0], _rest[1], _rest[2], _offset[0], _offset[1])
 	var out := {}
 	for b in _bone_rest.keys() + _bones.keys():
 		if out.has(b):
@@ -396,6 +427,43 @@ func _apply_offset() -> void:
 		out[b] = [(r[0] as Vector3) + (k[0] as Vector3),
 			WeaponAnimProfile.euler_quat(r[1]) * WeaponAnimProfile.euler_quat(k[1])]
 	_bone_out = out
+
+## Arms rig + HandIK: the hands sit on the holder's GripR/GripL (left hand out of view when the
+## weapon is one-handed), so moving the weapon moves the hands with it.
+func _setup_hand_ik() -> void:
+	var holder := _offset_node()
+	var sk: Skeleton3D = null
+	for s in find_children("*", "Skeleton3D", true, false):
+		if holder != self and holder.is_ancestor_of(s):
+			continue
+		sk = s
+		break
+	if sk == null:
+		return
+	if arms_skin:
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = arms_skin
+		m.roughness = 0.75
+		m.set_meta("keep", true)
+		for mi in sk.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = m
+		for mi in sk.get_parent().find_children("*", "MeshInstance3D", false, false):
+			(mi as MeshInstance3D).material_override = m
+	hand_ik = HandIK.new()
+	hand_ik.name = "HandIK"
+	hand_ik.rig = ik_rig
+	hand_ik.max_shoulder_slide = 0.35
+	hand_ik.target_r = holder.find_child("GripR", true, false) as Node3D
+	hand_ik.target_l = holder.find_child("GripL", true, false) as Node3D
+	if hand_ik.target_l == null:
+		hand_ik.target_l = ik_left_rest
+	# elbows: down and out, in camera space (this model rides the camera)
+	hand_ik.pole_r = global_transform.basis * Vector3(1.0, -1.0, 0.3) if is_inside_tree() else Vector3(1, -1, 0.3)
+	hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3) if is_inside_tree() else Vector3(-1, -1, 0.3)
+	hand_ik.place_weapon = func(_sk: Skeleton3D) -> void:
+		hand_ik.pole_r = global_transform.basis * Vector3(1.0, -1.0, 0.3)
+		hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3)
+	sk.add_child(hand_ik)
 
 ## Current bone offsets {bone: [pos, Quaternion]} (used by BoneOffsetModifier).
 func get_bone_offsets() -> Dictionary:

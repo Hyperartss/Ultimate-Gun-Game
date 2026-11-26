@@ -1,0 +1,16 @@
+newmtl models_weapons2_blaster_pistol_blaster_pistol_inview
+Ka 0 0 0
+Kd 1 1 1
+Ks 0 0 0
+Ns 10
+illum 1
+map_Kd textures/blaster_pistol_inview.png
+
+newmtl models_weapons2_blaster_pistol_blaster_pistol_inview_alpha
+Ka 0 0 0
+Kd 1 1 1
+Ks 0 0 0
+Ns 10
+illum 1
+map_Kd textures/blaster_pistol_inview_alpha.png
+map_d textures/blaster_pistol_inview_alpha.png

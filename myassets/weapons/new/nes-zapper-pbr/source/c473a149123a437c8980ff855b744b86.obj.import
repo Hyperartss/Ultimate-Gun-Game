@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://coevd313erhiy"
+path="res://.godot/imported/c473a149123a437c8980ff855b744b86.obj-40e598579e946cd1d5429645d4f4641e.mesh"
+
+[deps]
+
+files=["res://.godot/imported/c473a149123a437c8980ff855b744b86.obj-40e598579e946cd1d5429645d4f4641e.mesh"]
+
+source_file="res://myassets/weapons/new/nes-zapper-pbr/source/c473a149123a437c8980ff855b744b86.obj"
+dest_files=["res://.godot/imported/c473a149123a437c8980ff855b744b86.obj-40e598579e946cd1d5429645d4f4641e.mesh", "res://.godot/imported/c473a149123a437c8980ff855b744b86.obj-40e598579e946cd1d5429645d4f4641e.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

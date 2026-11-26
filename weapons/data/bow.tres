@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_a0rlb"]
+[ext_resource type="PackedScene" path="res://weapons/models/bow_view.tscn" id="2_1i8ql"]
+[ext_resource type="PackedScene" path="res://weapons/models/bow_world.tscn" id="3_lb35b"]
+
+[resource]
+script = ExtResource("1_a0rlb")
+display_name = "Bow"
+behavior = "charge"
+view_model = ExtResource("2_1i8ql")
+world_model = ExtResource("3_lb35b")
+hold_style = "pistol"
+source_game = "Minecraft"
+damage = 95.0
+fire_rate = 1.6
+magazine = 0
+recoil = 0.6
+can_aim = false
+projectile_speed = 48.0
+projectile_kind = "arrow"
+charge_time = 0.9
+min_charge = 0.2
+fallback_sound = "bow"
+show_tracer = false
+bot_range = 22.0

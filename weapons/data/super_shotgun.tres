@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_ydsqk"]
+[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_view.tscn" id="2_wdjjx"]
+[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_world.tscn" id="3_52m02"]
+
+[resource]
+script = ExtResource("1_ydsqk")
+display_name = "Super Shotgun"
+view_model = ExtResource("2_wdjjx")
+world_model = ExtResource("3_52m02")
+source_game = "Doom"
+damage = 11.0
+fire_rate = 0.9
+spread = 11.0
+pellets = 20
+magazine = 2
+reload_time = 1.4
+recoil = 5.0
+can_aim = false
+fallback_sound = "heavy"
+sound_pitch = 0.8
+bot_range = 8.0

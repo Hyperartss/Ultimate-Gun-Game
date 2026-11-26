@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_6eu73"]
+[ext_resource type="PackedScene" path="res://weapons/models/noisy_cricket_view.tscn" id="2_b5ynj"]
+[ext_resource type="PackedScene" path="res://weapons/models/noisy_cricket_world.tscn" id="3_na8u3"]
+
+[resource]
+script = ExtResource("1_6eu73")
+display_name = "Noisy Cricket"
+behavior = "projectile"
+view_model = ExtResource("2_b5ynj")
+world_model = ExtResource("3_na8u3")
+hold_style = "pistol"
+source_game = "Men in Black"
+damage = 120.0
+fire_rate = 0.9
+magazine = 0
+recoil = 8.0
+self_push = 16.0
+can_aim = false
+projectile_speed = 45.0
+splash_radius = 3.5
+splash_damage = 120.0
+projectile_kind = "cricket"
+fallback_sound = "boom"
+sound_pitch = 1.7
+show_tracer = false
+bot_range = 18.0

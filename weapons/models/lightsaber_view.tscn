@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_fb4jv"]
+[ext_resource type="Texture2D" path="res://myassets/character/firstperson/arms_gloves_01.png" id="2_waimc"]
+[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_afpil"]
+[ext_resource type="ArrayMesh" path="res://weapons/models/src/lightsaber.res" id="4_ipkge"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3jh7a"]
+albedo_color = Color(0.4, 1, 0.45, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.4, 1, 0.45, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sn0cy"]
+material = SubResource("StandardMaterial3D_3jh7a")
+top_radius = 0.012
+bottom_radius = 0.016
+height = 1.0
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_450ft"]
+albedo_color = Color(0.9, 1, 0.9, 1)
+roughness = 0.55
+emission_enabled = true
+emission = Color(0.9, 1, 0.9, 1)
+emission_energy_multiplier = 1.6
+metadata/keep = true
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_agi55"]
+material = SubResource("StandardMaterial3D_450ft")
+top_radius = 0.006
+bottom_radius = 0.007
+height = 1.0
+radial_segments = 12
+rings = 1
+
+[node name="LightsaberView" type="Node3D" unique_id=825631927 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
+script = ExtResource("1_fb4jv")
+anim_player = NodePath("Arms/AnimationPlayer")
+muzzle = NodePath("Holder/Item/Muzzle")
+anim_map = {
+"crouch_idle": "rest",
+"crouch_walk": "rest",
+"idle": "rest",
+"sprint": "rest",
+"walk": "rest"
+}
+loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+procedural_bob = true
+throwable_item = NodePath("Holder/Item")
+ik_rig = "fparms"
+ik_holder = NodePath("Holder")
+ik_left_rest = NodePath("LeftRest")
+arms_skin = ExtResource("2_waimc")
+default_keys = {
+"block": [{
+"pos": Vector3(-0.080000006, 0.10000001, -0.06999999),
+"rot": Vector3(-49.682682, 66.10809, -12.055033),
+"t": 0.0
+}],
+"deflect": [{
+"pos": Vector3(-0.080000006, 0.10000001, -0.06999999),
+"rot": Vector3(-49.682682, 66.10809, -12.055033),
+"t": 0.0
+}, {
+"pos": Vector3(-0.06000001, 0.14000002, -0.03999999),
+"rot": Vector3(-41.936222, 76.16353, -14.292324),
+"t": 0.06
+}, {
+"pos": Vector3(-0.080000006, 0.10000001, -0.06999999),
+"rot": Vector3(-49.682682, 66.10809, -12.055033),
+"t": 0.2
+}],
+"draw": [{
+"pos": Vector3(0.06999999, -0.19999999, 0.07999998),
+"rot": Vector3(23.51591, 16.088108, -22.380136),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.3
+}],
+"fire": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.120000005, 0.28, 0.07999998),
+"rot": Vector3(28.228006, -16.19729, -57.179367),
+"t": 0.08
+}, {
+"pos": Vector3(-0.15, 0.120000005, -0.099999994),
+"rot": Vector3(-23.020086, -7.372157, 21.611248),
+"t": 0.17
+}, {
+"pos": Vector3(-0.33, -0.01999998, -0.03999999),
+"rot": Vector3(-69.03396, -49.199806, 98.9631),
+"t": 0.26
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.5
+}],
+"melee": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.120000005, 0.28, 0.07999998),
+"rot": Vector3(28.228006, -16.19729, -57.179367),
+"t": 0.08
+}, {
+"pos": Vector3(-0.15, 0.120000005, -0.099999994),
+"rot": Vector3(-23.020086, -7.372157, 21.611248),
+"t": 0.17
+}, {
+"pos": Vector3(-0.33, -0.01999998, -0.03999999),
+"rot": Vector3(-69.03396, -49.199806, 98.9631),
+"t": 0.26
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.5
+}],
+"sprint": [{
+"pos": Vector3(0.04, -0.07, 0.04),
+"rot": Vector3(-18, 28, 12),
+"t": 0.0
+}],
+"swing": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.120000005, 0.28, 0.07999998),
+"rot": Vector3(28.228006, -16.19729, -57.179367),
+"t": 0.08
+}, {
+"pos": Vector3(-0.15, 0.120000005, -0.099999994),
+"rot": Vector3(-23.020086, -7.372157, 21.611248),
+"t": 0.17
+}, {
+"pos": Vector3(-0.33, -0.01999998, -0.03999999),
+"rot": Vector3(-69.03396, -49.199806, 98.9631),
+"t": 0.26
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.5
+}],
+"swing_alt": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.23, -0.03999999, 0),
+"rot": Vector3(-44.586876, -16.409521, 87.77185),
+"t": 0.08
+}, {
+"pos": Vector3(-0.120000005, 0.120000005, -0.120000005),
+"rot": Vector3(-4.0379214, -95.72468, 39.3144),
+"t": 0.17
+}, {
+"pos": Vector3(0.099999994, 0.26000002, 0.01999998),
+"rot": Vector3(7.2562656, -10.562013, -65.203735),
+"t": 0.26
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-1.7075473e-06, 0, 0),
+"t": 0.5
+}]
+}
+
+[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_afpil")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
+
+[node name="Holder" type="Node3D" parent="." unique_id=1670712836]
+transform = Transform3D(0.8463652, -0.4022132, 0.34912825, 0.46807998, 0.24898916, -0.847883, 0.2541006, 0.8810386, 0.3990037, 0.18, -0.18, -0.4)
+
+[node name="Item" type="Node3D" parent="Holder" unique_id=1200655862]
+
+[node name="Model" type="Node3D" parent="Holder/Item" unique_id=1100869454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.04)
+
+[node name="cyl0" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=958447233]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.64)
+mesh = SubResource("CylinderMesh_sn0cy")
+
+[node name="cyl1" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1885490082]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.64)
+mesh = SubResource("CylinderMesh_agi55")
+
+[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1873399203]
+mesh = ExtResource("4_ipkge")
+
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=2003805926]
+transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0)
+metadata/curl = 0.95
+metadata/thumb = 0.65
+
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=335647806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)
+
+[node name="LeftRest" type="Marker3D" parent="." unique_id=1195215181]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

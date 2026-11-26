@@ -9,6 +9,7 @@ script = ExtResource("1_xctwh")
 display_name = "Pump Shotgun"
 view_model = ExtResource("2_j03wp")
 world_model = ExtResource("3_6ldti")
+source_game = "Standard Issue"
 damage = 14.0
 fire_rate = 1.1
 spread = 6.0

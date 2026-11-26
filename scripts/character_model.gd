@@ -29,6 +29,30 @@ var aim_mod: AimModifier
 var char_path := ""
 
 var bone_mod: BoneOffsetModifier
+## Puts the hands on the held weapon's GripR / GripL markers (see HandIK).
+var hand_ik: HandIK
+## "pistol" / "rifle" / "heavy": the weapon sits on the aim line and both hands are solved onto it.
+## "melee" / "throwable": the weapon hangs from the animated right hand by its GripR.
+var hold_style := ""
+var _held: Node3D
+var _grip_r: Node3D
+var _grip_l: Node3D
+var _chest := -1
+var _aim_dir := Vector3.ZERO
+## Where the main (right) grip sits relative to the chest, in the aim frame (x right, y up, -z ahead).
+const HOLD_OFFSETS := {
+	"pistol": Vector3(0.07, -0.07, -0.47),
+	"rifle": Vector3(0.11, -0.13, -0.26),
+	"heavy": Vector3(0.15, -0.30, -0.30),
+	"melee": Vector3(0.22, -0.30, -0.30),
+	"throwable": Vector3(0.21, -0.22, -0.33),
+}
+## Torso turn per hold (degrees, + = support shoulder forward): a shouldered rifle is held side-on.
+const HOLD_TWIST := {"pistol": 0.0, "rifle": 30.0, "heavy": 22.0, "melee": 10.0, "throwable": 8.0}
+var _spine_ids: Array = []
+## One-handed weapons: the free left hand rests here (aim frame), palm in, fingers down.
+const LEFT_REST := Vector3(-0.2, -0.5, -0.06)
+var _left_rest: Node3D
 var _wlib: AnimationLibrary
 var _wspeed := {}
 var _state := &""
@@ -109,6 +133,10 @@ func setup(path: String) -> bool:
 	skeleton.add_child(aim_mod)
 	bone_mod = BoneOffsetModifier.new()
 	skeleton.add_child(bone_mod)
+	hand_ik = HandIK.new()
+	hand_ik.rig = "humanoid"
+	skeleton.add_child(hand_ik)
+	_chest = _find_bone(["UpperChest", "Chest", "Spine"])
 	return true
 
 static func _try_load(path: String) -> PackedScene:
@@ -192,6 +220,8 @@ func refresh_weapon_socket() -> void:
 func _update_weapon_socket() -> void:
 	if weapon_socket == null or skeleton == null or _socket_bone < 0:
 		return
+	if hand_ik != null and hand_ik.place_weapon.is_valid():
+		return  # HandIK places the weapon (aim line or grip-in-hand)
 	if not is_instance_valid(skeleton) or not skeleton.is_inside_tree() or not weapon_socket.is_inside_tree():
 		return
 	weapon_socket.global_transform = skeleton.global_transform * skeleton.get_bone_global_pose(_socket_bone) * weapon_offset
@@ -216,11 +246,100 @@ func set_aim_pitch(pitch: float) -> void:
 		anim_tree.set("parameters/aim_pitch/blend_position", clampf(pitch / 1.8, -1.0, 1.0))
 	if aim_mod:
 		aim_mod.pitch = 0.0 if _hold == &"gun" else pitch * 0.5
-	if _hold == &"gun" and not _dead:
+	if _hold == &"gun" and not _dead and not _uses_aim_hold():
 		_calibrate_aim()
+
+## Sets how the held weapon is carried. `weapon` is the node under the weapon socket; it should
+## have GripR (and GripL for two-handed) markers. Without a GripR the old hand socket is used.
+func set_weapon_hold(style: String, weapon: Node3D) -> void:
+	hold_style = style
+	_held = weapon
+	_grip_r = weapon.find_child("GripR", true, false) as Node3D if weapon else null
+	_grip_l = weapon.find_child("GripL", true, false) as Node3D if weapon else null
+	if hand_ik == null:
+		return
+	hand_ik.place_weapon = Callable()
+	hand_ik.target_r = null
+	hand_ik.target_l = null
+	hand_ik.idle_curl_l = -1.0
+	if _dead or _grip_r == null:
+		return
+	if HOLD_OFFSETS.has(style):
+		hand_ik.place_weapon = _place_on_aim
+		hand_ik.target_r = _grip_r
+		if _grip_l == null:
+			if _left_rest == null:
+				_left_rest = Node3D.new()
+				_left_rest.name = "LeftRest"
+				_left_rest.set_meta("curl", 0.35)
+				_left_rest.set_meta("thumb", 0.2)
+				add_child(_left_rest)
+			hand_ik.target_l = _left_rest
+		else:
+			hand_ik.target_l = _grip_l
+		hand_ik.solve_arm_r = true
+		hand_ik.solve_arm_l = true
+		if aim_mod:
+			aim_mod.enabled = false
+
+func _uses_aim_hold() -> bool:
+	return hand_ik != null and HOLD_OFFSETS.has(hold_style) and _grip_r != null and not _dead
+
+## Weapon on the aim line in front of the chest; hands are solved onto it afterwards.
+func _place_on_aim(sk: Skeleton3D) -> void:
+	if _held == null or not is_instance_valid(_held) or _chest < 0 or not _held.is_inside_tree():
+		return
+	_twist_torso(sk, float(HOLD_TWIST.get(hold_style, 0.0)))
+	var chest := (sk.global_transform * sk.get_bone_global_pose(_chest)).origin
+	var dir := _aim_dir
+	if dir.length_squared() < 0.01:
+		dir = -global_transform.basis.z
+	dir = dir.normalized()
+	var b := Basis.looking_at(dir, Vector3.UP)
+	var point := chest + b * (HOLD_OFFSETS[hold_style] as Vector3)
+	var gr := (_held.global_transform.affine_inverse() * _grip_r.global_transform).origin
+	# the weapon's own transform (rest pose / keys) moves it from there; the hands follow it
+	weapon_socket.global_transform = Transform3D(b, point - b * gr)
+	hand_ik.pole_r = b * Vector3(0.75, -1.0, 0.35)
+	hand_ik.pole_l = b * Vector3(-0.55, -1.0, 0.15)
+	if _left_rest != null and hand_ik.target_l == _left_rest:
+		# palm towards the leg, fingers down (marker: -Z = knuckles, +X = palm)
+		_left_rest.global_transform = Transform3D(Basis(b.x, -b.z, b.y), chest + b * LEFT_REST)
+
+## Turns the spine about the vertical so the support shoulder comes forward (split over the
+## spine bones). Runs inside the hand IK pass, before the weapon is placed.
+func _twist_torso(sk: Skeleton3D, deg: float) -> void:
+	if absf(deg) < 0.01:
+		return
+	if _spine_ids.is_empty():
+		for n in ["Spine", "Chest", "UpperChest"]:
+			var i := sk.find_bone(n)
+			if i >= 0:
+				_spine_ids.append(i)
+	if _spine_ids.is_empty():
+		return
+	var up := (sk.global_transform.basis.inverse() * Vector3.UP).normalized()
+	var step := deg_to_rad(-deg) / float(_spine_ids.size())
+	for i in _spine_ids:
+		var par := sk.get_bone_global_pose(sk.get_bone_parent(i))
+		var g := sk.get_bone_global_pose(i)
+		var g2 := Transform3D(Basis(up, step) * g.basis, g.origin)
+		var local := par.affine_inverse() * g2
+		sk.set_bone_pose_rotation(i, local.basis.orthonormalized().get_rotation_quaternion())
+
+## Weapon hanging from the animated right hand: GripR lands exactly in the fist.
+func _place_in_hand(sk: Skeleton3D) -> void:
+	if _held == null or not is_instance_valid(_held) or not _held.is_inside_tree():
+		return
+	var fist := hand_ik.hand_grip_frame(sk, "R")
+	var tg := _held.global_transform.affine_inverse() * _grip_r.global_transform
+	weapon_socket.global_transform = fist * tg.affine_inverse() * _held.transform.affine_inverse()
 
 ## World-space direction the character is shooting in; the gun is turned onto it.
 func set_aim_world_dir(dir: Vector3) -> void:
+	_aim_dir = dir
+	if _uses_aim_hold():
+		return
 	if aim_mod:
 		aim_mod.target_world = dir if not _dead else Vector3.ZERO
 
@@ -348,6 +467,11 @@ func slot_length(slot: String) -> float:
 
 func die() -> bool:
 	_dead = true
+	if hand_ik:
+		# the corpse falls with the weapon still in its (animated) hand
+		hand_ik.target_r = null
+		hand_ik.target_l = null
+		hand_ik.place_weapon = _place_in_hand if _grip_r != null else Callable()
 	if aim_mod:
 		# the corpse plays its death clip untouched
 		aim_mod.enabled = false
@@ -360,6 +484,8 @@ func die() -> bool:
 
 func revive() -> void:
 	_dead = false
+	if _held != null and is_instance_valid(_held):
+		set_weapon_hold(hold_style, _held)
 	_state = &""
 	if anim_tree:
 		anim_tree.set("parameters/life/transition_request", "alive")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_amefa"]
+[ext_resource type="PackedScene" path="res://weapons/models/railgun_view.tscn" id="2_oak77"]
+[ext_resource type="PackedScene" path="res://weapons/models/railgun_world.tscn" id="3_5djwf"]
+
+[resource]
+script = ExtResource("1_amefa")
+display_name = "Railgun"
+view_model = ExtResource("2_oak77")
+world_model = ExtResource("3_5djwf")
+source_game = "Quake III Arena"
+damage = 100.0
+fire_rate = 0.65
+spread = 0.0
+ads_spread_mult = 0.0
+magazine = 10
+reload_time = 2.0
+recoil = 2.0
+zoom_fov = 30.0
+fallback_sound = "rail"
+tracer_color = Color(0.3, 1, 0.5, 1)
+bot_range = 35.0

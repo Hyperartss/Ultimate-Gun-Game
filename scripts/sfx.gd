@@ -56,6 +56,16 @@ static func _generate(kind: String) -> AudioStreamWAV:
 		"reload": dur = 0.3
 		"hurt": dur = 0.15
 		"kill": dur = 0.25
+		"saw": dur = 0.6
+		"buster": dur = 0.12
+		"charge": dur = 0.5
+		"fireball": dur = 0.18
+		"bow": dur = 0.3
+		"portal": dur = 0.45
+		"bfg": dur = 1.2
+		"saber": dur = 0.4
+		"levelup": dur = 0.45
+		"click": dur = 0.04
 	var n := int(dur * RATE)
 	var data := PackedByteArray()
 	data.resize(n)
@@ -102,6 +112,40 @@ static func _generate(kind: String) -> AudioStreamWAV:
 			"kill":
 				var f3 := 600.0 if t < 0.1 else 900.0
 				v = (1.0 if sin(TAU * f3 * t) > 0.0 else -1.0) * 0.35 * (1.0 - t / dur)
+			"saw":
+				# two-stroke engine: a buzzy square at ~60 Hz with chain rattle
+				phase += TAU * (55.0 + 25.0 * sin(TAU * 7.0 * t)) / RATE
+				lp = lerp(lp, noise, 0.7)
+				v = ((1.0 if sin(phase) > 0.0 else -1.0) * 0.5 + lp * 0.35) * minf(1.0, t * 30.0) * (1.0 - t / dur * 0.5)
+			"buster":
+				var fb := 1200.0 if t < 0.04 else 1600.0
+				v = (1.0 if sin(TAU * fb * t) > 0.0 else -1.0) * 0.4 * (1.0 - t / dur)
+			"charge":
+				phase += TAU * (300.0 + 1600.0 * t / dur) / RATE
+				v = (1.0 if sin(phase) > 0.0 else -1.0) * 0.25
+			"fireball":
+				phase += TAU * (900.0 - 3000.0 * t) / RATE
+				v = (1.0 if sin(phase) > 0.0 else -1.0) * 0.35 * (1.0 - t / dur)
+			"bow":
+				lp = lerp(lp, noise, 0.3)
+				v = (sin(TAU * 140.0 * t) * 0.6 + lp * 0.5) * exp(-t * 14.0)
+			"portal":
+				phase += TAU * (500.0 + 300.0 * sin(TAU * 9.0 * t)) / RATE
+				lp = lerp(lp, noise, 0.1)
+				v = (sin(phase) * 0.4 + lp * 1.5) * sin(PI * t / dur)
+			"bfg":
+				phase += TAU * (40.0 + 500.0 * t * t) / RATE
+				lp = lerp(lp, noise, 0.2)
+				v = (sin(phase) * 0.7 + lp * 0.8) * minf(1.0, t * 3.0) * (1.0 - t / dur)
+			"saber":
+				phase += TAU * (95.0 + 60.0 * sin(PI * t / dur)) / RATE
+				v = (sin(phase) * 0.6 + sin(phase * 2.01) * 0.3) * sin(PI * t / dur)
+			"click":
+				v = (noise * 0.6 + (1.0 if sin(TAU * 2600.0 * t) > 0.0 else -1.0) * 0.4) * exp(-t * 140.0)
+			"levelup":
+				var notes := [523.0, 659.0, 784.0, 1047.0]
+				var fn: float = notes[mini(3, int(t / 0.09))]
+				v = (1.0 if sin(TAU * fn * t) > 0.0 else -1.0) * 0.3 * (1.0 - t / dur * 0.6)
 		var b := int(clampf(v, -1.0, 1.0) * 127.0)
 		data[i] = b & 0xFF
 	var s := AudioStreamWAV.new()

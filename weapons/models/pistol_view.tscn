@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_3h5j4"]
 [ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_pistol.glb" id="2_qt4kj"]
 
-[node name="PistolView" type="Node3D" unique_id=1823838095 node_paths=PackedStringArray("anim_player", "muzzle")]
+[node name="PistolView" type="Node3D" unique_id=941371838 node_paths=PackedStringArray("anim_player", "muzzle")]
 script = ExtResource("1_3h5j4")
 anim_player = NodePath("FP/AnimationPlayer")
 muzzle = NodePath("FP/Pistol_01_Armature/Skeleton3D/Main/Muzzle_001")

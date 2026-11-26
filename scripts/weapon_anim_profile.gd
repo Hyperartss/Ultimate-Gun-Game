@@ -28,8 +28,11 @@ extends Resource
 ## First-person actions (WeaponModel names). Loops first.
 const FP_ACTIONS := ["idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk",
 	"draw", "fire", "ads_fire", "ads_in", "ads_out", "reload", "reload_start", "reload_step", "reload_end",
-	"melee", "throw", "swing", "swing_alt", "lunge"]
-const FP_LOOPS := ["idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk"]
+	"melee", "throw", "swing", "swing_alt", "lunge",
+	# fiction weapons: Lancer chainsaw, Buster / BFG charge (one-shot) and charge_hold (held while
+	# charging or drawing a bow), lightsaber block (held) and deflect
+	"chainsaw", "charge", "charge_hold", "block", "deflect"]
+const FP_LOOPS := ["idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk", "charge_hold", "block"]
 
 ## Third-person slots (CharacterModel). Holds are loops (upper body), the rest are one-shots.
 const TP_SLOTS := ["aim", "aim_up", "aim_down", "hold_melee", "hold_throwable",
@@ -237,9 +240,20 @@ static func _sample_track(k: Array, t: float) -> Array:
 			var pt := float(prev["t"])
 			var f := 1.0 if kt <= pt else clampf((t - pt) / (kt - pt), 0.0, 1.0)
 			f = f * f * (3.0 - 2.0 * f)
-			return [(prev["pos"] as Vector3).lerp(key["pos"], f), (prev["rot"] as Vector3).lerp(key["rot"], f)]
+			return [(prev["pos"] as Vector3).lerp(key["pos"], f), _slerp_euler(prev["rot"], key["rot"], f)]
 		prev = key
 	return [prev["pos"], prev["rot"]]
+
+## Rotation keys are Euler degrees, but they're blended along the shortest arc so big swings
+## (a sword slash) sweep cleanly instead of tumbling through every axis.
+static func _slerp_euler(a: Vector3, b: Vector3, f: float) -> Vector3:
+	if a == b or f <= 0.0:
+		return a
+	if f >= 1.0:
+		return b
+	var q := euler_quat(a).slerp(euler_quat(b), f)
+	var e := Basis(q).get_euler()
+	return Vector3(rad_to_deg(e.x), rad_to_deg(e.y), rad_to_deg(e.z))
 
 ## Applies rest offset + key offset to a weapon's original local transform. Position offsets
 ## are in the parent's space; rotations turn the weapon around its own origin.

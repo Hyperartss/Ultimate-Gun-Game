@@ -1,199 +1,114 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_gop4p"]
-[ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_smg.glb" id="2_8h2d6"]
-[ext_resource type="Script" path="res://scripts/bone_offset_modifier.gd" id="3_yygb0"]
+[ext_resource type="Texture2D" path="res://myassets/character/firstperson/arms_gloves_01.png" id="2_8h2d6"]
+[ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_yygb0"]
 [ext_resource type="PackedScene" path="res://assets/weapons/props/needler_fp.glb" id="4_o5eva"]
 
-[node name="NeedlerView" type="Node3D" unique_id=678294756 node_paths=PackedStringArray("anim_player", "muzzle")]
+[node name="NeedlerView" type="Node3D" unique_id=236805553 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
 script = ExtResource("1_gop4p")
-anim_player = NodePath("FP/AnimationPlayer")
-muzzle = NodePath("FP/Empty/SMG_01_Armature/Skeleton3D/ItemAttachment/Item/Muzzle")
+anim_player = NodePath("Arms/AnimationPlayer")
+muzzle = NodePath("Holder/Item/Muzzle")
 anim_map = {
-"crouch_idle": "crouch_idle",
-"crouch_walk": "crouch_walk",
-"draw": "draw",
-"fire": "fire",
-"idle": "idle",
-"melee": "melee",
-"reload": "reload",
-"reload_end": "reload_end",
-"reload_start": "reload_start",
-"reload_step": "reload_step",
-"sprint": "sprint",
-"walk": "walk"
+"crouch_idle": "rest",
+"crouch_walk": "rest",
+"idle": "rest",
+"sprint": "rest",
+"walk": "rest"
 }
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
+procedural_bob = true
+throwable_item = NodePath("Holder/Item")
+ik_rig = "fparms"
+ik_holder = NodePath("Holder")
+ik_left_rest = NodePath("LeftRest")
+arms_skin = ExtResource("2_8h2d6")
+default_keys = {
+"draw": [{
+"pos": Vector3(0.02, -0.28, 0.06),
+"rot": Vector3(-45, 10, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.32
+}],
+"fire": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0.008, 0.027),
+"rot": Vector3(4.2, 0, 0),
+"t": 0.035
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.16
+}],
+"melee": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.07, 0.04, -0.16),
+"rot": Vector3(18, 28, 32),
+"t": 0.09
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.35
+}],
+"reload": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, -0.03, 0.03),
+"rot": Vector3(18, 0, 50),
+"t": 0.35
+}, {
+"pos": Vector3(0, -0.015, 0.02),
+"rot": Vector3(14, 0, 50),
+"t": 0.7
+}, {
+"pos": Vector3(0, -0.03, 0.03),
+"rot": Vector3(18, 0, 50),
+"t": 0.784
+}, {
+"pos": Vector3(0, -0.03, 0.03),
+"rot": Vector3(18, 0, 50),
+"t": 1.0919999999999999
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 1.4
+}],
+"sprint": [{
+"pos": Vector3(0.04, -0.07, 0.04),
+"rot": Vector3(-18, 28, 12),
+"t": 0.0
+}]
+}
 
-[node name="FP" parent="." unique_id=343965831 instance=ExtResource("2_8h2d6")]
-transform = Transform3D(-4.3711387e-10, 0, 0.01, 0, 0.01, 0, -0.01, 0, -4.3711387e-10, 0, 0, 0)
+[node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_yygb0")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
 
-[node name="Skeleton3D" parent="FP/Arms_Armature" parent_id_path=PackedInt32Array(343965831, 639988238) index="0" unique_id=762038955]
-bones/2/position = Vector3(33.2338, -15.098887, 2.7197342)
-bones/2/rotation = Quaternion(-0.71423763, -0.54381865, 0.05311825, -0.43738353)
-bones/3/position = Vector3(15.874621, -16.466152, 9.966061)
-bones/3/rotation = Quaternion(-0.06121286, 0.13631414, 0.733949, -0.6625635)
-bones/4/position = Vector3(5.160372, -53.06133, -39.252357)
-bones/5/position = Vector3(-42.11862, -38.09531, 39.252365)
-bones/7/position = Vector3(-0.9244382, -19.706606, -9.226936)
-bones/8/rotation = Quaternion(-0.4317306, -0.18091004, -0.68151367, 0.5625116)
-bones/9/rotation = Quaternion(1.3965015e-08, -1.5144977e-08, -0.42078274, 0.9071614)
-bones/10/position = Vector3(-1.1541197e-06, 22.009789, 2.178317e-06)
-bones/10/rotation = Quaternion(0.10202091, -0.617811, 0.23936024, 0.74202967)
-bones/11/position = Vector3(-1.2665987e-07, -1.4901161e-06, -1.668981)
-bones/12/position = Vector3(3.5336342, 7.8836384, 0.051214814)
-bones/12/rotation = Quaternion(-0.10765492, 0.0029820215, 0.0014849158, 0.9941828)
-bones/13/rotation = Quaternion(-0.50729865, -0.03429483, 0.036928006, 0.86029553)
-bones/14/position = Vector3(2.2650045e-06, 2.8556497, -3.4236564e-06)
-bones/14/rotation = Quaternion(-0.48792973, -0.000939224, 0.0017188296, 0.87288076)
-bones/15/position = Vector3(1.404906e-06, 3.5500154, 6.297165e-07)
-bones/15/rotation = Quaternion(-0.07252944, 0.000505536, -0.0051480033, 0.99735284)
-bones/16/position = Vector3(0.7578937, 7.6003876, 0.11221066)
-bones/16/rotation = Quaternion(-0.23308505, -0.010477127, -0.018565966, 0.9722227)
-bones/17/position = Vector3(-1.050314e-06, 4.3916435, 8.707528e-06)
-bones/17/rotation = Quaternion(-0.63240474, -0.036316734, 0.022388931, 0.7734625)
-bones/18/rotation = Quaternion(-0.28608233, 0.00023031895, -0.0018008022, 0.95820343)
-bones/19/rotation = Quaternion(-0.22175792, -0.0051393476, 0.016557889, 0.97494763)
-bones/20/position = Vector3(-3.449918, 6.9197373, -0.956325)
-bones/20/rotation = Quaternion(-0.5142778, -0.14811231, 0.0843611, 0.8405143)
-bones/21/rotation = Quaternion(-0.4268146, 0.025966266, -0.04566459, 0.9028122)
-bones/22/rotation = Quaternion(-0.5260147, 0.0014659856, -0.012347723, 0.8503846)
-bones/23/rotation = Quaternion(0.042177334, 0.0039022162, 0.026764914, 0.998744)
-bones/24/position = Vector3(-1.3853269, 7.3615036, -0.32954392)
-bones/24/rotation = Quaternion(-0.3797917, -0.09533573, 0.03895123, 0.91932154)
-bones/25/rotation = Quaternion(-0.5682566, -0.0012944348, -0.015199339, 0.82271)
-bones/26/position = Vector3(-4.6790274e-07, 3.499585, 3.296684e-07)
-bones/26/rotation = Quaternion(-0.37535563, -0.0056111645, 0.0125976745, 0.92677826)
-bones/27/rotation = Quaternion(0.21115412, 0.0013963797, 0.013559182, 0.9773578)
-bones/28/position = Vector3(1.3051524, 3.9547873, -2.2390244)
-bones/28/rotation = Quaternion(0.29404646, 0.6253214, -0.43099704, 0.58030295)
-bones/29/rotation = Quaternion(-0.119272076, 0.023827389, 0.09956988, 0.9875689)
-bones/30/rotation = Quaternion(-0.20510957, -0.111250125, -0.08186824, 0.96894324)
-bones/31/position = Vector3(5.3430513e-06, 2.0860775, -3.3970377e-07)
-bones/31/rotation = Quaternion(-0.18651684, -0.077403374, -0.01382439, 0.9793004)
-bones/32/position = Vector3(1.7275258e-06, -1.6093255e-06, 2.917903e-06)
-bones/32/rotation = Quaternion(1.9321423e-08, -0.15968108, -5.480632e-08, 0.98716867)
-bones/33/position = Vector3(-6.947702e-06, 7.336595, 1.5310401e-06)
-bones/33/rotation = Quaternion(4.0131636e-09, -0.45184734, -1.3721073e-07, 0.8920954)
-bones/33/scale = Vector3(1.0000002, 1.0000002, 1.0000002)
-bones/34/position = Vector3(-4.0122686e-06, 14.673189, 8.3469473e-07)
-bones/34/rotation = Quaternion(6.3952285e-08, -0.5979583, 4.9970225e-08, 0.8015273)
-bones/34/scale = Vector3(1, 1.0000001, 0.99999994)
-bones/35/position = Vector3(-18.041985, -10.204102, 9.226939)
-bones/36/rotation = Quaternion(-0.5137014, 0.104489446, 0.4363732, 0.73128057)
-bones/37/rotation = Quaternion(1.5039634e-08, 3.2061468e-08, 0.59406143, 0.80441964)
-bones/38/rotation = Quaternion(0.2963812, 0.11554149, -0.32450977, 0.89078724)
-bones/39/position = Vector3(8.484324, 10.938234, -4.3088083)
-bones/39/rotation = Quaternion(-0.09243287, 0.10150305, 0.73956734, 0.65893364)
-bones/41/rotation = Quaternion(0.071634404, 0.0072251456, -0.049876016, 0.99615693)
-bones/42/rotation = Quaternion(-0.6500847, 0.0012590034, -0.0015004476, 0.7598594)
-bones/43/rotation = Quaternion(-0.14163263, -0.0008617515, 0.005100428, 0.98990583)
-bones/44/rotation = Quaternion(-0.1865594, -0.007321551, 0.05162387, 0.9810591)
-bones/45/rotation = Quaternion(-0.48499086, 0.034335252, 0.03170927, 0.87326944)
-bones/46/rotation = Quaternion(-0.59002197, -0.02867858, 0.061354905, 0.8045416)
-bones/47/rotation = Quaternion(-0.5692074, -0.02784587, 0.040426552, 0.82072735)
-bones/48/rotation = Quaternion(-0.12916481, 0.14607117, -0.04755497, 0.9796521)
-bones/49/rotation = Quaternion(-0.2569611, -0.017303206, 0.049599376, 0.96499306)
-bones/50/rotation = Quaternion(-0.36399102, 0.0007854368, 0.012409592, 0.93131953)
-bones/51/rotation = Quaternion(-0.5359045, 0.012086372, -0.024197534, 0.8438453)
-bones/52/rotation = Quaternion(-0.18238388, 0.08402082, 0.0033105654, 0.9796253)
-bones/53/rotation = Quaternion(-0.26421335, 0.0062480103, 0.013916044, 0.9643436)
-bones/54/rotation = Quaternion(-0.65449715, 0.009378228, -0.010111237, 0.7559388)
-bones/55/rotation = Quaternion(-0.55851364, 0.00881032, -0.010400842, 0.8293834)
-bones/56/position = Vector3(-1.9266922, 3.2896547, -1.7163506)
-bones/56/rotation = Quaternion(-0.07841725, -0.5768583, 0.5075085, 0.6352325)
-bones/58/rotation = Quaternion(-0.089680076, -0.025842784, -0.17465703, 0.98019624)
-bones/59/rotation = Quaternion(-0.029752927, -0.070786424, -0.28693417, 0.954868)
-bones/60/position = Vector3(2.658719e-07, -4.172325e-07, -1.5156241e-06)
-bones/60/rotation = Quaternion(3.226338e-09, 0.060472053, 6.5513376e-08, 0.9981699)
-bones/60/scale = Vector3(1, 0.9999999, 1)
-bones/61/position = Vector3(-5.8877913e-07, 7.3366003, -5.3082285e-06)
-bones/61/rotation = Quaternion(-9.226196e-08, 0.16272993, 1.1277427e-07, 0.98667073)
-bones/61/scale = Vector3(1.0000002, 1.0000001, 0.9999999)
-bones/62/position = Vector3(-2.2841928e-06, 14.673192, -8.7845194e-07)
-bones/62/rotation = Quaternion(-2.3421475e-08, 0.2191069, -6.961573e-08, 0.9757009)
-bones/62/scale = Vector3(0.9999994, 1, 0.99999964)
+[node name="Holder" type="Node3D" parent="." unique_id=909984436]
+transform = Transform3D(0.9975641, 0.0024344656, 0.06971398, 0, 0.99939084, -0.034899496, -0.06975647, 0.034814484, 0.9969564, 0.14, -0.15, -0.4)
 
-[node name="@SkeletonModifier3D@4" type="SkeletonModifier3D" parent="FP/Arms_Armature/Skeleton3D" index="1" unique_id=1781894192]
-unique_name_in_owner = false
-process_mode = 0
-process_priority = 0
-process_physics_priority = 0
-process_thread_group = 0
-physics_interpolation_mode = 0
-auto_translate_mode = 0
-editor_description = ""
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-rotation_edit_mode = 0
-rotation_order = 2
-top_level = false
-visible = true
-visibility_parent = NodePath("")
-active = true
-influence = 1.0
-script = ExtResource("3_yygb0")
+[node name="Item" type="Node3D" parent="Holder" unique_id=2138408230]
 
-[node name="@PhysicalBoneSimulator3D@2" type="PhysicalBoneSimulator3D" parent="FP/Arms_Armature/Skeleton3D" index="2" unique_id=1649179489]
+[node name="Model" parent="Holder/Item" unique_id=193426816 instance=ExtResource("4_o5eva")]
+transform = Transform3D(-0.62, 0, -5.4202122e-08, 0, 0.62, 0, 5.4202122e-08, 0, -0.62, -7.588297e-09, 0.0682, -0.0868)
 
-[node name="Skeleton3D" parent="FP/Empty/SMG_01_Armature" parent_id_path=PackedInt32Array(343965831, 178320912) index="0" unique_id=617204862]
-bones/0/position = Vector3(0, 0, 0)
-bones/0/rotation = Quaternion(0, 0, 0, 1)
-bones/1/position = Vector3(-2.0365582, 18.170618, 1.7377152)
-bones/2/position = Vector3(6.11516, 19.901165, 2.3841858e-06)
-bones/3/position = Vector3(3.779162e-07, 0, 5.248569e-08)
-bones/3/rotation = Quaternion(3.3811233e-08, 0.7071068, 5.690218e-08, 0.7071068)
-bones/6/rotation = Quaternion(1, -2.220446e-16, -4.371139e-08, 9.705878e-24)
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=397445598]
+transform = Transform3D(-1, 0, 0, 0, -0.54498833, 0.83844364, 0, 0.83844364, 0.54498833, 0, 0, 0)
+metadata/curl = 0.9
+metadata/thumb = 0.65
 
-[node name="EjectionCover_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="1" unique_id=546346024]
-visible = false
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=980199049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0868, -0.2418)
 
-[node name="Knob_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="2" unique_id=1107183892]
-visible = false
-
-[node name="Magazine_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="3" unique_id=1184562240]
-visible = false
-
-[node name="Main_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="4" unique_id=857917100]
-visible = false
-
-[node name="Silencer_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="5" unique_id=1542831618]
-visible = false
-
-[node name="Stock_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="6" unique_id=2132324641]
-visible = false
-
-[node name="Trigger_Mesh" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="7" unique_id=1541952164]
-visible = false
-
-[node name="@SkeletonModifier3D@5" type="SkeletonModifier3D" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="8" unique_id=1306956677]
-unique_name_in_owner = false
-process_mode = 0
-process_priority = 0
-process_physics_priority = 0
-process_thread_group = 0
-physics_interpolation_mode = 0
-auto_translate_mode = 0
-editor_description = ""
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-rotation_edit_mode = 0
-rotation_order = 2
-top_level = false
-visible = true
-visibility_parent = NodePath("")
-active = true
-influence = 1.0
-script = ExtResource("3_yygb0")
-
-[node name="ItemAttachment" type="BoneAttachment3D" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="9" unique_id=190827516]
-bone_name = "Main"
-bone_idx = 0
-
-[node name="Item" parent="FP/Empty/SMG_01_Armature/Skeleton3D/ItemAttachment" unique_id=193426816 instance=ExtResource("4_o5eva")]
-transform = Transform3D(1.9511745, -7.0399456, -49.463444, -4.713443, 49.254433, -7.196128, 49.73908, 4.9436803, 1.2584321, 5.741991, 8.1271305, 0.39858675)
-
-[node name="Muzzle" type="Marker3D" parent="FP/Empty/SMG_01_Armature/Skeleton3D/ItemAttachment/Item" unique_id=1385366143]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
-
-[node name="@PhysicalBoneSimulator3D@3" type="PhysicalBoneSimulator3D" parent="FP/Empty/SMG_01_Armature/Skeleton3D" index="10" unique_id=1698481022]
-
-[editable path="FP"]
+[node name="LeftRest" type="Marker3D" parent="." unique_id=1023995705]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

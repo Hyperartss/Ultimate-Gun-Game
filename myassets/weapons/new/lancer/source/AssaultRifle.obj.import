@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dip74kj5i5ag1"
+path="res://.godot/imported/AssaultRifle.obj-3f555cc08326ee6fc9ce2ea1fbc972aa.mesh"
+
+[deps]
+
+files=["res://.godot/imported/AssaultRifle.obj-3f555cc08326ee6fc9ce2ea1fbc972aa.mesh"]
+
+source_file="res://myassets/weapons/new/lancer/source/AssaultRifle.obj"
+dest_files=["res://.godot/imported/AssaultRifle.obj-3f555cc08326ee6fc9ce2ea1fbc972aa.mesh", "res://.godot/imported/AssaultRifle.obj-3f555cc08326ee6fc9ce2ea1fbc972aa.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

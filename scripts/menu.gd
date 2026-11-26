@@ -4,6 +4,7 @@ extends Control
 var name_edit: LineEdit
 var bots_spin: SpinBox
 var skill_opt: OptionButton
+var ramp_check: CheckBox
 var map_opt: OptionButton
 var audio_opt: OptionButton
 var audio_devices: Array = []
@@ -62,6 +63,10 @@ func _ready() -> void:
 		skill_opt.add_item(s)
 	skill_opt.selected = Game.bot_skill
 	vb.add_child(_row("Bot skill", skill_opt))
+	ramp_check = CheckBox.new()
+	ramp_check.text = "Bots get harder as the match goes on"
+	ramp_check.button_pressed = Game.difficulty_ramp
+	vb.add_child(_row("Difficulty ramp", ramp_check))
 	map_opt = OptionButton.new()
 	_fill_maps()
 	vb.add_child(_row("Map", map_opt))
@@ -193,6 +198,7 @@ func _apply() -> void:
 	if Game.autotest == "":
 		Game.bot_count = int(bots_spin.value)
 	Game.bot_skill = skill_opt.selected
+	Game.difficulty_ramp = ramp_check.button_pressed
 	if map_opt.selected >= 0 and map_opt.selected < maps.size():
 		Game.map_path = maps[map_opt.selected]["path"]
 	Game.join_ip = ip_edit.text.strip_edges()

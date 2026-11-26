@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_gobro"]
+[ext_resource type="PackedScene" path="res://weapons/models/awp_view.tscn" id="2_ctiyr"]
+[ext_resource type="PackedScene" path="res://weapons/models/awp_world.tscn" id="3_fesgf"]
+
+[resource]
+script = ExtResource("1_gobro")
+display_name = "AWP"
+view_model = ExtResource("2_ctiyr")
+world_model = ExtResource("3_fesgf")
+source_game = "Counter-Strike"
+damage = 115.0
+fire_rate = 0.75
+spread = 6.0
+ads_spread_mult = 0.02
+magazine = 10
+reload_time = 3.4
+recoil = 4.0
+headshot_mult = 2.0
+zoom_fov = 18.0
+scoped = true
+fallback_sound = "rail"
+sound_pitch = 0.7
+tracer_color = Color(1, 0.9, 0.6, 1)
+bot_range = 30.0

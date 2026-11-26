@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_v4ijb"]
+[ext_resource type="PackedScene" path="res://weapons/models/ray_gun_view.tscn" id="2_ymsbp"]
+[ext_resource type="PackedScene" path="res://weapons/models/ray_gun_world.tscn" id="3_portb"]
+
+[resource]
+script = ExtResource("1_v4ijb")
+display_name = "Ray Gun"
+behavior = "projectile"
+view_model = ExtResource("2_ymsbp")
+world_model = ExtResource("3_portb")
+hold_style = "pistol"
+source_game = "Call of Duty: Zombies"
+damage = 60.0
+fire_rate = 3.2
+magazine = 20
+reload_time = 2.6
+recoil = 0.8
+can_aim = false
+projectile_speed = 55.0
+splash_radius = 2.0
+splash_damage = 45.0
+projectile_kind = "raygun"
+fallback_sound = "laser"
+sound_pitch = 1.3
+show_tracer = false
+bot_range = 16.0

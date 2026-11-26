@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_jf4ve"]
 [ext_resource type="PackedScene" path="res://assets/weapons/fp/fp_smg.glb" id="2_vvayu"]
 
-[node name="SmgView" type="Node3D" unique_id=1906995491 node_paths=PackedStringArray("anim_player", "muzzle")]
+[node name="SmgView" type="Node3D" unique_id=944171957 node_paths=PackedStringArray("anim_player", "muzzle")]
 script = ExtResource("1_jf4ve")
 anim_player = NodePath("FP/AnimationPlayer")
 muzzle = NodePath("FP/Empty/SMG_01_Armature/Skeleton3D/Main/Muzzle_001")

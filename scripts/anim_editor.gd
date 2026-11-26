@@ -164,7 +164,21 @@ func used_actions() -> Array:
 	var w := weapon()
 	if fp:
 		var u := ["idle", "walk", "sprint", "crouch_idle", "crouch_walk", "draw", "melee"]
+		if w.alt_attack == "chainsaw":
+			u += ["chainsaw"]
+		elif w.alt_attack == "block":
+			u += ["block", "deflect"]
 		match w.behavior:
+			"projectile":
+				u += ["fire"]
+				if w.fire_delay > 0.0:
+					u += ["charge"]
+				if w.uses_ammo():
+					u += ["reload"]
+			"charge":
+				u += ["fire", "charge_hold"]
+			"portal":
+				u += ["fire"]
 			"gun", "needler":
 				u += ["fire", "reload"]
 				if w.can_aim:
