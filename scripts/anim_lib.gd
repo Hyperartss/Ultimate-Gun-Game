@@ -88,9 +88,13 @@ func all_clip_names() -> PackedStringArray:
 	return names
 
 func _scan_set2(dir: String, out: PackedStringArray) -> void:
-	for f in DirAccess.get_files_at(dir):
-		if f.get_extension().to_lower() != "fbx":
+	var seen := {}
+	for f0 in DirAccess.get_files_at(dir):
+		# exported builds list "X.fbx.import" (the .fbx itself isn't packed)
+		var f := f0.trim_suffix(".remap").trim_suffix(".import")
+		if f.get_extension().to_lower() != "fbx" or seen.has(f):
 			continue
+		seen[f] = true
 		var imp := dir + f + ".import"
 		if FileAccess.file_exists(imp) and FileAccess.get_file_as_string(imp).contains("GeneralSkeleton"):
 			out.append("Set2/" + (dir + f).trim_prefix("res://myassets/animations/Set2/").get_basename())

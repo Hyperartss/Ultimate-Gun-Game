@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bluxd3umej128"
-path="res://.godot/imported/snark_pit_Snark_Pit_texture_23.png-0e4e21f926915a139ca01022d8d1d9f4.ctex"
+path.s3tc="res://.godot/imported/snark_pit_Snark_Pit_texture_23.png-0e4e21f926915a139ca01022d8d1d9f4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9a95dfce1752aaf5f630fe2e00c6f6ce"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/maps/snark_pit_Snark_Pit_texture_23.png"
-dest_files=["res://.godot/imported/snark_pit_Snark_Pit_texture_23.png-0e4e21f926915a139ca01022d8d1d9f4.ctex"]
+dest_files=["res://.godot/imported/snark_pit_Snark_Pit_texture_23.png-0e4e21f926915a139ca01022d8d1d9f4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

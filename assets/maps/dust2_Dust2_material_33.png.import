@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://f0qnslg5sxu6"
-path="res://.godot/imported/dust2_Dust2_material_33.png-36e68912a96c15712f899111c1c3d91c.ctex"
+path.s3tc="res://.godot/imported/dust2_Dust2_material_33.png-36e68912a96c15712f899111c1c3d91c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d1865a07d5d7dac3b538f063aeed8b31"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/maps/dust2_Dust2_material_33.png"
-dest_files=["res://.godot/imported/dust2_Dust2_material_33.png-36e68912a96c15712f899111c1c3d91c.ctex"]
+dest_files=["res://.godot/imported/dust2_Dust2_material_33.png-36e68912a96c15712f899111c1c3d91c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

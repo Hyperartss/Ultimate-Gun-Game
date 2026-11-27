@@ -1,0 +1,7 @@
+# Exported builds
+/Release/
+/builds/
+
+# Godot 4 editor cache / imports (regenerated on open)
+.godot/
+/android/
