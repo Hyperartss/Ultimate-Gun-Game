@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://h1hbiu6354m7"
+path="res://.godot/imported/Single Shot Reload Part 2 WAV.wav-80757bd3b2f3ebbc2e3c56fa955d7c3d.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/Single Shot Reload Part 2 WAV.wav"
+dest_files=["res://.godot/imported/Single Shot Reload Part 2 WAV.wav-80757bd3b2f3ebbc2e3c56fa955d7c3d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

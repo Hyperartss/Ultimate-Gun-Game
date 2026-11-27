@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dfjj7emo2y664"
+path="res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Gravel - 2).ogg-c5113b40cd82e9de1725bc3d3dd93bfe.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/ogg/JDSherbert - Footstep Foley SFX Pack - Footstep (Gravel - 2).ogg"
+dest_files=["res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Gravel - 2).ogg-c5113b40cd82e9de1725bc3d3dd93bfe.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

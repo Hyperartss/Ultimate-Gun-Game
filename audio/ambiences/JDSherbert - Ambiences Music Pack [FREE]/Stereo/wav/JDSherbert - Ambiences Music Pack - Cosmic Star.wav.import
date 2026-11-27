@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://v184umy1iu6r"
+path="res://.godot/imported/JDSherbert - Ambiences Music Pack - Cosmic Star.wav-9ef831d9532b0eca8bf7aca0a54d47c4.sample"
+
+[deps]
+
+source_file="res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/wav/JDSherbert - Ambiences Music Pack - Cosmic Star.wav"
+dest_files=["res://.godot/imported/JDSherbert - Ambiences Music Pack - Cosmic Star.wav-9ef831d9532b0eca8bf7aca0a54d47c4.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

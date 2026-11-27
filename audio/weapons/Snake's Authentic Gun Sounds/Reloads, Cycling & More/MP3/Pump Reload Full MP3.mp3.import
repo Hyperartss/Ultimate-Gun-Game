@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://5lr7ttn1bd8h"
+path="res://.godot/imported/Pump Reload Full MP3.mp3-0ba36a35558f7e78b445969031733b29.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/Pump Reload Full MP3.mp3"
+dest_files=["res://.godot/imported/Pump Reload Full MP3.mp3-0ba36a35558f7e78b445969031733b29.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

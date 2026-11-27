@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bilxd6h68mnmx"
+path="res://.godot/imported/JDSherbert - Ambiences Music Pack - Dark Dark Woods.mp3-0e0392005e15e6c39d9cfc5f4fe02510.mp3str"
+
+[deps]
+
+source_file="res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/mp3/JDSherbert - Ambiences Music Pack - Dark Dark Woods.mp3"
+dest_files=["res://.godot/imported/JDSherbert - Ambiences Music Pack - Dark Dark Woods.mp3-0e0392005e15e6c39d9cfc5f4fe02510.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

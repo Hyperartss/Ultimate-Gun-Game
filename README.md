@@ -29,6 +29,15 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 
 You get one kill per weapon level. Killing with the last weapon wins the match. A melee kill on another player demotes them one level ("humiliation"), as in COD.
 
+**Medkits** (Half-Life, `assets/items/Medkit`) are scattered over every map: walk over one when hurt for +50 HP; it comes back after 20 s. The host places and owns them, and bots go for them when low.
+
+### Audio
+`audio/game/` holds the in-game sounds and `audio/music/` the music. Both were cut and converted (mono / 32 kHz ogg) from the packs in `audio/weapons`, `audio/people`, `audio/ui` and `audio/ambiences`. Those raw packs stay out of exports.
+- Weapon fire and reload sounds: `WEAPON_SOUNDS` in `tools/build_assets.gd`. Weapons not listed there keep their synth sound.
+- Any `Sfx.play("kind")` uses `audio/game/<kind>.ogg` when that file exists.
+- Footsteps play for every player. The surface is set per map in `MAP_STEPS` (`scripts/world.gd`).
+- Map music: `MAP_MUSIC` in `scripts/game.gd`. Its volume is the Music slider in the menu.
+
 ---
 
 ## Main menu

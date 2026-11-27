@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://da54cjm6jmj6v"
+path="res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav-9a6c83a1cca5c322a214a2b772866471.sample"
+
+[deps]
+
+source_file="res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/wav (HD)/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav"
+dest_files=["res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav-9a6c83a1cca5c322a214a2b772866471.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

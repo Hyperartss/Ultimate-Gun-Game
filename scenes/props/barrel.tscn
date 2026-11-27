@@ -12,14 +12,14 @@ top_radius = 0.36
 bottom_radius = 0.36
 height = 1.15
 
-[node name="Barrel" type="RigidBody3D" unique_id=1178195120]
+[node name="Barrel" type="RigidBody3D" unique_id=1779928208]
 collision_layer = 4
 collision_mask = 7
 mass = 20.0
 continuous_cd = true
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=390973719]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=697024532]
 shape = SubResource("CylinderShape3D_mvosc")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=689944206]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=1088430951]
 mesh = SubResource("CylinderMesh_nhfpi")

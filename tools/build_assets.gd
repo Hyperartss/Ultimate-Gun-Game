@@ -21,6 +21,8 @@ func _process(_d: float) -> bool:
 		_pending = false
 		_materials()
 		_prop_scenes()
+		# Half-Life medkit pickup (assets/items/Medkit), lying flat
+		PsxBake.bake("medkit", "res://assets/items/Medkit/w_medkit.dae", {"width": 0.42})
 		_weapons()
 		_player()
 		_simple_scenes()
@@ -318,6 +320,22 @@ func _ik_view(it: Dictionary, n: String, anchor: Vector3, aim: Vector3, keys: Di
 # the arms rig's right hand for the knife clips) and turns its motion relative to the idle pose
 # into Holder keys: the custom weapon moves the way the pack's gun / knife moves, and HandIK keeps
 # your own arms on it. Nothing is played from the packs at runtime.
+
+## Doom / Quake guns sit dead centre at the bottom of the screen, like in those games.
+const CENTER_ANCHOR := Vector3(0.0, -0.3, -0.42)
+
+## Recorded sounds (res://audio/game, cut from your packs in audio/): [fire, reload, pitch].
+## Weapons not listed keep their procedural / per-game synth sound.
+const WEAPON_SOUNDS := {
+	"pistol": ["shot_9mm", "reload_pistol"], "smg": ["shot_9mm", "reload_ar", 1.12],
+	"shotgun": ["shot_20g", "shell_load"], "assault_rifle": ["shot_556", "reload_ar"],
+	"awp": ["shot_308", "bolt"], "golden_gun": ["shot_22", "reload_break", 0.9],
+	"super_shotgun": ["shot_20g", "reload_break", 0.85], "pulse_rifle": ["shot_556", "reload_ar", 1.18],
+	"lancer": ["shot_762", "reload_ak"], "dl44": ["scifi_shot1", "charging_handle", 1.1],
+	"ray_gun": ["scifi_shot2", "charging_handle"], "railgun": ["energy_burst", "charging_handle", 1.25],
+	"flak_cannon": ["shot_20g", "pump", 0.7], "noisy_cricket": ["energy_burst", "", 1.5],
+	"rocket_launcher": ["", "pump", 1.0],
+}
 
 const REF_PACK := {
 	"pistol": {"src": FP + "fp_pistol.glb", "bone": "Main", "point": Vector3.ZERO, "scale": 0.01, "rot_y": 90.0, "idle": "idle"},
@@ -1220,7 +1238,7 @@ func _weapons() -> void:
 		{"id": "crowbar", "name": "Crowbar", "game": "Half-Life", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "melee_hook",
 			"view": func(): return _melee_view(I["crowbar"], "CrowbarView", _crowbar_poses()[0], _crowbar_poses()[1], Vector3(0, 0.05, 0)),
 			"world": func(): return _melee_world(I["crowbar"], "CrowbarWorld", _crowbar_poses(), "melee_hook"),
-			"stats": {"damage": 25.0, "fire_rate": 2.5, "can_aim": false, "magazine": 0, "melee_range": 2.0, "show_tracer": false, "bot_range": 1.5, "fallback_sound": "swing", "sound_pitch": 1.0}},
+			"stats": {"damage": 55.0, "fire_rate": 3.0, "can_aim": false, "magazine": 0, "melee_range": 2.6, "lunge_range": 4.2, "battery_per_lunge": 0.0, "show_tracer": false, "bot_range": 2.0, "fallback_sound": "swing", "sound_pitch": 1.0}},
 		{"id": "energy_sword", "name": "Energy Sword", "game": "Halo", "behavior": "melee", "hold": "melee", "style": "melee", "tp": "sword_attack",
 			"view": func(): return _melee_view(I["energy_sword"].merged({"scale": 0.85}), "EnergySwordView", _esword_poses()[0], _esword_poses()[1], Vector3(0, 0.06, 0)),
 			"world": func(): return _melee_world(I["energy_sword"], "EnergySwordWorld", _esword_poses()),
@@ -1233,7 +1251,7 @@ func _weapons() -> void:
 			"stats": {"damage": 55.0, "fire_rate": 3.0, "spread": 0.3, "magazine": 3, "reload_time": 1.2, "recoil": 1.0, "zoom_fov": 50.0,
 				"bot_range": 22.0, "fallback_sound": "laser", "sound_pitch": 1.8, "show_tracer": false}},
 		{"id": "super_shotgun", "name": "Super Shotgun", "game": "Doom", "behavior": "gun", "style": "rifle",
-			"view": func(): return _gun_view(I["super_shotgun"], "SuperShotgunView", Vector3(0.17, -0.3, -0.44), Vector3(5, 5, 0), "rifle", {}, [], 2.0),
+			"view": func(): return _gun_view(I["super_shotgun"], "SuperShotgunView", CENTER_ANCHOR, Vector3.ZERO, "rifle", {}, [], 2.0),
 			"world": func(): return _canon_world(I["super_shotgun"], "SuperShotgunWorld"),
 			"stats": {"damage": 11.0, "pellets": 20, "spread": 11.0, "fire_rate": 0.9, "magazine": 2, "reload_time": 1.4, "recoil": 5.0, "can_aim": false,
 				"bot_range": 8.0, "fallback_sound": "heavy", "sound_pitch": 0.8}},
@@ -1243,12 +1261,12 @@ func _weapons() -> void:
 			"stats": {"damage": 19.0, "fire_rate": 14.0, "automatic": true, "spread": 2.4, "magazine": 99, "reload_time": 2.0, "recoil": 0.5, "can_aim": false,
 				"bot_range": 16.0, "fallback_sound": "shot", "sound_pitch": 1.25, "tracer_color": Color(1.0, 0.85, 0.5)}},
 		{"id": "railgun", "name": "Railgun", "game": "Quake III Arena", "behavior": "gun", "style": "rifle",
-			"view": func(): return _gun_view(I["railgun"].merged({"scale": 0.7}), "RailgunView", Vector3(0.2, -0.3, -0.56), Vector3(4, 4, 0), "rifle", {}, [], 1.8),
+			"view": func(): return _gun_view(I["railgun"].merged({"scale": 0.8}), "RailgunView", Vector3(0.0, -0.31, -0.72), Vector3(2, 0, 0), "rifle", {}, [], 1.8),
 			"world": func(): return _canon_world(I["railgun"], "RailgunWorld"),
 			"stats": {"damage": 100.0, "fire_rate": 0.65, "spread": 0.0, "magazine": 10, "reload_time": 2.0, "recoil": 2.0, "zoom_fov": 30.0,
 				"ads_spread_mult": 0.0, "bot_range": 35.0, "fallback_sound": "rail", "sound_pitch": 1.0, "tracer_color": Color(0.3, 1.0, 0.5)}},
 		{"id": "rocket_launcher", "name": "Rocket Launcher", "game": "Quake", "behavior": "projectile", "style": "heavy",
-			"view": func(): return _gun_view(I["rocket_launcher"], "RocketLauncherView", Vector3(0.19, -0.27, -0.44), Vector3(4, 5, 0), "rifle", {}, [], 1.8),
+			"view": func(): return _gun_view(I["rocket_launcher"], "RocketLauncherView", CENTER_ANCHOR, Vector3.ZERO, "rifle", {}, [], 1.8),
 			"world": func(): return _canon_world(I["rocket_launcher"], "RocketLauncherWorld"),
 			"stats": {"damage": 100.0, "fire_rate": 1.25, "magazine": 5, "reload_time": 2.4, "can_aim": false, "projectile_kind": "rocket", "projectile_speed": 26.0,
 				"splash_damage": 90.0, "splash_radius": 3.2, "recoil": 2.0, "show_tracer": false, "bot_range": 18.0, "fallback_sound": "boom", "sound_pitch": 1.4}},
@@ -1330,7 +1348,7 @@ func _weapons() -> void:
 			"stats": {"damage": 0.0, "fire_rate": 3.0, "magazine": 0, "can_aim": false, "show_tracer": false, "tracer_color": Color(0.3, 0.7, 1.0),
 				"bot_range": 14.0, "fallback_sound": "portal", "sound_pitch": 1.4}},
 		{"id": "bfg", "name": "BFG 9000", "game": "Doom", "behavior": "projectile", "style": "heavy",
-			"view": func(): return _gun_view(I["bfg"].merged({"scale": 0.72}), "BFGView", Vector3(0.18, -0.3, -0.46), Vector3(5, 5, 0), "rifle", _keys_charger(2.4), [], 2.0),
+			"view": func(): return _gun_view(I["bfg"].merged({"scale": 0.72}), "BFGView", CENTER_ANCHOR + Vector3(0, -0.02, 0), Vector3.ZERO, "rifle", _keys_charger(2.4), [], 2.0),
 			"world": func(): return _canon_world(I["bfg"], "BFGWorld"),
 			"stats": {"damage": 0.0, "fire_rate": 0.8, "fire_delay": 0.75, "magazine": 4, "reload_time": 3.0, "can_aim": false, "projectile_kind": "bfg",
 				"projectile_speed": 13.0, "splash_damage": 200.0, "splash_radius": 5.0, "recoil": 4.0, "show_tracer": false,
@@ -1378,6 +1396,14 @@ func _weapons() -> void:
 		d.world_model = load(world_path)
 		for k in s["stats"]:
 			d.set(k, s["stats"][k])
+		if WEAPON_SOUNDS.has(s["id"]):
+			var snd: Array = WEAPON_SOUNDS[s["id"]]
+			if snd[0] != "":
+				d.fire_sound = load("res://audio/game/%s.ogg" % snd[0])
+			if snd[1] != "":
+				d.reload_sound = load("res://audio/game/%s.ogg" % snd[1])
+			if snd.size() > 2:
+				d.sound_pitch = snd[2]
 		var data_path := "res://weapons/data/%s.tres" % s["id"]
 		_save(d, data_path)
 		if order.has(s["id"]):

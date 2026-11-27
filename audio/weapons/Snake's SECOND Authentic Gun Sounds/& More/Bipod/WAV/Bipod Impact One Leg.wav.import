@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cds257lwsxxhw"
+path="res://.godot/imported/Bipod Impact One Leg.wav-11ef575899814f91681556856fea61d4.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/WAV/Bipod Impact One Leg.wav"
+dest_files=["res://.godot/imported/Bipod Impact One Leg.wav-11ef575899814f91681556856fea61d4.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

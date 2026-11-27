@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://6v2fioy5cfiv"
+path="res://.godot/imported/556 Burst WAV.wav-d74e94ec6b5c1f79e7b50253da7c6625.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/5.56/WAV/556 Burst WAV.wav"
+dest_files=["res://.godot/imported/556 Burst WAV.wav-d74e94ec6b5c1f79e7b50253da7c6625.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://brrufad41vg"
+path="res://.godot/imported/32 SW Hammer Decock.wav-563ddd4a27db4e06e7ebe06f05bdcee6.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/WAV/32 SW Hammer Decock.wav"
+dest_files=["res://.godot/imported/32 SW Hammer Decock.wav-563ddd4a27db4e06e7ebe06f05bdcee6.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

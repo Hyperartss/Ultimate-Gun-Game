@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://boa6qo4vdppco"
+path="res://.godot/imported/20 Gauge Spray Isolated.mp3-d4ea95a582e477a8c815ee4694d92837.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/MP3/20 Gauge Spray Isolated.mp3"
+dest_files=["res://.godot/imported/20 Gauge Spray Isolated.mp3-d4ea95a582e477a8c815ee4694d92837.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

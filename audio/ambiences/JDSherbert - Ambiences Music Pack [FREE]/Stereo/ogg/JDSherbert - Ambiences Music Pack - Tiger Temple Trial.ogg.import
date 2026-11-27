@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cunnp7uu7rdc0"
+path="res://.godot/imported/JDSherbert - Ambiences Music Pack - Tiger Temple Trial.ogg-581ac153033c6c4096891f576cbe9d6e.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/ogg/JDSherbert - Ambiences Music Pack - Tiger Temple Trial.ogg"
+dest_files=["res://.godot/imported/JDSherbert - Ambiences Music Pack - Tiger Temple Trial.ogg-581ac153033c6c4096891f576cbe9d6e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

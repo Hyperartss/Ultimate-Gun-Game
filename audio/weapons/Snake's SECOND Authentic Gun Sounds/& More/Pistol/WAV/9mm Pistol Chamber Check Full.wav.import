@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bw02k8550sfdc"
+path="res://.godot/imported/9mm Pistol Chamber Check Full.wav-0a9cb39fe1c60c5c907e20d82fcb91db.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Pistol/WAV/9mm Pistol Chamber Check Full.wav"
+dest_files=["res://.godot/imported/9mm Pistol Chamber Check Full.wav-0a9cb39fe1c60c5c907e20d82fcb91db.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

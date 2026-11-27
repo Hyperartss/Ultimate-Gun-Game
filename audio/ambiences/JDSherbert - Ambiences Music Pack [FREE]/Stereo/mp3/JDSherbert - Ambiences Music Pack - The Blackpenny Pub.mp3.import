@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dtpbttgvvg4jv"
+path="res://.godot/imported/JDSherbert - Ambiences Music Pack - The Blackpenny Pub.mp3-e5421667372e540c5917d9d8a34a3953.mp3str"
+
+[deps]
+
+source_file="res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/mp3/JDSherbert - Ambiences Music Pack - The Blackpenny Pub.mp3"
+dest_files=["res://.godot/imported/JDSherbert - Ambiences Music Pack - The Blackpenny Pub.mp3-e5421667372e540c5917d9d8a34a3953.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

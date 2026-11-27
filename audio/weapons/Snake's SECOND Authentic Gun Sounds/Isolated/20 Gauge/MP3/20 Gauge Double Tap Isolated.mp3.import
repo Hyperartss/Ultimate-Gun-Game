@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dmoer72aghc6a"
+path="res://.godot/imported/20 Gauge Double Tap Isolated.mp3-ee09cd82f265243ec3edfa149fcdfffe.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/MP3/20 Gauge Double Tap Isolated.mp3"
+dest_files=["res://.godot/imported/20 Gauge Double Tap Isolated.mp3-ee09cd82f265243ec3edfa149fcdfffe.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

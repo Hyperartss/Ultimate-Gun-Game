@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c4ymf6i8rcyv5"
+path="res://.godot/imported/Bipod Raise One Leg.wav-710fe390b8825ceccaf448c2e4c9c3d8.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/WAV/Bipod Raise One Leg.wav"
+dest_files=["res://.godot/imported/Bipod Raise One Leg.wav-710fe390b8825ceccaf448c2e4c9c3d8.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

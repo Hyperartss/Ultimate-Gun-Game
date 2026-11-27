@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bj0ni4l4sw40"
+path="res://.godot/imported/9mm Spray Isolated.mp3-1c55a8df10d450cd06f2c30d933ad65f.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/MP3/9mm Spray Isolated.mp3"
+dest_files=["res://.godot/imported/9mm Spray Isolated.mp3-1c55a8df10d450cd06f2c30d933ad65f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

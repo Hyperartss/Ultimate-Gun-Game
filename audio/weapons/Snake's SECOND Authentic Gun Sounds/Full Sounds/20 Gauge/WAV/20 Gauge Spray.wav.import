@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dt3cvh6os5jms"
+path="res://.godot/imported/20 Gauge Spray.wav-090b0ad4c531d3eace8fe7b9235158a4.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/WAV/20 Gauge Spray.wav"
+dest_files=["res://.godot/imported/20 Gauge Spray.wav-090b0ad4c531d3eace8fe7b9235158a4.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bo8w3u42rldco"
+path="res://.godot/imported/9mm Burst Isolated.mp3-03b05c333703c559231fe749efd073a2.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/MP3/9mm Burst Isolated.mp3"
+dest_files=["res://.godot/imported/9mm Burst Isolated.mp3-03b05c333703c559231fe749efd073a2.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

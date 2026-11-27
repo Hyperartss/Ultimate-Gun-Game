@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://chnsgbevqhgos"
+path="res://.godot/imported/308 Magazine Full WAV.wav-bdb98e952e1c494ded6c2e54550a2cf3.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/308 Magazine Full WAV.wav"
+dest_files=["res://.godot/imported/308 Magazine Full WAV.wav-bdb98e952e1c494ded6c2e54550a2cf3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

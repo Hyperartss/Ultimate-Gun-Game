@@ -21,19 +21,19 @@ top_radius = 0.37
 bottom_radius = 0.37
 height = 0.12
 
-[node name="ExplosiveBarrel" type="RigidBody3D" unique_id=1599944091]
+[node name="ExplosiveBarrel" type="RigidBody3D" unique_id=504282138]
 collision_layer = 4
 collision_mask = 7
 mass = 18.0
 continuous_cd = true
 metadata/hp = 40.0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1545981705]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1808178554]
 shape = SubResource("CylinderShape3D_2h32q")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=779646036]
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=191929730]
 mesh = SubResource("CylinderMesh_2th7c")
 
-[node name="Stripe" type="MeshInstance3D" parent="." unique_id=1585513093]
+[node name="Stripe" type="MeshInstance3D" parent="." unique_id=82003883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 mesh = SubResource("CylinderMesh_yx8qq")

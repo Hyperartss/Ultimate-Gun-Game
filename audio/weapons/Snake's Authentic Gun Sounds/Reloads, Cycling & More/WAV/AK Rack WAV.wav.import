@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://digus6akl4xtn"
+path="res://.godot/imported/AK Rack WAV.wav-6ce6580ad7453e3d0a4e74e0d37e8d36.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/AK Rack WAV.wav"
+dest_files=["res://.godot/imported/AK Rack WAV.wav-6ce6580ad7453e3d0a4e74e0d37e8d36.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

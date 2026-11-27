@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d22y23q0jj755"
+path="res://.godot/imported/Lever Cycle WAV.wav-b9411833f1d72eec0221f75ad78c36e0.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/Lever Cycle WAV.wav"
+dest_files=["res://.godot/imported/Lever Cycle WAV.wav-b9411833f1d72eec0221f75ad78c36e0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

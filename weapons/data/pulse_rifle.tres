@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_pfwjn"]
-[ext_resource type="PackedScene" path="res://weapons/models/pulse_rifle_view.tscn" id="2_rafnw"]
-[ext_resource type="PackedScene" path="res://weapons/models/pulse_rifle_world.tscn" id="3_dhmqx"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_556.ogg" id="1_dhmqx"]
+[ext_resource type="AudioStream" path="res://audio/game/reload_ar.ogg" id="2_l8bhv"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_305ih"]
+[ext_resource type="PackedScene" path="res://weapons/models/pulse_rifle_view.tscn" id="4_vccyf"]
+[ext_resource type="PackedScene" path="res://weapons/models/pulse_rifle_world.tscn" id="5_x28rg"]
 
 [resource]
-script = ExtResource("1_pfwjn")
+script = ExtResource("3_305ih")
 display_name = "M41A Pulse Rifle"
-view_model = ExtResource("2_rafnw")
-world_model = ExtResource("3_dhmqx")
+view_model = ExtResource("4_vccyf")
+world_model = ExtResource("5_x28rg")
 source_game = "Aliens"
 damage = 19.0
 fire_rate = 14.0
@@ -18,5 +20,7 @@ magazine = 99
 reload_time = 2.0
 recoil = 0.5
 can_aim = false
-sound_pitch = 1.25
+fire_sound = ExtResource("1_dhmqx")
+reload_sound = ExtResource("2_l8bhv")
+sound_pitch = 1.18
 bot_range = 16.0

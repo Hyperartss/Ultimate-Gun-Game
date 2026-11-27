@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_gobro"]
-[ext_resource type="PackedScene" path="res://weapons/models/awp_view.tscn" id="2_ctiyr"]
-[ext_resource type="PackedScene" path="res://weapons/models/awp_world.tscn" id="3_fesgf"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_308.ogg" id="1_fesgf"]
+[ext_resource type="AudioStream" path="res://audio/game/bolt.ogg" id="2_grfup"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_clp3l"]
+[ext_resource type="PackedScene" path="res://weapons/models/awp_view.tscn" id="4_v3bpq"]
+[ext_resource type="PackedScene" path="res://weapons/models/awp_world.tscn" id="5_hjo8b"]
 
 [resource]
-script = ExtResource("1_gobro")
+script = ExtResource("3_clp3l")
 display_name = "AWP"
-view_model = ExtResource("2_ctiyr")
-world_model = ExtResource("3_fesgf")
+view_model = ExtResource("4_v3bpq")
+world_model = ExtResource("5_hjo8b")
 source_game = "Counter-Strike"
 damage = 115.0
 fire_rate = 0.75
@@ -20,6 +22,8 @@ recoil = 4.0
 headshot_mult = 2.0
 zoom_fov = 18.0
 scoped = true
+fire_sound = ExtResource("1_fesgf")
+reload_sound = ExtResource("2_grfup")
 fallback_sound = "rail"
 sound_pitch = 0.7
 tracer_color = Color(1, 0.9, 0.6, 1)

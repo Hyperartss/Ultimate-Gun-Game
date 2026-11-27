@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c5ug7tm6d66io"
+path="res://.godot/imported/9mm Magazine Unpack.mp3-09ceb4d40d4aa22ee18f98f632b8ef86.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/MP3/9mm Magazine Unpack.mp3"
+dest_files=["res://.godot/imported/9mm Magazine Unpack.mp3-09ceb4d40d4aa22ee18f98f632b8ef86.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

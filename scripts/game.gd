@@ -33,6 +33,9 @@ var fov := 80.0
 ## the analog/USB card, which sounds like the game has no audio at all.
 var audio_device := "Default"
 var audio_db := 0.0
+var music_db := -14.0
+var _music: AudioStreamPlayer
+var _music_track := ""
 var last_error := ""
 var autotest := ""
 var autotest_time := 0.0
@@ -43,6 +46,9 @@ func _ready() -> void:
 	_setup_input()
 	load_settings()
 	apply_audio()
+	_setup_music()
+	# every button in every menu clicks
+	get_tree().node_added.connect(_on_node_added)
 	for a in OS.get_cmdline_user_args():
 		if a == "--autosolo": autotest = "solo"
 		elif a == "--autohost": autotest = "host"
@@ -73,6 +79,7 @@ func load_settings() -> void:
 		bots = cf.get_value("bots", "roster", [])
 		audio_device = cf.get_value("audio", "device", audio_device)
 		audio_db = cf.get_value("audio", "volume_db", audio_db)
+		music_db = cf.get_value("audio", "music_db", music_db)
 	ensure_bot_roster(12)
 
 func save_settings() -> void:
@@ -90,7 +97,57 @@ func save_settings() -> void:
 	cf.set_value("bots", "roster", bots)
 	cf.set_value("audio", "device", audio_device)
 	cf.set_value("audio", "volume_db", audio_db)
+	cf.set_value("audio", "music_db", music_db)
 	cf.save(SETTINGS_PATH)
+
+# ---------------------------------------------------------------- music
+
+## Ambience per map (res://audio/music); anything else gets the frost one.
+const MAP_MUSIC := {"dust2": "desert", "beaver_creek": "woods", "snark_pit": "sewers"}
+
+func _setup_music() -> void:
+	if AudioServer.get_bus_index("Music") < 0:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, "Music")
+		AudioServer.set_bus_send(i, "Master")
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), music_db)
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), music_db <= -40.0)
+	_music = AudioStreamPlayer.new()
+	_music.bus = "Music"
+	add_child(_music)
+
+func _on_node_added(n: Node) -> void:
+	if n is BaseButton:
+		var b := n as BaseButton
+		b.mouse_entered.connect(func() -> void:
+			if not b.disabled: Sfx.play(self, "ui_hover", Vector3.ZERO, 1.0, true, -14.0))
+		b.pressed.connect(func() -> void: Sfx.play(self, "ui_select", Vector3.ZERO, 1.0, true, -8.0))
+
+func set_music_volume(db: float) -> void:
+	music_db = db
+	var i := AudioServer.get_bus_index("Music")
+	AudioServer.set_bus_volume_db(i, db)
+	AudioServer.set_bus_mute(i, db <= -40.0)
+
+## Loops `track` (a file in res://audio/music without .ogg); keeps playing if it already is.
+func play_music(track: String) -> void:
+	if _music == null or (track == _music_track and _music.playing):
+		return
+	var path := "res://audio/music/%s.ogg" % track
+	if not ResourceLoader.exists(path):
+		return
+	var st: AudioStreamOggVorbis = load(path)
+	st.loop = true
+	_music_track = track
+	_music.stream = st
+	_music.play()
+
+func music_for_map(path: String) -> String:
+	for k in MAP_MUSIC:
+		if path.contains(k):
+			return MAP_MUSIC[k]
+	return "frost"
 
 ## Applies the saved output device and master volume.
 func apply_audio() -> void:

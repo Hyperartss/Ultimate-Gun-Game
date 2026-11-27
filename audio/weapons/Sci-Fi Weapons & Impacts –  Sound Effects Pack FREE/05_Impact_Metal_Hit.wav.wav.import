@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c07lnhokf8k1c"
+path="res://.godot/imported/05_Impact_Metal_Hit.wav.wav-ac9ec9fb70a5c9cb5e31c0add60ca821.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Sci-Fi Weapons & Impacts –  Sound Effects Pack FREE/05_Impact_Metal_Hit.wav.wav"
+dest_files=["res://.godot/imported/05_Impact_Metal_Hit.wav.wav-ac9ec9fb70a5c9cb5e31c0add60ca821.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

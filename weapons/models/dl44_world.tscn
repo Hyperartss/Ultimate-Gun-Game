@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_6qntf"]
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/dl44.res" id="2_v0juo"]
 
-[node name="DL44World" type="Node3D" unique_id=2040964132 node_paths=PackedStringArray("muzzle")]
+[node name="DL44World" type="Node3D" unique_id=947760508 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_6qntf")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
@@ -159,18 +159,18 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=1249233220]
+[node name="Item" type="Node3D" parent="." unique_id=536225660]
 
-[node name="Model" type="Node3D" parent="Item" unique_id=553274100]
+[node name="Model" type="Node3D" parent="Item" unique_id=1739020334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.043, -0.113)
 
-[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=1452240722]
+[node name="Mesh" type="MeshInstance3D" parent="Item/Model" unique_id=1125229918]
 mesh = ExtResource("2_v0juo")
 
-[node name="GripR" type="Marker3D" parent="Item" unique_id=308886406]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=952063991]
 transform = Transform3D(-1, 0, 0, 0, -0.92718387, 0.37460658, 0, 0.37460658, 0.92718387, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=1613766974]
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=187931462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.096, -0.27)

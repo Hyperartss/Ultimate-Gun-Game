@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dvdlttftue1gh"
+path="res://.godot/imported/AK PolyMag Pack.mp3-afdd4f9153131c8ab00a5d2135b2b589.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/MP3/AK PolyMag Pack.mp3"
+dest_files=["res://.godot/imported/AK PolyMag Pack.mp3-afdd4f9153131c8ab00a5d2135b2b589.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

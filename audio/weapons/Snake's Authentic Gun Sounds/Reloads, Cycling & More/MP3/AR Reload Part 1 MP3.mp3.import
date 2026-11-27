@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c0sq6234tskmt"
+path="res://.godot/imported/AR Reload Part 1 MP3.mp3-a59f894f627a2bafac18f39a8a856451.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/AR Reload Part 1 MP3.mp3"
+dest_files=["res://.godot/imported/AR Reload Part 1 MP3.mp3-a59f894f627a2bafac18f39a8a856451.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

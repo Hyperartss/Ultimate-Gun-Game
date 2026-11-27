@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bpniv82g4lsyk"
+path="res://.godot/imported/Lever Reload MP3.mp3-5cdde2f031018bcb855d9e59a08b9d51.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/Lever Reload MP3.mp3"
+dest_files=["res://.godot/imported/Lever Reload MP3.mp3-5cdde2f031018bcb855d9e59a08b9d51.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

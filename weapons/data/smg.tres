@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_sgrlh"]
-[ext_resource type="PackedScene" path="res://weapons/models/smg_view.tscn" id="2_jlgvq"]
-[ext_resource type="PackedScene" path="res://weapons/models/smg_world.tscn" id="3_c4wn5"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_9mm.ogg" id="1_c4wn5"]
+[ext_resource type="AudioStream" path="res://audio/game/reload_ar.ogg" id="2_lysyt"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_8pcgm"]
+[ext_resource type="PackedScene" path="res://weapons/models/smg_view.tscn" id="4_nvf4g"]
+[ext_resource type="PackedScene" path="res://weapons/models/smg_world.tscn" id="5_boiot"]
 
 [resource]
-script = ExtResource("1_sgrlh")
+script = ExtResource("3_8pcgm")
 display_name = "SMG"
-view_model = ExtResource("2_jlgvq")
-world_model = ExtResource("3_c4wn5")
+view_model = ExtResource("4_nvf4g")
+world_model = ExtResource("5_boiot")
 source_game = "Standard Issue"
 damage = 22.0
 fire_rate = 13.0
@@ -18,5 +20,7 @@ magazine = 32
 max_range = 70.0
 recoil = 0.6
 zoom_fov = 60.0
-sound_pitch = 1.25
+fire_sound = ExtResource("1_c4wn5")
+reload_sound = ExtResource("2_lysyt")
+sound_pitch = 1.12
 bot_range = 10.0

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dfamdirys0l3u"
+path="res://.godot/imported/556 Spray Isolated WAV.wav-8a7cab0d3e0681383fd05b0db92fc29b.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/WAV/556 Spray Isolated WAV.wav"
+dest_files=["res://.godot/imported/556 Spray Isolated WAV.wav-8a7cab0d3e0681383fd05b0db92fc29b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

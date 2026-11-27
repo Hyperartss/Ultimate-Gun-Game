@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/weapon_model.gd" id="1_l1pen"]
 [ext_resource type="PackedScene" path="res://assets/weapons/props/plasma_grenade.glb" id="2_d0jm8"]
 
-[node name="PlasmaWorld" type="Node3D" unique_id=30975978 node_paths=PackedStringArray("muzzle")]
+[node name="PlasmaWorld" type="Node3D" unique_id=1283640322 node_paths=PackedStringArray("muzzle")]
 script = ExtResource("1_l1pen")
 muzzle = NodePath("Item/Muzzle")
 loop_states = PackedStringArray("idle", "walk", "sprint", "crouch_idle", "crouch_walk", "ads_idle", "ads_walk")
@@ -159,15 +159,15 @@ default_tp_keys = {
 }]
 }
 
-[node name="Item" type="Node3D" parent="." unique_id=26993602]
+[node name="Item" type="Node3D" parent="." unique_id=1761448188]
 
 [node name="Model" parent="Item" unique_id=697207606 instance=ExtResource("2_d0jm8")]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
 
-[node name="GripR" type="Marker3D" parent="Item" unique_id=236317096]
+[node name="GripR" type="Marker3D" parent="Item" unique_id=1126335335]
 transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
 metadata/curl = 0.55
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Item" unique_id=694510567]
+[node name="Muzzle" type="Marker3D" parent="Item" unique_id=11970540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.048)

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_skphc"]
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/flower.res" id="4_ah86j"]
 
-[node name="FireFlowerView" type="Node3D" unique_id=1146961399 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
+[node name="FireFlowerView" type="Node3D" unique_id=1562439054 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
 script = ExtResource("1_owbtm")
 anim_player = NodePath("Arms/AnimationPlayer")
 muzzle = NodePath("Holder/Item/Muzzle")
@@ -2084,24 +2084,24 @@ default_keys = {
 [node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_skphc")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
 
-[node name="Holder" type="Node3D" parent="." unique_id=1230861320]
+[node name="Holder" type="Node3D" parent="." unique_id=177880465]
 transform = Transform3D(1, 0, 0, 0, 0.9961947, 0.08715574, 0, -0.08715574, 0.9961947, 0.17, -0.2, -0.42)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=1257198]
+[node name="Item" type="Node3D" parent="Holder" unique_id=1998256472]
 
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=1050038058]
+[node name="Model" type="Node3D" parent="Holder/Item" unique_id=1218525555]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0.054000005, -0.042000003)
 
-[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1227150738]
+[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=343421195]
 mesh = ExtResource("4_ah86j")
 
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=742391439]
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1209561473]
 transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
 metadata/curl = 0.85
 metadata/thumb = 0.65
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=28897431]
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=853015528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08400001, -0.08400001)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=412797745]
+[node name="LeftRest" type="Marker3D" parent="." unique_id=273072745]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

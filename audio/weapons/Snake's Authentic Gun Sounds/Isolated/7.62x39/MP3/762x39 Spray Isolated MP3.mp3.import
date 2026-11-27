@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bn7ki3lm6q3dk"
+path="res://.godot/imported/762x39 Spray Isolated MP3.mp3-bd33fa1f3aa6d7d0a02c55e06d6e26b7.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x39/MP3/762x39 Spray Isolated MP3.mp3"
+dest_files=["res://.godot/imported/762x39 Spray Isolated MP3.mp3-bd33fa1f3aa6d7d0a02c55e06d6e26b7.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

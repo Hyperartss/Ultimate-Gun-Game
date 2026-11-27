@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dvm0lftmil65c"
+path="res://.godot/imported/9mm Burst.mp3-3dc29ad9afb7a93ea325a5224fca9ceb.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/MP3/9mm Burst.mp3"
+dest_files=["res://.godot/imported/9mm Burst.mp3-3dc29ad9afb7a93ea325a5224fca9ceb.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

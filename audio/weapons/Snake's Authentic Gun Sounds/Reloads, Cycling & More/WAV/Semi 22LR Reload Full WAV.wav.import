@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dnl5ilbwweq2b"
+path="res://.godot/imported/Semi 22LR Reload Full WAV.wav-7689a365960a720447bdf6b4215ef341.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/Semi 22LR Reload Full WAV.wav"
+dest_files=["res://.godot/imported/Semi 22LR Reload Full WAV.wav-7689a365960a720447bdf6b4215ef341.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

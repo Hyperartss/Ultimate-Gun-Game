@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://v8m4vxymvc5p"
+path="res://.godot/imported/10_Weapon_Impact_Concrete.wav.wav-03726390a85ff1b43e6981224d0b9a12.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Sci-Fi Weapons & Impacts –  Sound Effects Pack FREE/10_Weapon_Impact_Concrete.wav.wav"
+dest_files=["res://.godot/imported/10_Weapon_Impact_Concrete.wav.wav-03726390a85ff1b43e6981224d0b9a12.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

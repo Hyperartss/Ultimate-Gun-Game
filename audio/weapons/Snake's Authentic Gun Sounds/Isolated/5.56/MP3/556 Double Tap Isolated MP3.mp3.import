@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cgpml2nkixtrh"
+path="res://.godot/imported/556 Double Tap Isolated MP3.mp3-eb57b679cac73e72ea21c09c2f03fb3f.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/MP3/556 Double Tap Isolated MP3.mp3"
+dest_files=["res://.godot/imported/556 Double Tap Isolated MP3.mp3-eb57b679cac73e72ea21c09c2f03fb3f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

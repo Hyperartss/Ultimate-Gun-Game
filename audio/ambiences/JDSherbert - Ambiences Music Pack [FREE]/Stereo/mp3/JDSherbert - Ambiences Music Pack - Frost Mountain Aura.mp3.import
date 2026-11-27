@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://do1i6ljefeu50"
+path="res://.godot/imported/JDSherbert - Ambiences Music Pack - Frost Mountain Aura.mp3-b89ffb08e3e0022208fbf2f06ecd07aa.mp3str"
+
+[deps]
+
+source_file="res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/mp3/JDSherbert - Ambiences Music Pack - Frost Mountain Aura.mp3"
+dest_files=["res://.godot/imported/JDSherbert - Ambiences Music Pack - Frost Mountain Aura.mp3-b89ffb08e3e0022208fbf2f06ecd07aa.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

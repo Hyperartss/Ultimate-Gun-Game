@@ -6,35 +6,35 @@
 radius = 0.4
 height = 1.8
 
-[node name="Player" type="CharacterBody3D" unique_id=1093840379]
+[node name="Player" type="CharacterBody3D" unique_id=1579792891]
 collision_layer = 2
 collision_mask = 5
 floor_max_angle = 0.80285144
 floor_snap_length = 0.4
 script = ExtResource("1_8afob")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=526911760]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1462897095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_dovo2")
 
-[node name="ModelRoot" type="Node3D" parent="." unique_id=1720767181]
+[node name="ModelRoot" type="Node3D" parent="." unique_id=1511159678]
 
-[node name="Head" type="Node3D" parent="." unique_id=428781944]
+[node name="Head" type="Node3D" parent="." unique_id=1076048162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1736092408]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=292726154]
 cull_mask = 1
 fov = 80.0
 far = 1000.0
 
-[node name="NameTag" type="Label3D" parent="." unique_id=1709784336]
+[node name="NameTag" type="Label3D" parent="." unique_id=473961450]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 pixel_size = 0.004
 billboard = 1
 text = "Player"
 font_size = 48
 
-[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1532285383]
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1406350003]
 path_desired_distance = 0.8
 path_max_distance = 4.0
 height = 1.8

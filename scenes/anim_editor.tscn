@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/anim_editor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/anim_editor.gd" id="1_bovsv"]
 
-[node name="AnimEditor" type="Node"]
-script = ExtResource("1")
+[node name="AnimEditor" type="Node" unique_id=1406382736]
+script = ExtResource("1_bovsv")

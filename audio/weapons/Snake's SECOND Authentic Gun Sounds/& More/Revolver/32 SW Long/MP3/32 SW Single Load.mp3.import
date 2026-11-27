@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dipwxd8gtnan3"
+path="res://.godot/imported/32 SW Single Load.mp3-5dc5f04779cc859c67d90ed6b56fc6b7.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/MP3/32 SW Single Load.mp3"
+dest_files=["res://.godot/imported/32 SW Single Load.mp3-5dc5f04779cc859c67d90ed6b56fc6b7.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

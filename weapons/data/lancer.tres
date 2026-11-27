@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_is6xb"]
-[ext_resource type="PackedScene" path="res://weapons/models/lancer_view.tscn" id="2_rac6v"]
-[ext_resource type="PackedScene" path="res://weapons/models/lancer_world.tscn" id="3_1c1h2"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_762.ogg" id="1_1c1h2"]
+[ext_resource type="AudioStream" path="res://audio/game/reload_ak.ogg" id="2_oeq3m"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_h6ib4"]
+[ext_resource type="PackedScene" path="res://weapons/models/lancer_view.tscn" id="4_xql6v"]
+[ext_resource type="PackedScene" path="res://weapons/models/lancer_world.tscn" id="5_8st5e"]
 
 [resource]
-script = ExtResource("1_is6xb")
+script = ExtResource("3_h6ib4")
 display_name = "Lancer"
 alt_attack = "chainsaw"
-view_model = ExtResource("2_rac6v")
-world_model = ExtResource("3_1c1h2")
+view_model = ExtResource("4_xql6v")
+world_model = ExtResource("5_8st5e")
 source_game = "Gears of War"
 damage = 26.0
 fire_rate = 10.5
@@ -18,5 +20,7 @@ magazine = 60
 reload_time = 2.2
 recoil = 0.8
 can_aim = false
+fire_sound = ExtResource("1_1c1h2")
+reload_sound = ExtResource("2_oeq3m")
 sound_pitch = 0.85
 tracer_color = Color(1, 0.75, 0.4, 1)

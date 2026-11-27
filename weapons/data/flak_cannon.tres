@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_jkvr3"]
-[ext_resource type="PackedScene" path="res://weapons/models/flak_cannon_view.tscn" id="2_3jjjs"]
-[ext_resource type="PackedScene" path="res://weapons/models/flak_cannon_world.tscn" id="3_mcddg"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_20g.ogg" id="1_mcddg"]
+[ext_resource type="AudioStream" path="res://audio/game/pump.ogg" id="2_rwa1a"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_uhm8s"]
+[ext_resource type="PackedScene" path="res://weapons/models/flak_cannon_view.tscn" id="4_f4rd6"]
+[ext_resource type="PackedScene" path="res://weapons/models/flak_cannon_world.tscn" id="5_tfm24"]
 
 [resource]
-script = ExtResource("1_jkvr3")
+script = ExtResource("3_uhm8s")
 display_name = "Flak Cannon"
 behavior = "projectile"
-view_model = ExtResource("2_3jjjs")
-world_model = ExtResource("3_mcddg")
+view_model = ExtResource("4_f4rd6")
+world_model = ExtResource("5_tfm24")
 hold_style = "heavy"
 source_game = "Unreal Tournament"
 damage = 16.0
@@ -22,7 +24,9 @@ recoil = 3.0
 can_aim = false
 projectile_speed = 45.0
 projectile_kind = "flak"
+fire_sound = ExtResource("1_mcddg")
+reload_sound = ExtResource("2_rwa1a")
 fallback_sound = "heavy"
-sound_pitch = 1.1
+sound_pitch = 0.7
 show_tracer = false
 bot_range = 12.0

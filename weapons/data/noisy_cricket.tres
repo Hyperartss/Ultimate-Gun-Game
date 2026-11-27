@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_6eu73"]
-[ext_resource type="PackedScene" path="res://weapons/models/noisy_cricket_view.tscn" id="2_b5ynj"]
-[ext_resource type="PackedScene" path="res://weapons/models/noisy_cricket_world.tscn" id="3_na8u3"]
+[ext_resource type="AudioStream" path="res://audio/game/energy_burst.ogg" id="1_b5ynj"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_na8u3"]
+[ext_resource type="PackedScene" path="res://weapons/models/noisy_cricket_view.tscn" id="3_8mkuv"]
+[ext_resource type="PackedScene" path="res://weapons/models/noisy_cricket_world.tscn" id="4_ph08x"]
 
 [resource]
-script = ExtResource("1_6eu73")
+script = ExtResource("2_na8u3")
 display_name = "Noisy Cricket"
 behavior = "projectile"
-view_model = ExtResource("2_b5ynj")
-world_model = ExtResource("3_na8u3")
+view_model = ExtResource("3_8mkuv")
+world_model = ExtResource("4_ph08x")
 hold_style = "pistol"
 source_game = "Men in Black"
 damage = 120.0
@@ -22,7 +23,8 @@ projectile_speed = 45.0
 splash_radius = 3.5
 splash_damage = 120.0
 projectile_kind = "cricket"
+fire_sound = ExtResource("1_b5ynj")
 fallback_sound = "boom"
-sound_pitch = 1.7
+sound_pitch = 1.5
 show_tracer = false
 bot_range = 18.0

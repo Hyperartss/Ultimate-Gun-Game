@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_xctwh"]
-[ext_resource type="PackedScene" path="res://weapons/models/shotgun_view.tscn" id="2_j03wp"]
-[ext_resource type="PackedScene" path="res://weapons/models/shotgun_world.tscn" id="3_6ldti"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_20g.ogg" id="1_6ldti"]
+[ext_resource type="AudioStream" path="res://audio/game/shell_load.ogg" id="2_ww5xw"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_tuej4"]
+[ext_resource type="PackedScene" path="res://weapons/models/shotgun_view.tscn" id="4_fh6hn"]
+[ext_resource type="PackedScene" path="res://weapons/models/shotgun_world.tscn" id="5_g3bpn"]
 
 [resource]
-script = ExtResource("1_xctwh")
+script = ExtResource("3_tuej4")
 display_name = "Pump Shotgun"
-view_model = ExtResource("2_j03wp")
-world_model = ExtResource("3_6ldti")
+view_model = ExtResource("4_fh6hn")
+world_model = ExtResource("5_g3bpn")
 source_game = "Standard Issue"
 damage = 14.0
 fire_rate = 1.1
@@ -20,6 +22,8 @@ shell_reload = true
 max_range = 35.0
 recoil = 5.0
 zoom_fov = 65.0
+fire_sound = ExtResource("1_6ldti")
+reload_sound = ExtResource("2_ww5xw")
 fallback_sound = "heavy"
 sound_pitch = 0.8
 bot_range = 7.0

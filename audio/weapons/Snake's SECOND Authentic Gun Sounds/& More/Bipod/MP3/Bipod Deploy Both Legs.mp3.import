@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d3u8o5f6mt6qg"
+path="res://.godot/imported/Bipod Deploy Both Legs.mp3-8f9ff826f98bd0ff08476baa2337373f.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/MP3/Bipod Deploy Both Legs.mp3"
+dest_files=["res://.godot/imported/Bipod Deploy Both Legs.mp3-8f9ff826f98bd0ff08476baa2337373f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

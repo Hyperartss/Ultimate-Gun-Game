@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://6u0l1exfogoj"
+path="res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Gravel - 1).wav-06843bc28d84400abfda06a2364589c0.sample"
+
+[deps]
+
+source_file="res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/wav (SD)/JDSherbert - Footstep Foley SFX Pack - Footstep (Gravel - 1).wav"
+dest_files=["res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Gravel - 1).wav-06843bc28d84400abfda06a2364589c0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

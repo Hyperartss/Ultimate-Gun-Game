@@ -16,6 +16,7 @@ var maps: Array = []
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Game.play_music("menu")
 	var th := Theme.new()
 	th.default_font_size = 24
 	theme = th
@@ -95,6 +96,13 @@ func _ready() -> void:
 		Game.audio_db = v
 		AudioServer.set_bus_volume_db(0, v))
 	vb.add_child(_row("Volume (dB)", vol_slider))
+	var mus := HSlider.new()
+	mus.min_value = -40
+	mus.max_value = 0
+	mus.step = 1
+	mus.value = Game.music_db
+	mus.value_changed.connect(func(v: float) -> void: Game.set_music_volume(v))
+	vb.add_child(_row("Music (dB, far left = off)", mus))
 	vb.add_child(_spacer(6))
 
 	vb.add_child(_button("PLAY OFFLINE (BOTS)", _play_solo))

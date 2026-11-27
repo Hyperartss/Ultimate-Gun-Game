@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ctmknytg5w10"
+path="res://.godot/imported/20 Gauge Slow Burst Isolated.wav-3a22664e30b7768b933e773ac7edd4d9.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/WAV/20 Gauge Slow Burst Isolated.wav"
+dest_files=["res://.godot/imported/20 Gauge Slow Burst Isolated.wav-3a22664e30b7768b933e773ac7edd4d9.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

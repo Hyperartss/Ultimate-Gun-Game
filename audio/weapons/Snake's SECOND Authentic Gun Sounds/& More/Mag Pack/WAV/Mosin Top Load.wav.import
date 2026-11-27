@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ba8y15i5pcb1l"
+path="res://.godot/imported/Mosin Top Load.wav-eb2c19e1731362127bdbb98609db0131.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/WAV/Mosin Top Load.wav"
+dest_files=["res://.godot/imported/Mosin Top Load.wav-eb2c19e1731362127bdbb98609db0131.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

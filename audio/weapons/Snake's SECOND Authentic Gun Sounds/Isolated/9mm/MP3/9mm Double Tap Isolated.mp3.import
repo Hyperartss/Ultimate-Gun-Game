@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cfe5ecunn74ng"
+path="res://.godot/imported/9mm Double Tap Isolated.mp3-c3373598f11d3b591a9679e98dbbc160.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/MP3/9mm Double Tap Isolated.mp3"
+dest_files=["res://.godot/imported/9mm Double Tap Isolated.mp3-c3373598f11d3b591a9679e98dbbc160.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bsetm3rmj7h8o"
+path="res://.godot/imported/AR Charging Handle MP3.mp3-aa64df9874346cc8d03b69c229dca46a.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/AR Charging Handle MP3.mp3"
+dest_files=["res://.godot/imported/AR Charging Handle MP3.mp3-aa64df9874346cc8d03b69c229dca46a.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

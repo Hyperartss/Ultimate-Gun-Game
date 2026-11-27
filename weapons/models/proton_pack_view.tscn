@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_5xvq6"]
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/proton.res" id="4_340rt"]
 
-[node name="ProtonPackView" type="Node3D" unique_id=1147977665 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
+[node name="ProtonPackView" type="Node3D" unique_id=1842451073 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
 script = ExtResource("1_pxuq5")
 anim_player = NodePath("Arms/AnimationPlayer")
 muzzle = NodePath("Holder/Item/Muzzle")
@@ -2182,29 +2182,29 @@ left_keys = {
 [node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_5xvq6")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
 
-[node name="Holder" type="Node3D" parent="." unique_id=53878288]
+[node name="Holder" type="Node3D" parent="." unique_id=932816263]
 transform = Transform3D(0.9961947, 0.0060796766, 0.08694343, 0, 0.9975641, -0.06975647, -0.08715574, 0.06949103, 0.9937681, 0.17, -0.27, -0.44)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=1078312434]
+[node name="Item" type="Node3D" parent="Holder" unique_id=1203079469]
 
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=2086526950]
+[node name="Model" type="Node3D" parent="Holder/Item" unique_id=730070499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.05)
 
-[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=303739573]
+[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1541100464]
 mesh = ExtResource("4_340rt")
 
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=2025542235]
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1830376366]
 transform = Transform3D(-1, 0, 0, 0, -0.9659259, 0.25881907, 0, 0.25881907, 0.9659259, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=689359885]
+[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=1527282704]
 transform = Transform3D(1, 0, 0, 0, 0.9961947, 0.087155744, 0, -0.087155744, 0.9961947, 0, 0, -0.2)
 metadata/curl = 0.85
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=520756768]
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=2042886716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -0.3)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=478714305]
+[node name="LeftRest" type="Marker3D" parent="." unique_id=1158050289]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

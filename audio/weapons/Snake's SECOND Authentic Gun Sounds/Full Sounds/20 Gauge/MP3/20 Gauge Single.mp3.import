@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d3obu7601njbu"
+path="res://.godot/imported/20 Gauge Single.mp3-40f16a0e877fd484e99531c69a3eacd5.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/MP3/20 Gauge Single.mp3"
+dest_files=["res://.godot/imported/20 Gauge Single.mp3-40f16a0e877fd484e99531c69a3eacd5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

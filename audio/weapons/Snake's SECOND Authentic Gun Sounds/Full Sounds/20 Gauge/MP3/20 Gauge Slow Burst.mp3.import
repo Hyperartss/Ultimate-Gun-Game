@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://qsh60okjnnty"
+path="res://.godot/imported/20 Gauge Slow Burst.mp3-bc4ee92204dab93a1d26dabdc8b73f56.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/MP3/20 Gauge Slow Burst.mp3"
+dest_files=["res://.godot/imported/20 Gauge Slow Burst.mp3-bc4ee92204dab93a1d26dabdc8b73f56.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

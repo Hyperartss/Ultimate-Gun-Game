@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://5rvm7x6550oq"
+path="res://.godot/imported/308 Bolt Cycle MP3.mp3-0c7d903c5cc615914c3382e2e7b3b977.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/308 Bolt Cycle MP3.mp3"
+dest_files=["res://.godot/imported/308 Bolt Cycle MP3.mp3-0c7d903c5cc615914c3382e2e7b3b977.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

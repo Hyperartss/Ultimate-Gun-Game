@@ -399,6 +399,12 @@ func hitmarker() -> void:
 
 func damage_flash() -> void:
 	dmg_a = 0.35
+	heal_a = 0.0
+
+var heal_a := 0.0
+## Medkit picked up: a quick green wash.
+func pickup_flash() -> void:
+	heal_a = 0.3
 
 func add_feed(text: String, col := Color(0.88, 0.88, 0.92)) -> void:
 	var l := Label.new()
@@ -440,6 +446,7 @@ func _process(delta: float) -> void:
 	banner_t -= delta
 	banner_label.visible = banner_t > 0.0
 	dmg_a = move_toward(dmg_a, 0.0, delta * 0.8)
+	heal_a = move_toward(heal_a, 0.0, delta * 0.9)
 	crosshair.hit_t = maxf(0.0, crosshair.hit_t - delta)
 
 	var p: Node = world.local_player
@@ -544,6 +551,10 @@ func _process(delta: float) -> void:
 	else:
 		crosshair.show_cross = false
 	dmg_rect.color.a = maxf(dmg_a, low_hp)
+	if heal_a > 0.0 and heal_a > dmg_rect.color.a:
+		dmg_rect.color = Color(0.2, 0.9, 0.3, heal_a)
+	else:
+		dmg_rect.color = Color(0.8, 0, 0, dmg_rect.color.a)
 	crosshair.queue_redraw()
 
 	var leader: Node = null

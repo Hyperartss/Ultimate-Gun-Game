@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_st06p"]
-[ext_resource type="PackedScene" path="res://weapons/models/dl44_view.tscn" id="2_tf6fu"]
-[ext_resource type="PackedScene" path="res://weapons/models/dl44_world.tscn" id="3_up6kw"]
+[ext_resource type="AudioStream" path="res://audio/game/scifi_shot1.ogg" id="1_up6kw"]
+[ext_resource type="AudioStream" path="res://audio/game/charging_handle.ogg" id="2_cmwp1"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_ps7nn"]
+[ext_resource type="PackedScene" path="res://weapons/models/dl44_view.tscn" id="4_58jv8"]
+[ext_resource type="PackedScene" path="res://weapons/models/dl44_world.tscn" id="5_fq5xv"]
 
 [resource]
-script = ExtResource("1_st06p")
+script = ExtResource("3_ps7nn")
 display_name = "DL-44 Blaster"
 behavior = "projectile"
-view_model = ExtResource("2_tf6fu")
-world_model = ExtResource("3_up6kw")
+view_model = ExtResource("4_58jv8")
+world_model = ExtResource("5_fq5xv")
 hold_style = "pistol"
 source_game = "Star Wars"
 damage = 50.0
@@ -19,7 +21,9 @@ reload_time = 1.6
 can_aim = false
 projectile_speed = 70.0
 projectile_kind = "bolt"
+fire_sound = ExtResource("1_up6kw")
+reload_sound = ExtResource("2_cmwp1")
 fallback_sound = "laser"
-sound_pitch = 0.9
+sound_pitch = 1.1
 show_tracer = false
 bot_range = 20.0

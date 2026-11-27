@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_ydsqk"]
-[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_view.tscn" id="2_wdjjx"]
-[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_world.tscn" id="3_52m02"]
+[ext_resource type="AudioStream" path="res://audio/game/shot_20g.ogg" id="1_52m02"]
+[ext_resource type="AudioStream" path="res://audio/game/reload_break.ogg" id="2_1w6gf"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_4asdq"]
+[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_view.tscn" id="4_0gsu7"]
+[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_world.tscn" id="5_4f5uw"]
 
 [resource]
-script = ExtResource("1_ydsqk")
+script = ExtResource("3_4asdq")
 display_name = "Super Shotgun"
-view_model = ExtResource("2_wdjjx")
-world_model = ExtResource("3_52m02")
+view_model = ExtResource("4_0gsu7")
+world_model = ExtResource("5_4f5uw")
 source_game = "Doom"
 damage = 11.0
 fire_rate = 0.9
@@ -18,6 +20,8 @@ magazine = 2
 reload_time = 1.4
 recoil = 5.0
 can_aim = false
+fire_sound = ExtResource("1_52m02")
+reload_sound = ExtResource("2_1w6gf")
 fallback_sound = "heavy"
-sound_pitch = 0.8
+sound_pitch = 0.85
 bot_range = 8.0

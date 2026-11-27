@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ch50pikygaqs0"
+path="res://.godot/imported/9mm Double Tap.mp3-ee48711397f941bf1fe73ea47d3bc445.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/MP3/9mm Double Tap.mp3"
+dest_files=["res://.godot/imported/9mm Double Tap.mp3-ee48711397f941bf1fe73ea47d3bc445.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

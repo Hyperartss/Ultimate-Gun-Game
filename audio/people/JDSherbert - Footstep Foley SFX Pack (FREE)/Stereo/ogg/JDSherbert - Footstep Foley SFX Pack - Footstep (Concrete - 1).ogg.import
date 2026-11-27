@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://btuf6xwcu75t1"
+path="res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg-f054d6edfbd2beed827dc4ddbe0399c8.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/ogg/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg"
+dest_files=["res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg-f054d6edfbd2beed827dc4ddbe0399c8.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

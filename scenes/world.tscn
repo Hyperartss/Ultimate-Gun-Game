@@ -5,23 +5,23 @@
 [ext_resource type="Script" path="res://scripts/projectiles.gd" id="3_qfnet"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="4_i7141"]
 
-[node name="World" type="Node3D" unique_id=1139362129]
+[node name="World" type="Node3D" unique_id=459887222]
 script = ExtResource("1_k0juu")
 
-[node name="MapSlot" type="Node3D" parent="." unique_id=409864192]
+[node name="MapSlot" type="Node3D" parent="." unique_id=1617169603]
 
-[node name="Entities" type="Node3D" parent="." unique_id=109190492]
+[node name="Entities" type="Node3D" parent="." unique_id=1725319826]
 
-[node name="FX" type="Node3D" parent="." unique_id=314486790]
+[node name="FX" type="Node3D" parent="." unique_id=2081367311]
 
-[node name="Props" type="Node3D" parent="." unique_id=983772758]
+[node name="Props" type="Node3D" parent="." unique_id=892975646]
 script = ExtResource("2_71j4m")
 
-[node name="Projectiles" type="Node3D" parent="." unique_id=1020492829]
+[node name="Projectiles" type="Node3D" parent="." unique_id=1146558331]
 script = ExtResource("3_qfnet")
 
-[node name="SpectatorCamera" type="Camera3D" parent="." unique_id=2055282253]
+[node name="SpectatorCamera" type="Camera3D" parent="." unique_id=1490670633]
 transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 22, 34)
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=811785752]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=2027978687]
 script = ExtResource("4_i7141")

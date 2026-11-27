@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://be6guruscta3c"
+path="res://.godot/imported/AK PolyMag Unpack.wav-c42c0a2c27dcc729169cff13e96c5e0b.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/WAV/AK PolyMag Unpack.wav"
+dest_files=["res://.godot/imported/AK PolyMag Unpack.wav-c42c0a2c27dcc729169cff13e96c5e0b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://brlh3c0mle7gv"
+path="res://.godot/imported/JDSherbert - Ambiences Music Pack - Bloodrat Sewers.mp3-65555613ed4d25cb5e073cc3ede47b68.mp3str"
+
+[deps]
+
+source_file="res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/mp3/JDSherbert - Ambiences Music Pack - Bloodrat Sewers.mp3"
+dest_files=["res://.godot/imported/JDSherbert - Ambiences Music Pack - Bloodrat Sewers.mp3-65555613ed4d25cb5e073cc3ede47b68.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

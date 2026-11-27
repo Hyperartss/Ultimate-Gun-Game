@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://xaggr3dcfv0v"
+path="res://.godot/imported/44 Magnum Eject Full With Floor Impact.mp3-2c0ebf46f22085aa4c75d8ac7923aa0e.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/MP3/44 Magnum Eject Full With Floor Impact.mp3"
+dest_files=["res://.godot/imported/44 Magnum Eject Full With Floor Impact.mp3-2c0ebf46f22085aa4c75d8ac7923aa0e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

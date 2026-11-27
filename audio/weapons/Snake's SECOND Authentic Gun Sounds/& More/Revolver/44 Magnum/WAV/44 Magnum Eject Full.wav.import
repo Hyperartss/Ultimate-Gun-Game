@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://csavhy1ri6nnk"
+path="res://.godot/imported/44 Magnum Eject Full.wav-bf4af07d5865d6c5b06452639a52aa72.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/WAV/44 Magnum Eject Full.wav"
+dest_files=["res://.godot/imported/44 Magnum Eject Full.wav-bf4af07d5865d6c5b06452639a52aa72.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

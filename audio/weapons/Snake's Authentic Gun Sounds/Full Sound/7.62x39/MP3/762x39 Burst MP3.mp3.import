@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c74d8bb5xhhgm"
+path="res://.godot/imported/762x39 Burst MP3.mp3-a17c4c4c3e80a1fb76d55cead091bda0.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x39/MP3/762x39 Burst MP3.mp3"
+dest_files=["res://.godot/imported/762x39 Burst MP3.mp3-a17c4c4c3e80a1fb76d55cead091bda0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dft6bxd8qk41y"
+path="res://.godot/imported/44 Magnum Cock Hammer.wav-d256ef6ded9c70d3690f00564f6133b2.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/WAV/44 Magnum Cock Hammer.wav"
+dest_files=["res://.godot/imported/44 Magnum Cock Hammer.wav-d256ef6ded9c70d3690f00564f6133b2.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

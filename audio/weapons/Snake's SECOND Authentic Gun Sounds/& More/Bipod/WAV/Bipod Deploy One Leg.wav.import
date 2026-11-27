@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b7cvhnwp50yd"
+path="res://.godot/imported/Bipod Deploy One Leg.wav-6a81ceacfa4ba892ee81e4965a6bb1a5.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/WAV/Bipod Deploy One Leg.wav"
+dest_files=["res://.godot/imported/Bipod Deploy One Leg.wav-6a81ceacfa4ba892ee81e4965a6bb1a5.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

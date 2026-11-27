@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dfwtteyctot8n"
+path="res://.godot/imported/32 SW Open Cylinder Part 2.mp3-a8cc9894258590f071f515fc8d804b69.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/MP3/32 SW Open Cylinder Part 2.mp3"
+dest_files=["res://.godot/imported/32 SW Open Cylinder Part 2.mp3-a8cc9894258590f071f515fc8d804b69.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -8,8 +8,15 @@ static var _cache := {}
 ## machine's audio output is the thing that's silent rather than the game).
 static var plays := 0
 
-static func get_stream(kind: String) -> AudioStreamWAV:
+## Recorded sounds (res://audio/game/<kind>.ogg) win over the procedural ones of the same name.
+const AUDIO_DIR := "res://audio/game/"
+
+static func get_stream(kind: String) -> AudioStream:
 	if _cache.has(kind):
+		return _cache[kind]
+	var path := AUDIO_DIR + kind + ".ogg"
+	if ResourceLoader.exists(path):
+		_cache[kind] = load(path)
 		return _cache[kind]
 	var s := _generate(kind)
 	_cache[kind] = s
@@ -42,6 +49,22 @@ static func play_stream(parent: Node, stream: AudioStream, pos: Vector3, pitch: 
 		parent.add_child(a3)
 		a3.global_position = pos
 		a3.play()
+
+## A recorded sound by file name (no fallback); null when missing.
+static func file(kind: String) -> AudioStream:
+	var path := AUDIO_DIR + kind + ".ogg"
+	return load(path) if ResourceLoader.exists(path) else null
+
+## One footstep on `surface` (concrete, metal, sand, grass, gravel, stone, wood, snow).
+static func step(parent: Node, surface: String, pos: Vector3, flat: bool, volume_db: float = -8.0) -> void:
+	var st := get_stream("step_%s_%d" % [surface, randi_range(1, 2)])
+	if st is AudioStreamWAV:
+		st = get_stream("step_concrete_%d" % randi_range(1, 2))
+	play_stream(parent, st, pos, randf_range(0.92, 1.08), flat, volume_db)
+
+## Menu click / hover / back. UI sounds always play flat.
+static func ui(parent: Node, kind: String) -> void:
+	play(parent, "ui_" + kind, Vector3.ZERO, 1.0, true, -6.0)
 
 static func _generate(kind: String) -> AudioStreamWAV:
 	var dur := 0.3

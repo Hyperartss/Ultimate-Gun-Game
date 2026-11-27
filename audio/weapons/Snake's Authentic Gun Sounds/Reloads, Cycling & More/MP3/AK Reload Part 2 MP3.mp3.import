@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b4s27p3u1d5fe"
+path="res://.godot/imported/AK Reload Part 2 MP3.mp3-86cd4de6ed09f1bb6cb0503ba2e7c293.mp3str"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/AK Reload Part 2 MP3.mp3"
+dest_files=["res://.godot/imported/AK Reload Part 2 MP3.mp3-86cd4de6ed09f1bb6cb0503ba2e7c293.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

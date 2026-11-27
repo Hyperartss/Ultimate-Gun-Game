@@ -123,9 +123,17 @@ func get_entity(n: String) -> Node:
 # ---------------------------------------------------------------- map loading
 
 ## Loads a scene map (.tscn) or an editor map (map.json) into MapSlot.
+## Footstep sound per map (Sfx.step surfaces).
+const MAP_STEPS := {"dust2": "sand", "beaver_creek": "gravel", "snark_pit": "stone", "test_yard": "concrete"}
+var step_surface := "concrete"
+
 func load_map(path: String) -> bool:
 	if map:
 		return true
+	Game.play_music(Game.music_for_map(path))
+	for k in MAP_STEPS:
+		if path.contains(k):
+			step_surface = MAP_STEPS[k]
 	if Game.is_custom_map(path):
 		if not FileAccess.file_exists(path):
 			_abort("Map not found: %s" % path)
@@ -173,7 +181,138 @@ func load_map(path: String) -> bool:
 	# Barrels and crates are spawned here rather than authored in the map, so they need the same
 	# flat, specular-free shading the map itself got.
 	MapLighting.flatten(props)
+	if multiplayer.is_server():
+		_place_medkits()
 	return true
+
+# ---------------------------------------------------------------- medkits
+## Half-Life medkits scattered over the map. The server picks the spots and owns pickups;
+## clients just show them. Walk over one when hurt: +MEDKIT_HEAL, back after MEDKIT_RESPAWN s.
+const MEDKIT_HEAL := 50.0
+const MEDKIT_RESPAWN := 20.0
+var medkit_pos: Array = []
+var medkit_up: Array = []
+var _medkit_t: Array = []
+var _medkit_nodes: Array = []
+
+func _place_medkits() -> void:
+	var cand: Array = patrol.duplicate()
+	cand.append_array(spawns)
+	for p in _nav_points:
+		cand.append(p)
+	cand.shuffle()
+	var want := clampi(cand.size() / 4, 3, 10)
+	var spots: Array = []
+	for c in cand:
+		if spots.size() >= want:
+			break
+		var ok := true
+		for s2 in spots:
+			if (s2 as Vector3).distance_to(c) < 9.0:
+				ok = false
+				break
+		if not ok:
+			continue
+		# sit on the floor under the point
+		var q := PhysicsRayQueryParameters3D.create(c + Vector3(0, 1.0, 0), c + Vector3(0, -3.0, 0), 1)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			continue
+		spots.append(hit["position"])
+	_set_medkits(spots, [])
+	print("[medkits] %d placed" % spots.size())
+
+func _set_medkits(spots: Array, taken: Array) -> void:
+	for n in _medkit_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_medkit_nodes.clear()
+	medkit_pos = spots
+	medkit_up.clear()
+	_medkit_t.clear()
+	var mesh: Mesh = load("res://weapons/models/src/medkit.res") if ResourceLoader.exists("res://weapons/models/src/medkit.res") else null
+	for i in spots.size():
+		medkit_up.append(not taken.has(i))
+		_medkit_t.append(0.0)
+		var root := Node3D.new()
+		root.name = "Medkit%d" % i
+		var mi := MeshInstance3D.new()
+		if mesh:
+			mi.mesh = mesh
+		else:
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.42, 0.13, 0.5)
+			mi.mesh = bm
+		mi.position.y = 0.07
+		root.add_child(mi)
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.85, 0.7)
+		glow.light_energy = 0.4
+		glow.omni_range = 1.6
+		glow.position.y = 0.5
+		root.add_child(glow)
+		fx_root.add_child(root)
+		root.global_position = spots[i]
+		root.rotation.y = float(i) * 1.7
+		root.visible = medkit_up[i]
+		_medkit_nodes.append(root)
+	if mesh == null:
+		push_warning("medkit.res missing: run tools/build_assets.gd")
+
+func _process_medkits_visual(delta: float) -> void:
+	for i in _medkit_nodes.size():
+		var n: Node3D = _medkit_nodes[i]
+		if is_instance_valid(n) and n.visible:
+			n.rotation.y += delta * 0.8
+
+func _server_medkits(delta: float) -> void:
+	for i in medkit_pos.size():
+		if not medkit_up[i]:
+			_medkit_t[i] -= delta
+			if _medkit_t[i] <= 0.0:
+				_all(&"cl_medkit", [i, true, ""])
+			continue
+		for e in get_entities():
+			if e.alive and e.health < MAX_HP - 0.5 and (e.global_position - (medkit_pos[i] as Vector3)).length() < 1.3:
+				_medkit_t[i] = MEDKIT_RESPAWN
+				_all(&"cl_health", [String(e.name), minf(MAX_HP, e.health + MEDKIT_HEAL), false])
+				_all(&"cl_medkit", [i, false, String(e.name)])
+				if Game.autotest != "":
+					print("[medkit] %s healed" % e.name)
+				break
+
+const MAX_HP := 100.0
+
+## Closest medkit that's on the floor right now (server), or Vector3.INF.
+func nearest_medkit(from: Vector3, max_d: float) -> Vector3:
+	var best := Vector3.INF
+	var bd := max_d
+	for i in medkit_pos.size():
+		if medkit_up[i]:
+			var d := from.distance_to(medkit_pos[i])
+			if d < bd:
+				bd = d
+				best = medkit_pos[i]
+	return best
+
+@rpc("authority", "call_local", "reliable")
+func cl_medkit(i: int, up: bool, ename: String) -> void:
+	if i < 0 or i >= _medkit_nodes.size():
+		return
+	medkit_up[i] = up
+	var n: Node3D = _medkit_nodes[i]
+	n.visible = up
+	if up:
+		Sfx.play(self, "object_drop", n.global_position, 1.2, false, -12.0)
+	else:
+		var me := local_player != null and String(local_player.name) == ename
+		Sfx.play(self, "pickup", n.global_position, 1.0, me, -4.0)
+		if me and hud and hud.has_method("pickup_flash"):
+			hud.pickup_flash()
+
+@rpc("authority", "call_remote", "reliable")
+func cl_medkits(spots: Array, taken: Array) -> void:
+	_set_medkits(spots, taken)
 
 ## Polygon centres of the largest connected piece of the baked navmesh. Imported maps bake into
 ## many disconnected fragments (ratrace: 77% of its polygons are islands), and a bot handed a
@@ -349,8 +488,10 @@ func _physics_process(delta: float) -> void:
 		if _test_t > Game.autotest_time:
 			_print_test_summary()
 			get_tree().quit()
+	_process_medkits_visual(delta)
 	if not multiplayer.is_server():
 		return
+	_server_medkits(delta)
 	_regen_t -= delta
 	if _regen_t <= 0.0:
 		_regen_t = 0.25
@@ -466,6 +607,11 @@ func request_join(pname: String, character: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	for e in get_entities():
 		cl_spawn.rpc_id(id, e.to_data())
+	var taken: Array = []
+	for i in medkit_up.size():
+		if not medkit_up[i]:
+			taken.append(i)
+	cl_medkits.rpc_id(id, medkit_pos, taken)
 	if match_over:
 		cl_match_over.rpc_id(id, "")
 	joined_peers.append(id)
@@ -1204,6 +1350,13 @@ func fx_impact(p: Vector3, col: Color = Color(0.9, 0.85, 0.6)) -> void:
 	var tw := mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3.ONE * 2.5, 0.12)
 	tw.tween_callback(mi.queue_free)
+	# a ricochet now and then (a shotgun blast is one sound, not twelve)
+	var now := Time.get_ticks_msec()
+	if now - _impact_snd_ms > 45:
+		_impact_snd_ms = now
+		Sfx.play(self, "impact_metal" if randf() < 0.3 else "impact_concrete", p, randf_range(0.9, 1.15), false, -16.0)
+
+var _impact_snd_ms := 0
 
 func fx_explosion(p: Vector3, radius: float = 4.0, col: Color = Color(1.0, 0.55, 0.15)) -> void:
 	var mi := MeshInstance3D.new()

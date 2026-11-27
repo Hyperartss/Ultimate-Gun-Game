@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_e6vdm"]
-[ext_resource type="PackedScene" path="res://weapons/models/rocket_launcher_view.tscn" id="2_jq877"]
-[ext_resource type="PackedScene" path="res://weapons/models/rocket_launcher_world.tscn" id="3_uid53"]
+[ext_resource type="AudioStream" path="res://audio/game/pump.ogg" id="1_jq877"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_uid53"]
+[ext_resource type="PackedScene" path="res://weapons/models/rocket_launcher_view.tscn" id="3_er4c4"]
+[ext_resource type="PackedScene" path="res://weapons/models/rocket_launcher_world.tscn" id="4_lso6o"]
 
 [resource]
-script = ExtResource("1_e6vdm")
+script = ExtResource("2_uid53")
 display_name = "Rocket Launcher"
 behavior = "projectile"
-view_model = ExtResource("2_jq877")
-world_model = ExtResource("3_uid53")
+view_model = ExtResource("3_er4c4")
+world_model = ExtResource("4_lso6o")
 hold_style = "heavy"
 source_game = "Quake"
 damage = 100.0
@@ -22,7 +23,7 @@ projectile_speed = 26.0
 splash_radius = 3.2
 splash_damage = 90.0
 projectile_kind = "rocket"
+reload_sound = ExtResource("1_jq877")
 fallback_sound = "boom"
-sound_pitch = 1.4
 show_tracer = false
 bot_range = 18.0

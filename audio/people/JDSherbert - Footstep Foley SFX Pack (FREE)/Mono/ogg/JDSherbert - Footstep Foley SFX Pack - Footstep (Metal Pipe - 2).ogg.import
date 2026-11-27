@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c60p5ltvxy4r8"
+path="res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Metal Pipe - 2).ogg-8df0bae80eb40f6c4bbcf4e06a1584be.oggvorbisstr"
+
+[deps]
+
+source_file="res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/ogg/JDSherbert - Footstep Foley SFX Pack - Footstep (Metal Pipe - 2).ogg"
+dest_files=["res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Metal Pipe - 2).ogg-8df0bae80eb40f6c4bbcf4e06a1584be.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

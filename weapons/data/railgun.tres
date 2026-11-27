@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_amefa"]
-[ext_resource type="PackedScene" path="res://weapons/models/railgun_view.tscn" id="2_oak77"]
-[ext_resource type="PackedScene" path="res://weapons/models/railgun_world.tscn" id="3_5djwf"]
+[ext_resource type="AudioStream" path="res://audio/game/energy_burst.ogg" id="1_5djwf"]
+[ext_resource type="AudioStream" path="res://audio/game/charging_handle.ogg" id="2_3x786"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_fyrji"]
+[ext_resource type="PackedScene" path="res://weapons/models/railgun_view.tscn" id="4_y2jvh"]
+[ext_resource type="PackedScene" path="res://weapons/models/railgun_world.tscn" id="5_iq378"]
 
 [resource]
-script = ExtResource("1_amefa")
+script = ExtResource("3_fyrji")
 display_name = "Railgun"
-view_model = ExtResource("2_oak77")
-world_model = ExtResource("3_5djwf")
+view_model = ExtResource("4_y2jvh")
+world_model = ExtResource("5_iq378")
 source_game = "Quake III Arena"
 damage = 100.0
 fire_rate = 0.65
@@ -18,6 +20,9 @@ magazine = 10
 reload_time = 2.0
 recoil = 2.0
 zoom_fov = 30.0
+fire_sound = ExtResource("1_5djwf")
+reload_sound = ExtResource("2_3x786")
 fallback_sound = "rail"
+sound_pitch = 1.25
 tracer_color = Color(0.3, 1, 0.5, 1)
 bot_range = 35.0

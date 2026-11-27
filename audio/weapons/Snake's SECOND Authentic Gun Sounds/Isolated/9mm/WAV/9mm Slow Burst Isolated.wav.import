@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bwkan3lc6gwnr"
+path="res://.godot/imported/9mm Slow Burst Isolated.wav-5a2dd88eafc0e67edba078b5799ec6c8.sample"
+
+[deps]
+
+source_file="res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/WAV/9mm Slow Burst Isolated.wav"
+dest_files=["res://.godot/imported/9mm Slow Burst Isolated.wav-5a2dd88eafc0e67edba078b5799ec6c8.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
