@@ -126,6 +126,9 @@ var _vis_vel := Vector3.ZERO
 
 # bot
 var bot_skill := 1
+## The original (pre-humanised) bot AI: snaps on, no reaction lag or settling. Only "Havoc".
+var bot_classic := false
+const CLASSIC_BOT := "Havoc"
 var bot_target: Node = null
 var bot_think_t := 0.0
 var bot_react_t := 0.0
@@ -170,6 +173,13 @@ static func grenade_data(kind: String) -> WeaponData:
 func _skill_f() -> float:
 	return float(bot_skill) + (world.heat * 1.25 if world else 0.0)
 
+## Like _sk, but match heat can't push it past a little above Hard: how fast a bot can swing its
+## view stays human however the match is going.
+func _sk_turn(table: Array) -> float:
+	var f := minf(_skill_f(), 2.3)
+	var i := clampi(int(floor(f)), 0, table.size() - 2)
+	return lerpf(float(table[i]), float(table[i + 1]), f - i)
+
 ## Picks a value from a per-tier table [easy, normal, hard] at the current skill, carrying the
 ## last step on past Hard.
 func _sk(table: Array) -> float:
@@ -192,6 +202,7 @@ func setup(data: Dictionary) -> void:
 	alive = bool(data.get("alive", true))
 	health = float(data.get("health", MAX_HEALTH))
 	bot_skill = int(data.get("skill", 1))
+	bot_classic = is_bot and display_name == CLASSIC_BOT
 	position = data["pos"]
 	net_pos = data["pos"]
 	rotation.y = float(data.get("yaw", 0.0))
@@ -340,7 +351,7 @@ func _refresh_weapon() -> void:
 		model.set_bone_source(tp_weapon if tp_weapon is WeaponModel else null)
 		model.set_weapon_clips(prof.tp_clips, prof.tp_speed)
 		model.set_hold(StringName(w.hold_pose))
-		model.set_weapon_hold(w.hold_style, tp_weapon)
+		model.set_weapon_hold(prof.hold_style_for(w), tp_weapon)
 	if viewmodel_pivot:
 		if viewmodel:
 			viewmodel.queue_free()
@@ -433,7 +444,8 @@ func _update_model(delta: float) -> void:
 		return
 	var vel := velocity if is_sim() else _vis_vel
 	var grounded := is_on_floor() if is_sim() else absf(_vis_vel.y) < 1.5
-	var local_vel := global_transform.basis.inverse() * vel
+	_turn_body(delta, vel)
+	var local_vel := model_root.global_transform.basis.orthonormalized().inverse() * vel
 	_footsteps(delta, vel, grounded)
 	model.update_locomotion(local_vel, grounded, crouching, sprinting)
 	model.set_aim_pitch(head.rotation.x)
@@ -442,6 +454,31 @@ func _update_model(delta: float) -> void:
 	model.set_aim_world_dir(-head.global_transform.basis.z)
 
 var _step_dist := 0.0
+## World yaw of the hips/legs. The aim (head, chest, gun) turns at once; the hips follow a beat
+## later, like a person turning, so a turn reads as a turn instead of the whole model swivelling.
+var _body_yaw := NAN
+const BODY_LAG_MAX := deg_to_rad(55.0)
+const BODY_LAG_STEP := deg_to_rad(35.0)
+var _feet_turning := false
+
+func _turn_body(delta: float, vel: Vector3) -> void:
+	var aim_yaw := rotation.y
+	if is_nan(_body_yaw) or not alive or model == null:
+		_body_yaw = aim_yaw
+	var diff := wrapf(aim_yaw - _body_yaw, -PI, PI)
+	var moving := Vector2(vel.x, vel.z).length() > 1.0
+	# moving: the legs line up with the aim quickly; standing: they stay planted until the twist
+	# gets big, then step round
+	if absf(diff) > BODY_LAG_STEP:
+		_feet_turning = true
+	elif absf(diff) < deg_to_rad(4.0):
+		_feet_turning = false
+	var rate := 10.0 if moving else (7.0 if _feet_turning else 0.0)
+	diff -= diff * minf(1.0, delta * rate)
+	diff = clampf(diff, -BODY_LAG_MAX, BODY_LAG_MAX)
+	_body_yaw = wrapf(aim_yaw - diff, -PI, PI)
+	model_root.rotation.y = -diff
+	model.body_twist = diff
 
 ## Footsteps for everyone (heard in 3D), quieter when crouched, none in the air.
 func _footsteps(delta: float, vel: Vector3, grounded: bool) -> void:
@@ -1263,7 +1300,7 @@ func _lunge_step(delta: float) -> void:
 		return
 	velocity = to.normalized() * clampf(d / maxf(lunge_t, 0.05), 10.0, 28.0)
 	velocity.y = 0.0
-	rotation.y = atan2(-to.x, -to.z)
+	rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(1.0, delta * 16.0))
 	move_and_slide()
 
 ## V / F: quick melee with whatever you hold (one-hit, humiliates with non-melee weapons).
@@ -1505,14 +1542,14 @@ func _aim_at(point: Vector3, delta: float, turn: float, extra_pitch: float = 0.0
 
 ## Turn the view toward `point` like a hand on a mouse: a damped spring (slight overshoot) with a
 ## top turn speed, so a target behind you takes a visible swing instead of a snap.
-func _aim_human(point: Vector3, delta: float, turn: float, extra_pitch: float = 0.0) -> void:
+func _aim_human(point: Vector3, delta: float, turn: float, extra_pitch: float = 0.0, top_mul: float = 1.0) -> void:
 	var to := point - head.global_position
 	var want_yaw := atan2(-to.x, -to.z)
 	var want_pitch := atan2(to.y, Vector2(to.x, to.z).length()) + extra_pitch
 	var w := turn
 	var k := w * w
 	var c := 2.0 * w * 0.8
-	var top := deg_to_rad(_sk([260.0, 420.0, 640.0]))
+	var top := deg_to_rad(_sk_turn([200.0, 300.0, 420.0])) * top_mul
 	var ey := wrapf(want_yaw - rotation.y, -PI, PI)
 	bot_yaw_vel = clampf(bot_yaw_vel + (k * ey - c * bot_yaw_vel) * delta, -top, top)
 	rotation.y = wrapf(rotation.y + bot_yaw_vel * delta, -PI, PI)
@@ -1530,7 +1567,7 @@ func _bot_look_around(delta: float, move_dir: Vector3, turn: float) -> void:
 	if move_dir.length() > 0.1:
 		base = Vector3(move_dir.x, 0, move_dir.z).normalized()
 	var look := base.rotated(Vector3.UP, bot_glance)
-	_aim_human(head.global_position + look * 10.0 + Vector3(0, sin(bot_aim_t * 0.7) * 0.6, 0), delta, turn * 0.6)
+	_aim_human(head.global_position + look * 10.0 + Vector3(0, sin(bot_aim_t * 0.7) * 0.6, 0), delta, turn * 0.55, 0.0, 0.55)
 
 ## Launch angle to hit a point with a lobbed projectile (speed v, gravity g). 0.6 rad if out of range.
 func _lob_pitch(to: Vector3, v: float, g: float = 14.0) -> float:
@@ -1552,7 +1589,13 @@ func _bot_physics(delta: float) -> void:
 	if bot_think_t <= 0.0:
 		bot_think_t = 0.2
 		var t: Node = world.bot_find_target(self)
-		if t != null and t != bot_target:
+		if t != null and t != bot_target and bot_classic:
+			bot_target = t
+			bot_notice_t = 0.0
+			bot_react_t = maxf(0.08, _sk([0.65, 0.4, 0.2])) + randf() * 0.2
+			bot_burst_left = int(round(_sk([BOT_BURST[0][0], BOT_BURST[1][0], BOT_BURST[2][0]])))
+			bot_aim_err = Vector3.ZERO
+		elif t != null and t != bot_target:
 			bot_target = t
 			# time to notice, then to start shooting once the crosshair is near
 			bot_notice_t = maxf(0.06, _sk([0.42, 0.28, 0.16])) + randf() * 0.18
@@ -1566,14 +1609,15 @@ func _bot_physics(delta: float) -> void:
 			bot_last_seen = t.global_position
 			bot_lost_t = 0.0
 		elif t == null and bot_target != null:
-			if not is_instance_valid(bot_target) or not bot_target.alive or bot_lost_t > 4.0:
+			if not is_instance_valid(bot_target) or not bot_target.alive or bot_lost_t > 4.0 \
+					or (bot_classic and global_position.distance_to(bot_target.global_position) > 35.0):
 				bot_target = null
 	var move_dir := Vector3.ZERO
 	var speed := WALK_SPEED
 	var jump := false
 	crouching = false
 	sprinting = false
-	var turn: float = _sk([5.0, 7.0, 10.0])
+	var turn: float = _sk([4.5, 7.0, 12.0]) if bot_classic else _sk_turn([4.0, 5.5, 7.5])
 	bot_notice_t -= delta
 	if w.behavior == "gravity" and not grav_holding and (bot_target == null or randf() < 0.02):
 		move_dir = _bot_seek_prop(delta, turn)
@@ -1589,6 +1633,9 @@ func _bot_physics(delta: float) -> void:
 		var lag: float = maxf(0.03, _sk([0.2, 0.13, 0.07]))
 		var tv: Vector3 = bot_target._vis_vel if "_vis_vel" in bot_target else Vector3.ZERO
 		var aim: Vector3 = (bot_target.global_position - tv * lag if sees_now else bot_last_seen) + Vector3(0, aim_h, 0)
+		if bot_classic:
+			aim = bot_target.global_position + Vector3(0, aim_h, 0)
+			bot_last_seen = bot_target.global_position
 		bot_aim_err = bot_aim_err.lerp(Vector3.ZERO, minf(1.0, delta * _sk([1.6, 2.6, 4.0])))
 		aim += bot_aim_err
 		var dist := aim.distance_to(head.global_position)
@@ -1602,7 +1649,9 @@ func _bot_physics(delta: float) -> void:
 			extra = _lob_pitch(to, w.projectile_speed) - atan2(to.y, Vector2(to.x, to.z).length())
 		elif w.projectile_kind == "arrow" and dist > 8.0:
 			extra = _lob_pitch(to, w.projectile_speed, 14.0 * 0.85) - atan2(to.y, Vector2(to.x, to.z).length())
-		if bot_notice_t <= 0.0:
+		if bot_classic:
+			_aim_at(aim, delta, turn, extra)
+		elif bot_notice_t <= 0.0:
 			_aim_human(aim, delta, turn, extra)
 		else:
 			_bot_look_around(delta, Vector3.ZERO, turn)
@@ -1626,7 +1675,7 @@ func _bot_physics(delta: float) -> void:
 			move_dir = side * bot_strafe * 0.8
 		# fights get the odd crouch-peek and hop
 		bot_crouch_t -= delta
-		if sees and bot_crouch_t <= 0.0:
+		if sees and bot_crouch_t <= 0.0 and not bot_classic:
 			bot_crouch_t = randf_range(2.0, 6.0)
 			if randf() < 0.3 and not w.is_melee():
 				bot_crouch_t = -randf_range(0.4, 1.0)
@@ -1689,7 +1738,12 @@ func _bot_physics(delta: float) -> void:
 				bot_goal = mk
 				bot_goal_t = 6.0
 		move_dir = _nav_dir(bot_goal)
-		_bot_look_around(delta, move_dir, turn)
+		if bot_classic:
+			if move_dir.length() > 0.1:
+				rotation.y = lerp_angle(rotation.y, atan2(-move_dir.x, -move_dir.z), minf(1.0, delta * 5.0))
+			head.rotation.x = lerpf(head.rotation.x, 0.0, minf(1.0, delta * 3.0))
+		else:
+			_bot_look_around(delta, move_dir, turn)
 		if w.uses_ammo() and ammo < w.magazine:
 			start_reload()
 	if move_dir.length() > 1.0:

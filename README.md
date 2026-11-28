@@ -27,6 +27,8 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 
 ## Rules
 
+**Bots** aim like people: they take a moment to notice you, turn at a limited speed, land a little off and settle in, and their hips follow their upper body round a turn. **Havoc** is the exception: a pro running the original snap-aim AI (`CLASSIC_BOT` in `scripts/player.gd`), whatever bot difficulty is set. Havoc is the 4th default bot name, so he plays whenever there are 4 or more bots (unless you've renamed him in the bot roster).
+
 You get one kill per weapon level. Killing with the last weapon wins the match. A melee kill on another player demotes them one level ("humiliation"), as in COD.
 
 **Medkits** (Half-Life, `assets/items/Medkit`) are scattered over every map: walk over one when hurt for +50 HP; it comes back after 20 s. The host places and owns them, and bots go for them when low.
@@ -96,7 +98,20 @@ Open it from the main menu with **ANIMATION EDITOR**. Pick a weapon, then choose
   - Click a bone dot in the view to select that bone, or use the list. The dropdown filters to Left side, Right side or Weapon parts, and the search box finds bones by name. Bones you've changed show a dot (•) in the list.
   - Bone edits work the same way as the weapon: set them on the **Rest pose** (applies to every action, e.g. fixing a grip) or as **Keys** on the timeline (e.g. curling fingers, slide recoil, the off hand reaching for a magazine).
   - Each target only blends between the keys that contain it, so keying a finger doesn't disturb the weapon's keys.
+- **Hand grips** (`✋ RIGHT HAND GRIP` / `✋ LEFT HAND GRIP` in TARGET, or click the orange **R** / blue **L** rings in the view): move where each hand holds the weapon, for **every action** of that view. This is the main fix for a weapon that isn't held right.
+  - In first person they move the hand on the gun. In third person they slide the gun in the hand.
+  - First person: only weapons built with IK hands have grips (the fiction / custom weapons). The Retro pack guns (pistol, SMG, shotgun, rifle, AWP...) have animated hands; fix those with the whole weapon and the hand / finger bones.
+  - Grips are rest-pose only (no keys), saved per view.
+- **Whole weapon + Scale**: moves, turns or resizes the weapon for every action (in the selected rest pose group), hands included.
+- **Carried as** (third person, under the preview character): overrides how the character carries the weapon (Pistol, Rifle, Heavy, Melee, Throwable). The game uses it too.
+- **⟳ ALL ACTIONS** (A): plays every action this weapon uses one after another (loops for a couple of seconds, one-shots once), so you can check a fix everywhere without clicking through the list.
+- **COPY REST / PASTE REST**: copies a view's whole rest pose (offset, scale, bone fixes, grips) onto another weapon or group. **RESET VIEW** clears everything a weapon has in the current view.
+- **Undo / Redo**: Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z), and the buttons. A drag or a held spin arrow is one step. It covers every weapon you've touched in the session.
+- **Guides**: crosshair (first person), the muzzle and the line it fires along, and the grips with the way the knuckles point. Toggle under the target list.
+- The third-person preview carries the weapon exactly like the game (hands on the grips, weapon on the aim line).
 - **Editing:**
+  - Arrow keys nudge the selected target in the view plane, PgUp / PgDn push or pull. Shift = 5x, hold Ctrl to rotate instead.
+  - Hand grip: drag to move it, Shift + drag rotates it, the mouse wheel pushes or pulls it.
   - Weapon: drag with the left mouse button to move it. Shift + drag rotates it, and the mouse wheel pushes or pulls it.
   - Bone: drag to rotate it, Shift + drag to move it, and use the mouse wheel to twist it.
   - You can also type values into the fields.

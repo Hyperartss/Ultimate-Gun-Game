@@ -42,6 +42,25 @@ var show_bones := true
 var _suppress := false
 var _press_pos := Vector2.ZERO
 var _pose_cache := {}         # skeleton instance id -> Array[Transform3D] (final pose, after modifiers)
+var show_guides := true       # crosshair, muzzle and grip markers in the view
+# undo / redo: snapshots of a weapon's whole profile ({"f": file, "p": WeaponAnimProfile})
+var _undo: Array = []
+var _redo: Array = []
+var _snap: WeaponAnimProfile
+var _snap_f := ""
+var _last_edit_ms := -10000
+const UNDO_MAX := 200
+# PLAY ALL: steps through every action this weapon uses, to check a fix everywhere
+var play_all := false
+var _all_list: Array = []
+var _all_i := 0
+var _cycling := false
+var _all_t := 0.0
+var rest_clipboard := {}
+var hold_opt: OptionButton
+var all_btn: Button
+var undo_btn: Button
+var redo_btn: Button
 
 # ---- 3D
 var sv: SubViewport
@@ -110,13 +129,81 @@ func weapon() -> WeaponData:
 func prof() -> WeaponAnimProfile:
 	var f := WeaponAnimProfile.file_name(weapon())
 	if not profiles.has(f):
-		profiles[f] = WeaponAnimProfile.for_weapon(weapon()).duplicate(true)
+		profiles[f] = WeaponAnimProfile.for_weapon(weapon()).clone()
 	return profiles[f]
 
 func _mark_dirty() -> void:
-	dirty[WeaponAnimProfile.file_name(weapon())] = true
+	var f := WeaponAnimProfile.file_name(weapon())
+	dirty[f] = true
 	_set_status("Unsaved changes", Color(1, 0.8, 0.4))
 	_update_group_hint()
+	_push_undo(f)
+
+# =============================================================== undo / redo
+
+## Called after every edit: the state before it goes on the undo stack. A burst of edits (a drag,
+## holding a spin arrow, typing) is one step.
+func _push_undo(f: String) -> void:
+	var now := Time.get_ticks_msec()
+	if _snap != null and _snap_f == f and now - _last_edit_ms > 350:
+		_undo.push_back({"f": f, "p": _snap, "wi": wi, "fp": fp})
+		if _undo.size() > UNDO_MAX:
+			_undo.pop_front()
+		_redo.clear()
+	_last_edit_ms = now
+	_snap = prof().clone()
+	_snap_f = f
+	_update_undo_btns()
+
+## Remembers the weapon's state before its first edit (on load / switch).
+func _take_snap() -> void:
+	var f := WeaponAnimProfile.file_name(weapon())
+	if _snap_f != f:
+		_snap = prof().clone()
+		_snap_f = f
+		_last_edit_ms = -10000
+
+func _undo_redo(redo: bool) -> void:
+	var from: Array = _redo if redo else _undo
+	var to: Array = _undo if redo else _redo
+	if from.is_empty():
+		_set_status("Nothing to " + ("redo" if redo else "undo"), Color(0.7, 0.72, 0.78))
+		return
+	var e: Dictionary = from.pop_back()
+	var f: String = e["f"]
+	var cur: WeaponAnimProfile = profiles[f].clone() if profiles.has(f) else null
+	if cur:
+		to.push_back({"f": f, "p": cur, "wi": e["wi"], "fp": e["fp"]})
+	profiles[f] = (e["p"] as WeaponAnimProfile).clone()
+	dirty[f] = true
+	_snap = profiles[f].clone()
+	_snap_f = f
+	_last_edit_ms = -10000
+	if wi != int(e["wi"]) or fp != bool(e["fp"]):
+		wi = int(e["wi"])
+		fp = bool(e["fp"])
+		_load_weapon()
+	else:
+		_refresh_all()
+	_set_status(("Redo" if redo else "Undo") + "  (%d more)" % from.size(), Color(0.7, 0.9, 1))
+	_update_undo_btns()
+
+func _update_undo_btns() -> void:
+	if undo_btn:
+		undo_btn.disabled = _undo.is_empty()
+		redo_btn.disabled = _redo.is_empty()
+
+## Re-reads every panel from the working profile (after undo, paste, reset...).
+func _refresh_all() -> void:
+	if not fp and cm and tp_weapon:
+		cm.set_weapon_hold(prof().hold_style_for(weapon()), tp_weapon)
+	_fill_hold_opt()
+	_fill_actions_keep()
+	_fill_clips()
+	_fill_group_opt()
+	_fill_targets()
+	_sync_fields()
+	_pose()
 
 func _keys() -> Array:
 	var d := prof().keys(fp)
@@ -324,6 +411,11 @@ func _rebuild_preview() -> void:
 				inst.queue_free()
 		if cm:
 			cm.set_bone_source(tp_weapon)
+			# carry it exactly as the game does (upper-body hold + hands on the grips)
+			cm.set_hold(StringName(w.hold_pose))
+			if tp_weapon:
+				tp_weapon.apply_profile(prof(), false, hold_slot())
+				cm.set_weapon_hold(prof().hold_style_for(w), tp_weapon)
 		_update_orbit()
 	_hook_skeletons()
 
@@ -346,7 +438,9 @@ func _pose() -> void:
 		if tp_weapon:
 			tp_weapon.editor_pose(StringName(action), t, p, false, action if action == hold_slot() else "")
 	timeline.queue_redraw()
-	time_label.text = "%.2f s  /  %.2f s%s" % [t, natural_length(), "" if natural_length() > 0.0 else "  (no clip / keys yet)"]
+	time_label.text = "%s%.2f s  /  %.2f s%s" % [
+		"ALL %d/%d  %s   " % [_all_i + 1, _all_list.size(), action] if play_all else "",
+		t, natural_length(), "" if natural_length() > 0.0 else "  (no clip / keys yet)"]
 
 func _process(delta: float) -> void:
 	if overlay:
@@ -357,6 +451,17 @@ func _process(delta: float) -> void:
 		var end := natural_length()
 		if end <= 0.0:
 			end = span()
+		if play_all:
+			# loops get a short look, one-shots play through once
+			_all_t += delta
+			var dur := clampf(end, 1.2, 2.5) if looping else maxf(end, 0.6) + 0.3
+			if _all_t * p.speed_of(fp, action) > dur:
+				_next_in_all()
+				return
+			if t > end:
+				t = fmod(t, end) if looping and end > 0.0 else end
+			_pose()
+			return
 		if t > end:
 			if looping:
 				t = fmod(t, end) if end > 0.0 else 0.0
@@ -374,7 +479,9 @@ func _load_weapon() -> void:
 	fp_btn.button_pressed = fp
 	tp_btn.button_pressed = not fp
 	char_row.visible = not fp
+	_take_snap()
 	_rebuild_preview()
+	_fill_hold_opt()
 	_fill_actions()
 	var names := action_names()
 	if not action in names:
@@ -461,6 +568,8 @@ func _action_of_group(a: String) -> void:
 	_select_action(a)
 
 func _select_action(a: String) -> void:
+	if not _cycling and play_all:
+		_set_play_all(false)
 	action = a
 	# Follow the action's rest-pose category, so the preview shows what the game uses.
 	rest_group = WeaponAnimProfile.category_of(fp, a)
@@ -475,7 +584,7 @@ func _select_action(a: String) -> void:
 	_fill_clips()
 	_fill_group_opt()
 	_pose()
-	if sel_bone != "" and not sel_bone in _visible_targets():
+	if sel_bone != "" and not sel_bone in _visible_targets() and not sel_bone in _grip_targets():
 		sel_bone = ""
 	_fill_targets()
 	_sync_fields()
@@ -523,11 +632,20 @@ func _sync_fields() -> void:
 	key_time_row.visible = edit_key_mode and have_key
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
-	var what := "WEAPON" if sel_bone == "" else "BONE " + _bone_label(sel_bone)
+	if _is_grip() and edit_key_mode:
+		edit_key_mode = false   # grips are a fix for every action: rest pose only
+		rest_btn.button_pressed = true
+		key_btn.button_pressed = false
+	var what: String = "WEAPON" if sel_bone == "" else (GRIP_LABELS[sel_bone] if _is_grip() else "BONE " + _bone_label(sel_bone))
 	scale_row.visible = not edit_key_mode and sel_bone == ""
-	pos_label.text = "Position (m)" if sel_bone == "" else "Bone move (parent space)"
-	rot_label.text = "Rotation (degrees)" if sel_bone == "" else "Bone rotation (degrees)"
-	if edit_key_mode:
+	pos_label.text = "Position (m)" if sel_bone == "" else ("Grip move (weapon space, m)" if _is_grip() else "Bone move (parent space)")
+	rot_label.text = "Rotation (degrees)" if sel_bone == "" else ("Grip rotation (degrees)" if _is_grip() else "Bone rotation (degrees)")
+	if _is_grip():
+		edit_title.text = "%s - where this hand holds the weapon\n(%s, every action)" % [what, "first person" if fp else "third person"]
+		var g := _rest_get()
+		pos = g[0]
+		rot = g[1]
+	elif edit_key_mode:
 		if have_key:
 			edit_title.text = "%s - key %d of %d (offset from rest)%s" % [what, sel_key + 1, k.size(),
 				"" if _chan_has(k[sel_key]) else "\n(not keyed yet: editing adds it)"]
@@ -565,6 +683,47 @@ func _info_text() -> String:
 	return s
 
 # =============================================================== edits
+
+# ---- hand grips: "@GripR" / "@GripL" targets move where each hand holds the weapon
+
+const GRIP_LABELS := {"@GripR": "RIGHT HAND GRIP", "@GripL": "LEFT HAND GRIP"}
+
+func _is_grip(n: String = "") -> bool:
+	return (sel_bone if n == "" else n).begins_with("@")
+
+func _grip_node(n: String) -> Node3D:
+	var owner_node: WeaponModel = vm if fp else tp_weapon
+	return owner_node.grip_node(n.substr(1)) if owner_node else null
+
+## Grip targets this weapon has in the current view.
+func _grip_targets() -> Array:
+	var out := []
+	for n in GRIP_LABELS:
+		if _grip_node(n) != null:
+			out.append(n)
+	return out
+
+## Moves the selected grip by a world-space amount (stored in the weapon's space).
+func _move_grip_world(d: Vector3) -> void:
+	var m := _grip_node(sel_bone)
+	if m == null or m.get_parent() == null:
+		return
+	var pb := (m.get_parent() as Node3D).global_transform.basis
+	var v := _rest_get()
+	_write_values(v[0] + pb.inverse() * d, v[1])
+	_sync_fields()
+
+## Turns the selected grip by a world-space rotation.
+func _rotate_grip_world(dq: Quaternion) -> void:
+	var m := _grip_node(sel_bone)
+	if m == null or m.get_parent() == null:
+		return
+	var pq := (m.get_parent() as Node3D).global_transform.basis.orthonormalized().get_rotation_quaternion()
+	var v := _rest_get()
+	var q := (pq.inverse() * dq * pq) * WeaponAnimProfile.euler_quat(v[1])
+	var e := q.get_euler()
+	_write_values(v[0], Vector3(rad_to_deg(e.x), rad_to_deg(e.y), rad_to_deg(e.z)))
+	_sync_fields()
 
 # ---- channels: a key holds the weapon channel ("pos"/"rot") and/or bone channels
 
@@ -613,6 +772,9 @@ func _rest_scale() -> float:
 	return float(d.get("scale", r[2]))
 
 func _rest_get() -> Array:
+	if _is_grip():
+		var g: Dictionary = prof().grips(fp).get(sel_bone.substr(1), {})
+		return [g.get("pos", Vector3.ZERO), g.get("rot", Vector3.ZERO)]
 	if sel_bone == "":
 		var r := prof().rest(fp)
 		if rest_group == "":
@@ -624,6 +786,13 @@ func _rest_get() -> Array:
 	return [b.get("pos", Vector3.ZERO), b.get("rot", Vector3.ZERO)]
 
 func _rest_set(pos: Vector3, rot: Vector3) -> void:
+	if _is_grip():
+		var d := prof().grips(fp)
+		if pos.is_zero_approx() and rot.is_zero_approx():
+			d.erase(sel_bone.substr(1))
+		else:
+			d[sel_bone.substr(1)] = {"pos": pos, "rot": rot}
+		return
 	if sel_bone != "":
 		var d := _rest_bones()
 		if pos == Vector3.ZERO and rot == Vector3.ZERO:
@@ -660,12 +829,12 @@ func _ensure_key() -> Dictionary:
 
 func _target_values() -> Array:
 	## [pos, rot] currently being edited (creates a key at the playhead in key mode).
-	if edit_key_mode:
+	if edit_key_mode and not _is_grip():
 		return _chan_get(_ensure_key())
 	return _rest_get()
 
 func _write_values(pos: Vector3, rot: Vector3) -> void:
-	if edit_key_mode:
+	if edit_key_mode and not _is_grip():
 		_chan_set(_ensure_key(), pos, rot)
 	else:
 		_rest_set(pos, rot)
@@ -832,6 +1001,13 @@ func _reset_action() -> void:
 	_pose()
 
 func _reset_rest() -> void:
+	if _is_grip():
+		prof().grips(fp).erase(sel_bone.substr(1))
+		_mark_dirty()
+		_sync_fields()
+		_pose()
+		_fill_targets()
+		return
 	if sel_bone != "":
 		if rest_group == "":
 			prof().bone_rest(fp).erase(sel_bone)
@@ -864,9 +1040,136 @@ func _reset_rest() -> void:
 	_sync_fields()
 	_pose()
 
+# ---- third-person hold style
+
+func _fill_hold_opt() -> void:
+	if hold_opt == null:
+		return
+	_suppress = true
+	hold_opt.clear()
+	hold_opt.add_item("Default  (%s)" % weapon().hold_style)
+	hold_opt.set_item_metadata(0, "")
+	var sel := 0
+	for st in WeaponAnimProfile.HOLD_STYLES:
+		hold_opt.add_item(st.capitalize())
+		hold_opt.set_item_metadata(hold_opt.item_count - 1, st)
+		if st == prof().tp_hold:
+			sel = hold_opt.item_count - 1
+	hold_opt.select(sel)
+	_suppress = false
+
+func _on_hold_selected(i: int) -> void:
+	if _suppress:
+		return
+	prof().tp_hold = String(hold_opt.get_item_metadata(i))
+	if cm and tp_weapon:
+		cm.set_weapon_hold(prof().hold_style_for(weapon()), tp_weapon)
+	_mark_dirty()
+	_pose()
+
+# ---- copy / paste a whole rest pose (weapon offset, scale, bone fixes, grips)
+
+## The rest pose of the current view and group, everything in it.
+func _rest_snapshot() -> Dictionary:
+	var p := prof()
+	var r := p.rest(fp)
+	var d := {"grips": p.grips(fp).duplicate(true)}
+	if rest_group == "":
+		d["pos"] = r[0]
+		d["rot"] = r[1]
+		d["scale"] = r[2]
+		d["bones"] = p.bone_rest(fp).duplicate(true)
+	else:
+		var g: Dictionary = p.group_rest(fp).get(rest_group, {})
+		d["pos"] = g.get("pos", r[0])
+		d["rot"] = g.get("rot", r[1])
+		d["scale"] = float(g.get("scale", r[2]))
+		d["bones"] = (g.get("bones", {}) as Dictionary).duplicate(true)
+	return d
+
+func _copy_rest() -> void:
+	rest_clipboard = {"fp": fp, "from": weapon().display_name, "group": rest_group, "pose": _rest_snapshot()}
+	_set_status("Copied the %s rest pose of %s%s" % ["first-person" if fp else "third-person",
+		weapon().display_name, "" if rest_group == "" else " (" + rest_group + ")"], Color(0.7, 0.9, 1))
+
+func _paste_rest() -> void:
+	if rest_clipboard.is_empty():
+		_set_status("Copy a rest pose first", Color(1, 0.8, 0.4))
+		return
+	if bool(rest_clipboard["fp"]) != fp:
+		_set_status("That pose is from the %s view: switch views to paste it" % ("first-person" if rest_clipboard["fp"] else "third-person"), Color(1, 0.8, 0.4))
+		return
+	var d: Dictionary = (rest_clipboard["pose"] as Dictionary).duplicate(true)
+	var p := prof()
+	if rest_group == "":
+		if fp:
+			p.fp_pos = d["pos"]; p.fp_rot = d["rot"]; p.fp_scale = d["scale"]
+			p.fp_bone_rest = d["bones"]
+		else:
+			p.tp_pos = d["pos"]; p.tp_rot = d["rot"]; p.tp_scale = d["scale"]
+			p.tp_bone_rest = d["bones"]
+	else:
+		var g := p.group_data(fp, rest_group)
+		g["pos"] = d["pos"]
+		g["rot"] = d["rot"]
+		if is_equal_approx(float(d["scale"]), 1.0):
+			g.erase("scale")
+		else:
+			g["scale"] = d["scale"]
+		g["bones"] = d["bones"]
+	if fp:
+		p.fp_grips = d["grips"]
+	else:
+		p.tp_grips = d["grips"]
+	_mark_dirty()
+	_refresh_all()
+	_set_status("Pasted the rest pose from %s" % rest_clipboard["from"], Color(0.5, 1, 0.6))
+
+## Clears everything this weapon has in the current view (rest, groups, bones, grips, clips,
+## speeds, keys) back to the built-in animation. Undo brings it back.
+func _reset_view() -> void:
+	var p := prof()
+	if fp:
+		p.fp_pos = Vector3.ZERO; p.fp_rot = Vector3.ZERO; p.fp_scale = 1.0
+		p.fp_clips = {}; p.fp_speed = {}; p.fp_keys = {}
+		p.fp_bone_rest = {}; p.fp_group_rest = {}; p.fp_grips = {}
+	else:
+		p.tp_pos = Vector3.ZERO; p.tp_rot = Vector3.ZERO; p.tp_scale = 1.0
+		p.tp_clips = {}; p.tp_speed = {}; p.tp_keys = {}
+		p.tp_bone_rest = {}; p.tp_group_rest = {}; p.tp_grips = {}; p.tp_hold = ""
+	sel_key = -1
+	_mark_dirty()
+	_refresh_all()
+	_set_status("Cleared every %s edit of %s (Ctrl+Z to undo)" % ["first-person" if fp else "third-person", weapon().display_name], Color(1, 0.8, 0.4))
+
 func _set_playing(v: bool) -> void:
 	playing = v
 	play_btn.text = "❚❚  PAUSE" if v else "▶  PLAY"
+
+## PLAY ALL: plays every action this weapon uses, one after another, so a rest pose or grip fix
+## can be checked across all of them without clicking through the list.
+func _set_play_all(v: bool) -> void:
+	play_all = v
+	if all_btn:
+		all_btn.set_pressed_no_signal(v)
+	if not v:
+		return
+	_all_list = used_actions().filter(func(a): return a in action_names())
+	if _all_list.is_empty():
+		play_all = false
+		return
+	_all_i = maxi(0, _all_list.find(action))
+	_all_t = 0.0
+	_cycling = true
+	_select_action(_all_list[_all_i])
+	_cycling = false
+
+func _next_in_all() -> void:
+	_all_t = 0.0
+	_all_i = (_all_i + 1) % _all_list.size()
+	_cycling = true
+	_select_action(_all_list[_all_i])
+	_cycling = false
 
 func _save() -> void:
 	var n := 0
@@ -878,7 +1181,7 @@ func _save() -> void:
 			_clean_keys()
 			_clean_groups()
 			wi = keep
-			var copy: WeaponAnimProfile = profiles[f].duplicate(true)
+			var copy: WeaponAnimProfile = profiles[f].clone()
 			if WeaponAnimProfile.save_for(weapons[i], copy) != OK:
 				_set_status("Could not save " + f, Color(1, 0.4, 0.35))
 				return
@@ -930,6 +1233,9 @@ func _on_view_input(e: InputEvent) -> void:
 			if not fp and not mb.ctrl_pressed:
 				orbit_dist = clampf(orbit_dist * (0.9 if d > 0 else 1.1), 0.6, 8.0)
 				_update_orbit()
+			elif _is_grip():
+				_set_playing(false)
+				_move_grip_world(-cam.global_basis.z * d * 0.005)
 			elif sel_bone != "":
 				_set_playing(false)
 				_rotate_bone_world(Quaternion(-cam.global_basis.z, d * 0.08))
@@ -942,6 +1248,13 @@ func _on_view_input(e: InputEvent) -> void:
 			orbit.x -= mm.relative.x * 0.008
 			orbit.y = clampf(orbit.y - mm.relative.y * 0.008, -1.4, 1.2)
 			_update_orbit()
+		elif _is_grip():
+			if mm.shift_pressed:
+				_rotate_grip_world(Quaternion(cam.global_basis.y, mm.relative.x * 0.01) *
+					Quaternion(cam.global_basis.x, mm.relative.y * 0.01))
+			else:
+				_move_grip_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) *
+					((0.0006 if fp else 0.0015) * (1.0 if fp else orbit_dist / 2.4)))
 		elif sel_bone != "":
 			if mm.shift_pressed:
 				_move_bone_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) *
@@ -987,6 +1300,9 @@ func _resolve_bone(n: String) -> Array:
 	return [sk, sk.find_bone(bone)]
 
 func _bone_world(n: String) -> Transform3D:
+	if _is_grip(n):
+		var m := _grip_node(n)
+		return m.global_transform if m else Transform3D()
 	var r := _resolve_bone(n)
 	if r[0] == null or r[1] < 0:
 		return Transform3D()
@@ -1079,6 +1395,8 @@ func _visible_targets() -> Array:
 	return out
 
 func _bone_edited(n: String) -> bool:
+	if _is_grip(n):
+		return prof().grips(fp).has(n.substr(1))
 	if prof().bone_rest(fp).has(n):
 		return true
 	if rest_group != "":
@@ -1098,6 +1416,12 @@ func _fill_targets() -> void:
 	target_list.set_item_metadata(i, "")
 	if sel_bone == "":
 		target_list.select(i)
+	for g in _grip_targets():
+		i = target_list.add_item(("✋• " if _bone_edited(g) else "✋  ") + GRIP_LABELS[g])
+		target_list.set_item_metadata(i, g)
+		target_list.set_item_custom_fg_color(i, Color(1, 0.75, 0.4) if g == "@GripR" else Color(0.45, 0.9, 1))
+		if g == sel_bone:
+			target_list.select(i)
 	for n in _visible_targets():
 		i = target_list.add_item(("•  " if _bone_edited(n) else "    ") + _bone_label(n))
 		target_list.set_item_metadata(i, n)
@@ -1118,7 +1442,7 @@ func _select_target(n: String) -> void:
 func _pick_bone(p: Vector2) -> String:
 	var best := ""
 	var best_d := 11.0
-	for n in _visible_targets():
+	for n in _grip_targets() + _visible_targets():
 		var w := _bone_world(n).origin
 		if cam.is_position_behind(w):
 			continue
@@ -1130,7 +1454,11 @@ func _pick_bone(p: Vector2) -> String:
 	return best
 
 func _draw_overlay() -> void:
-	if not show_bones or cam == null:
+	if cam == null:
+		return
+	if show_guides:
+		_draw_guides()
+	if not show_bones:
 		return
 	for n in _visible_targets():
 		var r := _resolve_bone(n)
@@ -1152,11 +1480,63 @@ func _draw_overlay() -> void:
 		else:
 			overlay.draw_circle(sp, 3.5, Color(0.55, 0.85, 1, 0.9) if not _bone_edited(n) else Color(1, 0.85, 0.3))
 
+## Crosshair (first person: where shots go), the muzzle and its line, and the two hand grips with
+## the way the knuckles point. Grips can be clicked like bone dots.
+func _draw_guides() -> void:
+	var sz := overlay.size
+	if fp:
+		var c := sz / 2.0
+		for pass_i in 2:
+			var col := Color(0, 0, 0, 0.6) if pass_i == 0 else Color(1, 1, 1, 0.9)
+			var wdt := 4.0 if pass_i == 0 else 2.0
+			overlay.draw_line(c - Vector2(14, 0), c - Vector2(4, 0), col, wdt)
+			overlay.draw_line(c + Vector2(4, 0), c + Vector2(14, 0), col, wdt)
+			overlay.draw_line(c - Vector2(0, 14), c - Vector2(0, 4), col, wdt)
+			overlay.draw_line(c + Vector2(0, 4), c + Vector2(0, 14), col, wdt)
+		overlay.draw_line(Vector2(c.x, sz.y - 40), Vector2(c.x, sz.y), Color(1, 1, 1, 0.18), 1.0)
+	var wm: WeaponModel = vm if fp else tp_weapon
+	if wm:
+		var mz := wm.get_muzzle_position()
+		if mz.distance_to(wm.global_position) > 0.02 and not cam.is_position_behind(mz):
+			# weapons are built barrel-along -Z (holder frame)
+			var fwd := -wm._offset_node().global_transform.basis.z.normalized()
+			var far := mz + fwd * (0.6 if fp else 1.2)
+			var p0 := cam.unproject_position(mz)
+			if not cam.is_position_behind(far):
+				overlay.draw_line(p0, cam.unproject_position(far), Color(1, 0.3, 0.25, 0.7), 2.0)
+			overlay.draw_circle(p0, 4.0, Color(1, 0.3, 0.25))
+	for g in _grip_targets():
+		var m := _grip_node(g)
+		var gp := m.global_position
+		if cam.is_position_behind(gp):
+			continue
+		var col2 := Color(1, 0.6, 0.15) if g == "@GripR" else Color(0.3, 0.85, 1)
+		var sp := cam.unproject_position(gp)
+		var tip := gp - m.global_transform.basis.z.normalized() * (0.05 if fp else 0.08)
+		if not cam.is_position_behind(tip):
+			overlay.draw_line(sp, cam.unproject_position(tip), col2, 2.5)
+		var r := 9.0 if g == sel_bone else 6.5
+		overlay.draw_arc(sp, r, 0, TAU, 20, col2, 2.5)
+		overlay.draw_string(ThemeDB.fallback_font, sp + Vector2(10, -8), "R" if g == "@GripR" else "L",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col2)
+
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if k == null or not k.pressed or k.echo:
+	if k == null or not k.pressed:
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	if k.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_PAGEUP, KEY_PAGEDOWN]:
+		_arrow_nudge(k)
+		get_viewport().set_input_as_handled()
+		return
+	if k.echo:
+		return
+	if k.ctrl_pressed and k.keycode == KEY_Z:
+		_undo_redo(k.shift_pressed)
+		return
+	if k.ctrl_pressed and k.keycode == KEY_Y:
+		_undo_redo(true)
 		return
 	match k.keycode:
 		KEY_SPACE:
@@ -1172,6 +1552,45 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_S:
 			if k.ctrl_pressed:
 				_save()
+		KEY_A:
+			if not k.ctrl_pressed:
+				_set_play_all(not play_all)
+
+## Arrow keys move the selected target in the view plane (PgUp / PgDn: toward / away), Shift = 5x.
+## Hold Ctrl to rotate instead (1 degree a press, Shift = 5).
+func _arrow_nudge(k: InputEventKey) -> void:
+	_set_playing(false)
+	var dx := 0.0
+	var dy := 0.0
+	var dz := 0.0
+	match k.keycode:
+		KEY_LEFT: dx = -1.0
+		KEY_RIGHT: dx = 1.0
+		KEY_UP: dy = 1.0
+		KEY_DOWN: dy = -1.0
+		KEY_PAGEUP: dz = 1.0
+		KEY_PAGEDOWN: dz = -1.0
+	var mul := 5.0 if k.shift_pressed else 1.0
+	if k.ctrl_pressed:
+		var a := deg_to_rad(1.0) * mul
+		var dq := Quaternion(cam.global_basis.y, dx * a) * Quaternion(cam.global_basis.x, -dy * a) * Quaternion(-cam.global_basis.z, dz * a)
+		if _is_grip():
+			_rotate_grip_world(dq)
+		elif sel_bone != "":
+			_rotate_bone_world(dq)
+		else:
+			var v := _target_values()
+			_write_values(v[0], v[1] + Vector3(-dy, dx, dz) * mul)
+			_sync_fields()
+		return
+	var step := (0.002 if fp else 0.005) * mul
+	var d := (cam.global_basis.x * dx + cam.global_basis.y * dy - cam.global_basis.z * dz) * step
+	if _is_grip():
+		_move_grip_world(d)
+	elif sel_bone != "":
+		_move_bone_world(d)
+	else:
+		_nudge_world(d)
 
 # =============================================================== UI construction
 
@@ -1252,6 +1671,11 @@ func _build_ui() -> void:
 		_rebuild_preview()
 		_pose())
 	char_row.add_child(char_opt)
+	char_row.add_child(_small("Carried as (third person)"))
+	hold_opt = OptionButton.new()
+	hold_opt.tooltip_text = "How the character carries this weapon: where it sits in front of the chest and how the hands take it."
+	hold_opt.item_selected.connect(_on_hold_selected)
+	char_row.add_child(hold_opt)
 	lv.add_child(char_row)
 	lv.add_child(_small("Actions   (● = used by this weapon)"))
 	action_list = ItemList.new()
@@ -1294,6 +1718,10 @@ func _build_ui() -> void:
 	play_btn.size_flags_horizontal = 0
 	play_btn.custom_minimum_size.x = 120
 	row1.add_child(play_btn)
+	all_btn = _toggle("⟳ ALL ACTIONS  (A)", func() -> void: _set_play_all(all_btn.button_pressed))
+	all_btn.size_flags_horizontal = 0
+	all_btn.tooltip_text = "Plays every action this weapon uses, one after another, so you can check a fix everywhere."
+	row1.add_child(all_btn)
 	loop_chk = CheckBox.new()
 	loop_chk.text = "Loop"
 	loop_chk.toggled.connect(func(v: bool) -> void: looping = v)
@@ -1326,7 +1754,8 @@ func _build_ui() -> void:
 		row2.add_child(kb)
 	tv.add_child(row2)
 	var help := _small("Weapon: drag = move, Shift+drag = rotate, wheel = push/pull   |   Bone: drag = rotate, Shift+drag = move, wheel = twist" +
-		"   |   3rd person: RMB = orbit, wheel = zoom (Ctrl+wheel = edit)   |   Space play, K key, Ctrl+S save")
+		"   |   Grip: drag = move, Shift+drag = rotate   |   Arrows / PgUp / PgDn nudge (Ctrl = rotate, Shift = x5)" +
+		"   |   3rd person: RMB = orbit, wheel = zoom (Ctrl+wheel = edit)   |   Space play, A all actions, K key, Ctrl+Z / Ctrl+Y, Ctrl+S save")
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size.x = 200
@@ -1370,6 +1799,11 @@ func _build_ui() -> void:
 	show_chk.button_pressed = true
 	show_chk.toggled.connect(func(v: bool) -> void: show_bones = v)
 	rv.add_child(show_chk)
+	var guide_chk := CheckBox.new()
+	guide_chk.text = "Show guides (crosshair, muzzle line, R / L grips)"
+	guide_chk.button_pressed = true
+	guide_chk.toggled.connect(func(v: bool) -> void: show_guides = v)
+	rv.add_child(guide_chk)
 	rv.add_child(_header("EDIT"))
 	var mrow := HBoxContainer.new()
 	rest_btn = _toggle("REST POSE", func() -> void:
@@ -1424,10 +1858,27 @@ func _build_ui() -> void:
 	rrow2.add_child(_btn("RESET REST", _reset_rest))
 	rrow2.add_child(_btn("RESET ACTION", _reset_action))
 	rv.add_child(rrow2)
+	var rrow3 := HBoxContainer.new()
+	var cb := _btn("COPY REST", _copy_rest)
+	cb.tooltip_text = "Copies this view's rest pose (weapon offset, scale, bone fixes, hand grips) to paste onto another weapon or group."
+	rrow3.add_child(cb)
+	rrow3.add_child(_btn("PASTE REST", _paste_rest))
+	var rvb := _btn("RESET VIEW", _reset_view)
+	rvb.tooltip_text = "Clears everything this weapon has in this view (rest, groups, grips, clips, keys). Ctrl+Z undoes it."
+	rrow3.add_child(rvb)
+	rv.add_child(rrow3)
+	var urow := HBoxContainer.new()
+	undo_btn = _btn("↶ UNDO  (Ctrl+Z)", func() -> void: _undo_redo(false))
+	redo_btn = _btn("REDO ↷  (Ctrl+Y)", func() -> void: _undo_redo(true))
+	urow.add_child(undo_btn)
+	urow.add_child(redo_btn)
+	rv.add_child(urow)
+	_update_undo_btns()
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(spacer)
-	var tips := _small("Rest pose group (top left) applies to every action in it (Default = all other actions).\n" +
+	var tips := _small("Fix a bad hold for EVERY action: move the WHOLE WEAPON (where it sits / how big), or a HAND GRIP (where that hand holds it). Check it with ALL ACTIONS.\n" +
+		"Rest pose group (top left) applies to every action in it (Default = all other actions).\n" +
 		"Pick a bone (finger, hand, gun part) in TARGET, then edit its rest pose here.\n" +
 		"Keys are offsets on top of the clip.\n" +
 		"Each target (weapon or bone) blends only between keys that contain it.\n" +

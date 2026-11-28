@@ -532,7 +532,11 @@ func _server_start() -> void:
 	for i in nbots:
 		var b: Dictionary = Game.bots[i]
 		var skill: int = b.get("skill", -1)
-		_server_spawn({"name": "B%d" % (i + 1), "peer": 1, "bot": true, "dname": String(b.get("name", "Bot%d" % (i + 1))),
+		var dname := String(b.get("name", "Bot%d" % (i + 1)))
+		# Havoc runs the original snap-aim AI (player.gd CLASSIC_BOT) and is always a pro
+		if dname == "Havoc":
+			skill = 2
+		_server_spawn({"name": "B%d" % (i + 1), "peer": 1, "bot": true, "dname": dname,
 			"char": Game.resolve_character(String(b.get("character", "random"))),
 			"skill": Game.bot_skill if skill < 0 else skill, "pos": pick_spawn(null),
 			"level": maxi(0, Game.test_start_level)})

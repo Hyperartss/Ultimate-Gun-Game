@@ -285,6 +285,7 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 	_profile = p
 	_fp = fp
 	_base_alias = base_alias
+	_apply_grips()
 	if p == null:
 		_keys = default_keys.duplicate() if fp else default_tp_keys.duplicate()
 		_speeds = default_speeds.duplicate() if fp else {}
@@ -313,6 +314,25 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 				anim_player.get_animation(_clip(StringName(st))).loop_mode = Animation.LOOP_LINEAR
 	_start_track(_busy if _busy != &"" else _base, 1.0, _busy == &"")
 	_apply_offset()
+
+## Profile grip offsets (WeaponAnimProfile *_grips): moves the GripR / GripL markers the hands
+## are solved onto, so a hold is fixed once for every action of the view.
+var _grip_orig := {}
+func _apply_grips() -> void:
+	var d: Dictionary = _profile.grips(_fp) if _profile else {}
+	for n in WeaponAnimProfile.GRIPS:
+		var m := find_child(n, true, false) as Node3D
+		if m == null:
+			continue
+		if not _grip_orig.has(n):
+			_grip_orig[n] = m.transform
+		var g: Dictionary = d.get(n, {})
+		m.transform = WeaponAnimProfile.compose(_grip_orig[n], g.get("pos", Vector3.ZERO),
+			g.get("rot", Vector3.ZERO), 1.0, Vector3.ZERO, Vector3.ZERO)
+
+## The grip marker node (GripR / GripL), or null.
+func grip_node(n: String) -> Node3D:
+	return find_child(n, true, false) as Node3D
 
 func get_muzzle_position() -> Vector3:
 	return muzzle.global_position if muzzle else global_position

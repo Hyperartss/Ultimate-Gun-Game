@@ -34,6 +34,13 @@ var hand_ik: HandIK
 ## "pistol" / "rifle" / "heavy": the weapon sits on the aim line and both hands are solved onto it.
 ## "melee" / "throwable": the weapon hangs from the animated right hand by its GripR.
 var hold_style := ""
+## Radians the aim is turned past the hips (player.gd turns the hips a beat behind the aim). The
+## spine takes the twist, so the chest, head and gun stay on the aim while the legs catch up.
+var body_twist := 0.0:
+	set(v):
+		body_twist = v
+		if aim_mod:
+			aim_mod.body_twist = v
 var _held: Node3D
 var _grip_r: Node3D
 var _grip_l: Node3D
@@ -289,7 +296,7 @@ func _uses_aim_hold() -> bool:
 func _place_on_aim(sk: Skeleton3D) -> void:
 	if _held == null or not is_instance_valid(_held) or _chest < 0 or not _held.is_inside_tree():
 		return
-	_twist_torso(sk, float(HOLD_TWIST.get(hold_style, 0.0)))
+	_twist_torso(sk, float(HOLD_TWIST.get(hold_style, 0.0)) - rad_to_deg(body_twist))
 	var chest := (sk.global_transform * sk.get_bone_global_pose(_chest)).origin
 	var dir := _aim_dir
 	if dir.length_squared() < 0.01:

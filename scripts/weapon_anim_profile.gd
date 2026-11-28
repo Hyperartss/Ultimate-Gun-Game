@@ -22,6 +22,10 @@
 ##   *_group_rest  category -> {"pos", "rot", "scale", "bones": {...}}. One rest pose for
 ##             every action in that category (ADS, reload...). It is layered entry by entry
 ##             over the plain rest pose above, so only the parts that differ are stored.
+##   *_grips   "GripR"/"GripL" -> {"pos", "rot"}: moves where each hand holds the weapon (the
+##             weapon's grip markers), in every action of that view. pos is in the weapon's space.
+##   tp_hold   third-person carry style override ("" = the weapon's own hold_style):
+##             pistol | rifle | heavy | melee | throwable.
 class_name WeaponAnimProfile
 extends Resource
 
@@ -84,6 +88,13 @@ const TP_CATEGORIES := {
 @export var tp_keys: Dictionary = {}
 @export var tp_bone_rest: Dictionary = {}
 @export var tp_group_rest: Dictionary = {}
+@export var fp_grips: Dictionary = {}
+@export var tp_grips: Dictionary = {}
+## "" or one of HOLD_STYLES (see the header).
+@export var tp_hold := ""
+
+const HOLD_STYLES := ["pistol", "rifle", "heavy", "melee", "throwable"]
+const GRIPS := ["GripR", "GripL"]
 
 const RES_DIR := "res://weapons/anim/"
 const USER_DIR := "user://weapon_anims/"
@@ -134,6 +145,23 @@ func speeds(fp: bool) -> Dictionary:
 
 func keys(fp: bool) -> Dictionary:
 	return fp_keys if fp else tp_keys
+
+func grips(fp: bool) -> Dictionary:
+	return fp_grips if fp else tp_grips
+
+## Third-person carry style for a weapon: the profile's override, else the weapon's own.
+func hold_style_for(w: WeaponData) -> String:
+	return tp_hold if tp_hold in HOLD_STYLES else w.hold_style
+
+## Deep copy (Arrays / Dictionaries included), for undo snapshots and saving.
+func clone() -> WeaponAnimProfile:
+	var c := WeaponAnimProfile.new()
+	for prop in get_property_list():
+		if not (prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE) or not (prop["usage"] & PROPERTY_USAGE_STORAGE):
+			continue
+		var v = get(prop["name"])
+		c.set(prop["name"], v.duplicate(true) if v is Array or v is Dictionary else v)
+	return c
 
 func bone_rest(fp: bool) -> Dictionary:
 	return fp_bone_rest if fp else tp_bone_rest

@@ -35,6 +35,9 @@ var _hand_now := Vector3.ZERO
 ## Kept for the animation editor.
 var yaw := 0.0
 var pitch := 0.0
+## Hips lagging behind the aim (CharacterModel.body_twist): that turn is taken by the spine, not
+## the wrist.
+var body_twist := 0.0
 var bones := PackedStringArray(["Spine", "Chest", "UpperChest"])
 
 func _process_modification() -> void:
@@ -53,8 +56,15 @@ func _process_modification() -> void:
 			# Same axis for both bones, so the shares add up to exactly the full correction.
 			var a := axis.normalized()
 			var total := minf(ang, max_total)
-			want_spine = a * (total * spine_share)
-			want_hand = a * (total * (1.0 - spine_share))
+			var v := a * total
+			var up := (sk.global_transform.basis.inverse() * Vector3.UP).normalized()
+			var turn := up * v.dot(up)
+			var bend := v - turn
+			# a turn the hips haven't made yet is mostly the spine's (the whole chest turns);
+			# the up/down aim stays mostly in the wrist as before
+			var ts := lerpf(spine_share, 0.9, clampf(absf(body_twist) / 0.35, 0.0, 1.0))
+			want_spine = turn * ts + bend * spine_share
+			want_hand = turn * (1.0 - ts) + bend * (1.0 - spine_share)
 	_spine_now = _spine_now.lerp(want_spine, smoothing)
 	_hand_now = _hand_now.lerp(want_hand, smoothing)
 	var acc := _apply_spine(sk, _spine_now)
