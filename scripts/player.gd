@@ -43,6 +43,8 @@ var health := MAX_HEALTH
 var alive := true
 var level := 0
 var kills := 0
+## Server: grenade kills toward the next level (it takes world.GRENADE_KILLS_TO_PROMOTE).
+var nade_kills := 0
 var deaths := 0
 var last_hurt := -100.0
 ## Weapon level the current view/world models were built for (not always == level, see set_stats).
@@ -842,6 +844,11 @@ func fire_hitscan(extra_spread: float = 0.0) -> void:
 		var exclude: Array[RID] = [get_rid()]
 		var end := to
 		var res := _ray(origin, to, exclude)
+		if res.is_empty() or not (res["collider"] as Object).has_method("is_entity"):
+			# a near miss on someone still counts (generous hitboxes)
+			var nm: Dictionary = world.near_miss(origin, res["position"] if not res.is_empty() else to, String(name))
+			if not nm.is_empty():
+				res = {"collider": nm["e"], "position": nm["pos"]}
 		if not res.is_empty():
 			end = res["position"]
 			var c: Object = res["collider"]
@@ -866,7 +873,7 @@ func fire_hitscan(extra_spread: float = 0.0) -> void:
 	if world.has_peers():
 		_net_send(&"net_fire", [ends])
 	for tname in hits:
-		world.request_damage(String(tname), hits[tname], String(name), false, heads.has(tname))
+		world.request_damage(String(tname), w.body_hit(hits[tname], heads.has(tname)), String(name), false, heads.has(tname))
 	for pi in prop_hits:
 		world.request_prop_hit(pi, prop_hits[pi], -b.z, String(name))
 

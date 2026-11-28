@@ -264,9 +264,14 @@ func _step_generic(p: Proj, delta: float) -> bool:
 			var base: Vector3 = e.global_position
 			var cp := Vector3(base.x, clampf(next.y, base.y + 0.2, base.y + 1.7), base.z)
 			if _seg_dist(p.pos, next, cp) < radius + 0.4:
-				if _hit_entity(p, e, dmg, next):
+				if _hit_entity(p, e, w.body_hit(dmg, false), next):
 					return true
 	var hit := _ray(p.pos, next, 1 | 2 | 4, _owner_rid(p))
+	if hit.is_empty() or not (hit["collider"] as Object).has_method("is_entity"):
+		# thin shots brushing past someone still hit them (generous hitboxes)
+		var nm: Dictionary = world.near_miss(p.pos, hit["position"] if not hit.is_empty() else next, p.owner)
+		if not nm.is_empty() and not p.hit_names.has(String(nm["e"].name)):
+			hit = {"collider": nm["e"], "position": nm["pos"], "normal": Vector3.UP}
 	if hit.is_empty():
 		p.pos = next
 		if p.kind == "arrow" or KINDS[p.kind].has("stretch") or p.kind == "rocket":
@@ -279,8 +284,8 @@ func _step_generic(p: Proj, delta: float) -> bool:
 			p.pos = next
 			return false
 		var head_line: float = 0.85 if c.crouching else 1.42
-		var headshot: bool = p.kind == "arrow" and hp.y - c.global_position.y > head_line
-		return _hit_entity(p, c, dmg * (w.headshot_mult if headshot else 1.0), hp, headshot)
+		var headshot: bool = hp.y - c.global_position.y > head_line
+		return _hit_entity(p, c, w.body_hit(dmg * (w.headshot_mult if headshot else 1.0), headshot), hp, headshot)
 	if world.props and world.props.index_of(c) >= 0:
 		world.props.damage_prop(world.props.index_of(c), dmg, p.owner)
 	var n: Vector3 = hit["normal"]

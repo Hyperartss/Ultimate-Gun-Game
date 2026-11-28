@@ -17,6 +17,7 @@ damage = 120.0
 fire_rate = 0.9
 magazine = 0
 recoil = 8.0
+body_one_shot = true
 self_push = 16.0
 can_aim = false
 projectile_speed = 45.0

@@ -17,6 +17,7 @@ fire_rate = 0.8
 magazine = 4
 reload_time = 3.0
 recoil = 4.0
+body_one_shot = true
 can_aim = false
 projectile_speed = 13.0
 splash_radius = 5.0

@@ -1,12 +1,17 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1795810774
-export_presets.cfg::TextFile::-1::1795810492::0::1::::<><><>0<>0<><>::
-README.md::TextFile::-1::1795810579::0::1::::<><><>0<>0<><>::
-::res://assets/::1795809285
+::res://::1795898918
+export_presets.cfg::TextFile::-1::1795814601::0::1::::<><><>0<>0<><>::
+README.md::TextFile::-1::1795898918::0::1::::<><><>0<>0<><>::
+::res://assets/::1795897914
+::res://assets/fonts/::1795897914
+Anton-OFL.txt::TextFile::-1::1795897914::0::1::::<><><>0<>0<><>::
+Anton-Regular.ttf::FontFile::2593450303178441989::1795897914::1795899463::1::::<><><>0<>0<>43b0fbe1ddcc5bb84cbf83edc1c6220a<>res://.godot/imported/Anton-Regular.ttf-9d02eb88e1f4075ba3720c7d643c331d.fontdata::
+Roboto-OFL.txt::TextFile::-1::1795897914::0::1::::<><><>0<>0<><>::
+Roboto-Variable.ttf::FontFile::2754369977690533238::1795897914::1795899463::1::::<><><>0<>0<>ed5dd199fb31d5702a3de6dff5f04138<>res://.godot/imported/Roboto-Variable.ttf-fb11e75e636ac9f43ae48e23bde6347e.fontdata::
 ::res://assets/items/::1795809288
 ::res://assets/items/Medkit/::1749247812
 README.txt::TextFile::-1::1749247603::0::1::::<><><>0<>0<><>::
-::res://assets/items/Medkit/Medkit/::1749247787
+::res://assets/items/Medkit/Medkit/::1795810778
 medkit_strap.png::CompressedTexture2D::4856132809142296257::1749247787::1795810778::1::::<><><>0<>0<>7299cede4299eef6d30eaa4bcfddfa68<>res://.godot/imported/medkit_strap.png-fdb9fcafbc3486e519150093cac3bec7.s3tc.ctex::
 medkit_top.png::CompressedTexture2D::4485840533446275521::1749247787::1795810778::1::::<><><>0<>0<>c83ed0ea872ea4d00cfe7c0eb3340da0<>res://.godot/imported/medkit_top.png-5229a9069d4f7d86f7bd3f0f16724702.s3tc.ctex::
 w_medkit.dae::PackedScene::2134244295615481210::1749247787::1795810777::1::::<><><>0<>0<>a063f5148167a3676fefbfd71ec97080<>res://.godot/imported/w_medkit.dae-7584ea1225fc34efec34a786be5016a9.scn::uid://b458ex0w1bb18::::res://assets/items/Medkit/Medkit/medkit_top.png<>uid://cbgl2el0l0txp::::res://assets/items/Medkit/Medkit/medkit_strap.png
@@ -178,7 +183,7 @@ tp_smg.glb::PackedScene::5126611652621347094::1795123373::1795123710::1::::<><><
 ::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/::1773090903
 ::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/::1773090912
 ::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/m4a/::1660500372
-::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/mp3/::1660429783
+::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/mp3/::1795810775
 JDSherbert - Ambiences Music Pack - Bloodrat Sewers.mp3::AudioStreamMP3::3602814346239941361::1660245245::1795810775::1::::<><><>0<>0<>77f3c6a34dd3f073602794d514c64116<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Bloodrat Sewers.mp3-65555613ed4d25cb5e073cc3ede47b68.mp3str::
 JDSherbert - Ambiences Music Pack - Cosmic Star.mp3::AudioStreamMP3::3734113965263261157::1660398620::1795810775::1::::<><><>0<>0<>598e76139a79961a7ba76790f135a170<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Cosmic Star.mp3-d7d46bd778e59b685a16440a217f8bc6.mp3str::
 JDSherbert - Ambiences Music Pack - Dark Dark Woods.mp3::AudioStreamMP3::2972043076797930739::1660242372::1795810775::1::::<><><>0<>0<>19db39b0261a359f70e84edae0b7f58b<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Dark Dark Woods.mp3-0e0392005e15e6c39d9cfc5f4fe02510.mp3str::
@@ -189,7 +194,7 @@ JDSherbert - Ambiences Music Pack - Swamp of Digeridoos.mp3::AudioStreamMP3::986
 JDSherbert - Ambiences Music Pack - The Blackpenny Pub.mp3::AudioStreamMP3::8523911401784730459::1660250123::1795810775::1::::<><><>0<>0<>7a8320776b8d67d6cb58fad70e5babe4<>res://.godot/imported/JDSherbert - Ambiences Music Pack - The Blackpenny Pub.mp3-e5421667372e540c5917d9d8a34a3953.mp3str::
 JDSherbert - Ambiences Music Pack - Tiger Temple Trial.mp3::AudioStreamMP3::7241806354445414367::1660420502::1795810775::1::::<><><>0<>0<>b2f3b5b69423f12e8fc76dc90da21e08<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Tiger Temple Trial.mp3-1882a584366a9d1d59b6a4e4809c11bf.mp3str::
 JDSherbert - Ambiences Music Pack - Underwater City.mp3::AudioStreamMP3::1206442790761636207::1660333112::1795810775::1::::<><><>0<>0<>6a803fb6ef0b08060efd0e3730417e62<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Underwater City.mp3-8711dda1711326d2df1aa31ef056ae3c.mp3str::
-::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/ogg/::1660429800
+::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/ogg/::1795810775
 JDSherbert - Ambiences Music Pack - Bloodrat Sewers.ogg::AudioStreamOggVorbis::3713924420396415854::1660245273::1795810775::1::::<><><>0<>0<>9691716317b422e18add73f8211751df<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Bloodrat Sewers.ogg-ac72476d3b3cd9ab3e25c31ce2c7cd90.oggvorbisstr::
 JDSherbert - Ambiences Music Pack - Cosmic Star.ogg::AudioStreamOggVorbis::5506265150064563623::1660398652::1795810775::1::::<><><>0<>0<>ebbef18239e05afcd9aab5c44ea95a27<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Cosmic Star.ogg-81f380e5d8ad2db0392ad76e5e233d71.oggvorbisstr::
 JDSherbert - Ambiences Music Pack - Dark Dark Woods.ogg::AudioStreamOggVorbis::8934972035935575699::1660242413::1795810775::1::::<><><>0<>0<>d3cd84658e8e3cb0df718b82bf12f3db<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Dark Dark Woods.ogg-4f58810c6ed5c73088ca0de69732b3f3.oggvorbisstr::
@@ -200,7 +205,7 @@ JDSherbert - Ambiences Music Pack - Swamp of Digeridoos.ogg::AudioStreamOggVorbi
 JDSherbert - Ambiences Music Pack - The Blackpenny Pub.ogg::AudioStreamOggVorbis::4783957097208959275::1660250267::1795810775::1::::<><><>0<>0<>68eaeb6a2b6678898034b23f9ac05efb<>res://.godot/imported/JDSherbert - Ambiences Music Pack - The Blackpenny Pub.ogg-936e827443c24ea9359302db94685a67.oggvorbisstr::
 JDSherbert - Ambiences Music Pack - Tiger Temple Trial.ogg::AudioStreamOggVorbis::6204272971359600241::1660420534::1795810775::1::::<><><>0<>0<>225b881aa4af8f4364ce33b4658ab7d0<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Tiger Temple Trial.ogg-581ac153033c6c4096891f576cbe9d6e.oggvorbisstr::
 JDSherbert - Ambiences Music Pack - Underwater City.ogg::AudioStreamOggVorbis::8473070451890996968::1660333134::1795810775::1::::<><><>0<>0<>6f280b2e5bb0ee68194984c53d97d7e5<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Underwater City.ogg-472be800d1c16f322a8d17cc5766bcd1.oggvorbisstr::
-::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/wav/::1660429694
+::res://audio/ambiences/JDSherbert - Ambiences Music Pack [FREE]/Stereo/wav/::1795810776
 JDSherbert - Ambiences Music Pack - Bloodrat Sewers.wav::AudioStreamWAV::1311671472834811617::1660245223::1795810776::1::::<><><>0<>0<>49edbc26a908af6f2bb3683b9a0aaeec<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Bloodrat Sewers.wav-2a434bc35c88419487cab0f7ba252cfb.sample::
 JDSherbert - Ambiences Music Pack - Cosmic Star.wav::AudioStreamWAV::1529696056918958943::1660398594::1795810776::1::::<><><>0<>0<>67e7b363dd0a105157a56bca8b194e01<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Cosmic Star.wav-9ef831d9532b0eca8bf7aca0a54d47c4.sample::
 JDSherbert - Ambiences Music Pack - Dark Dark Woods.wav::AudioStreamWAV::8366393774059426348::1660242324::1795810776::1::::<><><>0<>0<>e940f4c292f588763e285cd4494046a2<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Dark Dark Woods.wav-8300ba36fa5fadadd803aa827f8ebfad.sample::
@@ -211,7 +216,7 @@ JDSherbert - Ambiences Music Pack - Swamp of Digeridoos.wav::AudioStreamWAV::666
 JDSherbert - Ambiences Music Pack - The Blackpenny Pub.wav::AudioStreamWAV::492812553526816684::1660250088::1795810776::1::::<><><>0<>0<>161cc845ab2d62133a3f9bd56501193c<>res://.godot/imported/JDSherbert - Ambiences Music Pack - The Blackpenny Pub.wav-14493c7b3b4e14ff96dd2d3a3d496c09.sample::
 JDSherbert - Ambiences Music Pack - Tiger Temple Trial.wav::AudioStreamWAV::8680673852026975051::1660420456::1795810776::1::::<><><>0<>0<>8386f59fcf7b41103a05cc7ddc9ffb76<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Tiger Temple Trial.wav-d0c15c3730a62cb3bbbc9ef6b7b50bd4.sample::
 JDSherbert - Ambiences Music Pack - Underwater City.wav::AudioStreamWAV::2974558699709754193::1660333093::1795810776::1::::<><><>0<>0<>cb084e2d7160e32a5395d3dfc7288840<>res://.godot/imported/JDSherbert - Ambiences Music Pack - Underwater City.wav-7356450f23bc4f724349db86313f4534.sample::
-::res://audio/game/::1795810490
+::res://audio/game/::1795810775
 bolt.ogg::AudioStreamOggVorbis::2939553000324852704::1795810438::1795810775::1::::<><><>0<>0<>4fe5d5aed024195742eab5c2874c26ab<>res://.godot/imported/bolt.ogg-7b32b3bc8a8740fcb88c6303cdf91b9c.oggvorbisstr::
 boom.ogg::AudioStreamOggVorbis::8645916103402564561::1795810438::1795810775::1::::<><><>0<>0<>6dcd0ee9953678b66354e1f5c42e68ae<>res://.godot/imported/boom.ogg-d5cad7c34fddb7745cc62e4ca6618eba.oggvorbisstr::
 charging_handle.ogg::AudioStreamOggVorbis::5712247440369661561::1795810438::1795810775::1::::<><><>0<>0<>7d0da37cc2f05ddd31cc7c79e19ec625<>res://.godot/imported/charging_handle.ogg-75dbc7f3829fca84fb316cbe37098614.oggvorbisstr::
@@ -265,7 +270,7 @@ ui_hover.ogg::AudioStreamOggVorbis::6014205733289533436::1795810449::1795810775:
 ui_open.ogg::AudioStreamOggVorbis::1201324906881327639::1795810489::1795810775::1::::<><><>0<>0<>8082a6b49fb6961e759321a43affdf96<>res://.godot/imported/ui_open.ogg-3a23d6687d5455f8d2a5593af134436c.oggvorbisstr::
 ui_select.ogg::AudioStreamOggVorbis::8207606512990694570::1795810490::1795810775::1::::<><><>0<>0<>0b966aa0195a7dfc99f4388b788e3268<>res://.godot/imported/ui_select.ogg-89298776cf032d94524be1c6cc51611d.oggvorbisstr::
 ui_swipe.ogg::AudioStreamOggVorbis::1968769684823855808::1795810490::1795810775::1::::<><><>0<>0<>b791006b63303f4b1e1d150a2487c996<>res://.godot/imported/ui_swipe.ogg-0e5625e4546b6d53326c5f1b36e200e6.oggvorbisstr::
-::res://audio/music/::1795810492
+::res://audio/music/::1795810775
 desert.ogg::AudioStreamOggVorbis::4486790074399008238::1795810490::1795810775::1::::<><><>0<>0<>424eb50feda532162d4d4188b3b89eda<>res://.godot/imported/desert.ogg-160e66914e69e278417346a79920d95f.oggvorbisstr::
 frost.ogg::AudioStreamOggVorbis::2660471026539014050::1795810491::1795810775::1::::<><><>0<>0<>fb68fb8cb516ff1df6c9dfcaa156b8c6<>res://.godot/imported/frost.ogg-5acdc1177ac604f70aaf2611151fd419.oggvorbisstr::
 menu.ogg::AudioStreamOggVorbis::2409502654356458258::1795810491::1795810775::1::::<><><>0<>0<>9c06119ee61cabfe4975070e0df6349f<>res://.godot/imported/menu.ogg-3f647d0ec8e91aee4173ec11fb489bf3.oggvorbisstr::
@@ -275,7 +280,7 @@ woods.ogg::AudioStreamOggVorbis::6378634079461639186::1795810492::1795810775::1:
 ::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/::1731724481
 ::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/::1731724453
 ::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/m4a/::1759265470
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/mp3/::1759265539
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/mp3/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).mp3::AudioStreamMP3::7375663016620093583::1759101699::1795810775::1::::<><><>0<>0<>c47a1ee3597f224ebd59fa41bfbb98cd<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).mp3-2e4579e5a2167d7d3a4a697d3223a8d2.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).mp3::AudioStreamMP3::8693603294883303716::1759101850::1795810775::1::::<><><>0<>0<>45b0ea52137c9ae531791018c699f6c3<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).mp3-3e75d24a0e78970f7e557fe7adbe4528.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).mp3::AudioStreamMP3::9056265183542263846::1755039086::1795810775::1::::<><><>0<>0<>c0a276d8bc03e202e6ace521d8c3cae3<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).mp3-0b77c8b8c17bb322103420e7c2dc19f9.mp3str::
@@ -308,7 +313,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 1).mp3::AudioStreamMP3:
 JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).mp3::AudioStreamMP3::5600153387439912858::1759099827::1795810775::1::::<><><>0<>0<>ebbf6f1dea38e678939a260127427ae5<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).mp3-c1fc69a36ab003e87446707868795a39.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).mp3::AudioStreamMP3::2528296942526336596::1753820091::1795810775::1::::<><><>0<>0<>1bde5f797bee6274c2754387cf522205<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).mp3-12fb6640ff89d3680b416727351030d4.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).mp3::AudioStreamMP3::7967310784371019568::1753826020::1795810775::1::::<><><>0<>0<>48df71ff42afebe179ef36fbcbfd3c00<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).mp3-d0f2490ad86a3f6671caca835414718d.mp3str::
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/ogg/::1759265701
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/ogg/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).ogg::AudioStreamOggVorbis::724425611177961227::1759101699::1795810775::1::::<><><>0<>0<>35042c260b344eed0934f800bd0c1829<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).ogg-16fac361f552c49d10d8b74ec3d38371.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).ogg::AudioStreamOggVorbis::6934608617324192983::1759101850::1795810775::1::::<><><>0<>0<>de3c93b02dec350e032248fb596a4980<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).ogg-df15f8e095a5b18f25fbccc03d465afa.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg::AudioStreamOggVorbis::4650122911240855814::1755039086::1795810775::1::::<><><>0<>0<>ab8eadf34e41a9401c4caa6f78c033be<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg-7d92b570688c88ddd8938c6c56a89a68.oggvorbisstr::
@@ -341,7 +346,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 1).ogg::AudioStreamOggV
 JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).ogg::AudioStreamOggVorbis::4249436465893100::1759099827::1795810775::1::::<><><>0<>0<>df68c40642539e37ecbefcf19a9ea105<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).ogg-c283e3ed0647dca6a3efc4ec2acb4579.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).ogg::AudioStreamOggVorbis::8879385000673847142::1753820091::1795810775::1::::<><><>0<>0<>fd6e5666c629b0e81ec2eb93244182ab<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).ogg-88c5d4b27f5bc03f6afa6f0f6ba5851e.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).ogg::AudioStreamOggVorbis::1171140768619648160::1753826020::1795810775::1::::<><><>0<>0<>7b29880f53f3639ea68659e0f79b595d<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).ogg-a605d43edb9fdcbce2af9f38961b8ccc.oggvorbisstr::
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/wav (HD)/::1759265795
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/wav (HD)/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav::AudioStreamWAV::7940044392030920380::1759101699::1795810775::1::::<><><>0<>0<>f73923f285947e363ff8a0c03d200f50<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav-f1204a20ce6201faf86700da5da7a746.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav::AudioStreamWAV::8658920777262597153::1759101851::1795810775::1::::<><><>0<>0<>96bca17f8e0c20a0995eade0987c3ef8<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav-89f09cec387359d2b2a96518edff67e3.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav::AudioStreamWAV::2748831192727225787::1755039086::1795810775::1::::<><><>0<>0<>401426ee0b4412dc090230c08748d0b4<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav-36af07318ce0e20b33d8305f47e36f88.sample::
@@ -374,7 +379,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 1).wav::AudioStreamWAV:
 JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).wav::AudioStreamWAV::7241771224242882789::1759099827::1795810775::1::::<><><>0<>0<>31373b93abd9b5fe9eefabd8740e70af<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).wav-addbf9d9b64d090d114673eda5e87567.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).wav::AudioStreamWAV::7121978066095552053::1753820092::1795810775::1::::<><><>0<>0<>a7721bbd96e84ca38c1056ddb2f3b6b7<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).wav-60ccd4482ffdda24dcc1d27a2a7aa570.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav::AudioStreamWAV::597618094007540324::1753826021::1795810775::1::::<><><>0<>0<>c56ebd82860d1d91776b627550734f94<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav-464cc5fa36fe1bd16f08cfe45b3b1b4d.sample::
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/wav (SD)/::1759265866
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Mono/wav (SD)/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav::AudioStreamWAV::251975596613898837::1779677199::1795810775::1::::<><><>0<>0<>1bb44e64a2bfc730e37522a62d481369<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav-8614ce774220b184ff4b0b675fda11c7.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav::AudioStreamWAV::1161029852007476610::1779677199::1795810775::1::::<><><>0<>0<>7d2c714ecfba00ee4b476d30a3ba3e87<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav-c010bd4624d5dca431feaa343fd2a42c.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav::AudioStreamWAV::4431210412379536669::1779677199::1795810775::1::::<><><>0<>0<>f0d037b3b25fd1ce272a61421ebc976a<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav-ba73cedda5792c30c71b5d3a92769060.sample::
@@ -409,7 +414,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).wav::AudioStreamWAV::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav::AudioStreamWAV::2478370561205552853::1779677201::1795810775::1::::<><><>0<>0<>be62e9f9bcc89d52bc6fae0a58e05040<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav-3954613ea15de62a0e58e9640cdab3f7.sample::
 ::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/::1731724453
 ::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/m4a/::1759265021
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/mp3/::1759265090
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/mp3/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).mp3::AudioStreamMP3::8547908143253406961::1759101716::1795810775::1::::<><><>0<>0<>585295dbff1aae93f408ef218536c8e7<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).mp3-05376745697fa2f43af9b9d3868e0e53.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).mp3::AudioStreamMP3::8842164545568154386::1759101868::1795810775::1::::<><><>0<>0<>fea05992dee860b6d7c192314e0da7a7<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).mp3-a25aff7dddd14c0ecf74b4b736660747.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).mp3::AudioStreamMP3::8556904128627446403::1755039147::1795810775::1::::<><><>0<>0<>d3f33b1ce48355193892ebec5e41e9a7<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).mp3-63cdb100ad5d4fdb723747bbd221180b.mp3str::
@@ -442,7 +447,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 1).mp3::AudioStreamMP3:
 JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).mp3::AudioStreamMP3::197611353773065213::1759099850::1795810775::1::::<><><>0<>0<>c635032c5cec79e6e8fdf53da336bed1<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).mp3-d0869de4e7e0b9782982fe448ca62985.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).mp3::AudioStreamMP3::3912183012736331677::1753820119::1795810775::1::::<><><>0<>0<>b2bcfbbe56c1a8594277abbf62303be1<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).mp3-fbe5d3934e51e42a2d75bdd80f8a6ba7.mp3str::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).mp3::AudioStreamMP3::7634679520937422277::1753826045::1795810775::1::::<><><>0<>0<>41a163710d864dee847fb5a8b1cfc981<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).mp3-07b78933f2dd861642cb6312cbcb951e.mp3str::
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/ogg/::1759265178
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/ogg/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).ogg::AudioStreamOggVorbis::5305739782125799204::1759101716::1795810775::1::::<><><>0<>0<>3302ac1ad409e613c72c76819082b895<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).ogg-9d6e1981f6e2eb04755e0fa8f9d9a97c.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).ogg::AudioStreamOggVorbis::5487835741367984095::1759101868::1795810775::1::::<><><>0<>0<>a6865a17b74515bc1290736a68ea4999<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).ogg-6dd6e15e9be13816cb4e7acc8442e249.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg::AudioStreamOggVorbis::3761656454613437080::1755039147::1795810775::1::::<><><>0<>0<>0db2e3f28e70293d6a0c613b72edf20d<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).ogg-f054d6edfbd2beed827dc4ddbe0399c8.oggvorbisstr::
@@ -475,7 +480,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 1).ogg::AudioStreamOggV
 JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).ogg::AudioStreamOggVorbis::2980824025230485215::1759099850::1795810775::1::::<><><>0<>0<>ea5ffdca3cd6d7e14cc96bf535e9fa67<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).ogg-cca20f222de4ca2680b3923cacf47d5e.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).ogg::AudioStreamOggVorbis::7048870260748362438::1753820119::1795810775::1::::<><><>0<>0<>16ed98e0c678cdce8eaa61f25a9459a0<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).ogg-078502b56a4301e137bce383701ec8bc.oggvorbisstr::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).ogg::AudioStreamOggVorbis::279355135408849880::1753826045::1795810775::1::::<><><>0<>0<>4ba6de96de9055323985c87b46abc044<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).ogg-35e1bedfbfed6a3692b2cd0c75a8ded3.oggvorbisstr::
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/wav (HD)/::1759265272
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/wav (HD)/::1795810775
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav::AudioStreamWAV::4793428785977764673::1759101716::1795810775::1::::<><><>0<>0<>d18c0ef17434ba9c60a0fb1bdbffd8f5<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav-b8b3163b657406374ce1996c0e7aea6b.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav::AudioStreamWAV::8235445141135624671::1759101868::1795810775::1::::<><><>0<>0<>097ff789181fe992b7973d29255800cb<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav-4e141698e4031406a14d106b66f7ce2d.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav::AudioStreamWAV::8951941699663361177::1755039147::1795810775::1::::<><><>0<>0<>8d28ffd2752ce990d06367669187382c<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav-9b1d1287fd65d33ab6b40e7b6423b9a4.sample::
@@ -508,7 +513,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 1).wav::AudioStreamWAV:
 JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).wav::AudioStreamWAV::2643348297013203377::1759099850::1795810775::1::::<><><>0<>0<>8b622c9d11593a61b50ac8e7ab5f02fc<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Water - 2).wav-b92b60bdc5cc87dda376cacc86ada1f1.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).wav::AudioStreamWAV::7083805100261177961::1753820120::1795810775::1::::<><><>0<>0<>b4ef9c1529180845826e68bef316ba17<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 1).wav-35a5aa96f397596dd89c4e24e01e2f65.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav::AudioStreamWAV::6825450132891480665::1753826045::1795810775::1::::<><><>0<>0<>785ac7490210cea40e40b989a7d3956b<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav-7aee116d3771bb13be05bf5b0d9f677d.sample::
-::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/wav (SD)/::1759265373
+::res://audio/people/JDSherbert - Footstep Foley SFX Pack (FREE)/Stereo/wav (SD)/::1795810776
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav::AudioStreamWAV::1558029862351018631::1779677084::1795810775::1::::<><><>0<>0<>7c474c0af7bcf4242c6c245e70e0761b<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 1).wav-861298d8c49758326076af3bf1fe5695.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav::AudioStreamWAV::9207306479147921520::1779677084::1795810776::1::::<><><>0<>0<>67424a81f10652cb8559fc17319f44f6<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Broken Glass - 2).wav-9d746ae2d9a3e4be3cf584508ce3774d.sample::
 JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav::AudioStreamWAV::9200433686978149265::1779677084::1795810776::1::::<><><>0<>0<>5babf0f523d0aacb41ceb945acf27983<>res://.godot/imported/JDSherbert - Footstep Foley SFX Pack - Footstep (Concrete - 1).wav-c3eeff11b1606ba9aecddfd89ac96bbd.sample::
@@ -545,7 +550,7 @@ JDSherbert - Footstep Foley SFX Pack - Footstep (Wood - 2).wav::AudioStreamWAV::
 ::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/::1696801192
 ::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/::1697419581
 ::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/m4a/::1697419627
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/mp3/::1697419676
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/mp3/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.mp3::AudioStreamMP3::1292661003787259409::1697406034::1795810775::1::::<><><>0<>0<>0ac7107cf0bdcadd0ac44163a9087900<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.mp3-1b7f674e1bd0b617a5f0880d080c5324.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.mp3::AudioStreamMP3::551156220780967939::1697406164::1795810775::1::::<><><>0<>0<>c0c0ded8d340387820d7ee7cb2f7472e<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.mp3-5fae52fe7c25a359e9b6a3da4d643ae3.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.mp3::AudioStreamMP3::1809840200755906515::1697406977::1795810775::1::::<><><>0<>0<>0d48a523445b1aa069729b81967b76b2<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.mp3-9ba2ea91b961ad21d61e9ebb9038ef19.mp3str::
@@ -560,7 +565,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 1.mp3::AudioStreamMP3::523593419347
 JDSherbert - Ultimate UI SFX Pack - Select - 2.mp3::AudioStreamMP3::5100680728124330664::1697413817::1795810775::1::::<><><>0<>0<>bf8515680694b8372ed8cf46a297233e<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Select - 2.mp3-15e01b7cbcad0c10ddaf9793369514d3.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.mp3::AudioStreamMP3::3355283785071117890::1697414999::1795810775::1::::<><><>0<>0<>7d48469bd21cd144bb9b1c7ea7b0fbc4<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.mp3-4cdda6feaf4da90a40a6cfe9cb52e9c5.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.mp3::AudioStreamMP3::176007856312679738::1697415083::1795810775::1::::<><><>0<>0<>d97e430b09e7feb4f5cde2c49b64e05e<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.mp3-e6ad55d942fa6ba2507aa0156548e72d.mp3str::
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/ogg/::1697419730
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/ogg/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.ogg::AudioStreamOggVorbis::7215400705244406741::1697406034::1795810775::1::::<><><>0<>0<>db8b915cfcbb4adc3343154c747a29ce<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.ogg-eedb80a4d09620ddcbcfb608da0488af.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.ogg::AudioStreamOggVorbis::7058794020011723752::1697406164::1795810775::1::::<><><>0<>0<>2e83044da8be1f836d5443116feccb53<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.ogg-5803b90f803cf47f0edd92819d00e4ef.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.ogg::AudioStreamOggVorbis::5243980684813871845::1697406977::1795810775::1::::<><><>0<>0<>6604d82bee688c01ff9009acb03e7dff<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.ogg-8fd2059598e86095f86b00d01024c21e.oggvorbisstr::
@@ -575,7 +580,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 1.ogg::AudioStreamOggVorbis::289586
 JDSherbert - Ultimate UI SFX Pack - Select - 2.ogg::AudioStreamOggVorbis::3222332376362182042::1697413817::1795810775::1::::<><><>0<>0<>7efb03340030929a2c48e491c0fc01b9<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Select - 2.ogg-def34804c7e8149331912e7bd65348b3.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.ogg::AudioStreamOggVorbis::3480842949706807528::1697414999::1795810775::1::::<><><>0<>0<>7870f705482d2eae0815120f32c433c0<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.ogg-91ac0de6bf5cbfecc84097e6bede8252.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.ogg::AudioStreamOggVorbis::6870614801926535832::1697415083::1795810775::1::::<><><>0<>0<>73056df5f6600a10c81479467f511738<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.ogg-7a7dd7eb10a0d9384c1a3e1a8eed8c12.oggvorbisstr::
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/wav (HD)/::1697419788
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/wav (HD)/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav::AudioStreamWAV::237620001102532014::1697406034::1795810775::1::::<><><>0<>0<>687dfab9ed3852b4312ecac602d0104c<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav-e46806d7be88a525c95ec08f539e2e1c.sample::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav::AudioStreamWAV::8992402542207219436::1697406165::1795810775::1::::<><><>0<>0<>d4f1125a2b0d2d00f188537891091601<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav-41ebeb83ac30b37bf92ddcdab9f19e60.sample::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav::AudioStreamWAV::7222958240747946279::1697406978::1795810775::1::::<><><>0<>0<>040c27b39e2f110eb8e7e24f58d10b85<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav-9a6c83a1cca5c322a214a2b772866471.sample::
@@ -590,7 +595,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 1.wav::AudioStreamWAV::840793614693
 JDSherbert - Ultimate UI SFX Pack - Select - 2.wav::AudioStreamWAV::282099071888876284::1697413817::1795810775::1::::<><><>0<>0<>5af0d078c2ce49b10d835e24fc3c5fc3<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Select - 2.wav-edb90aa44c42ceaae50b1aa45e9ea03c.sample::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav::AudioStreamWAV::13193798091952477::1697415000::1795810775::1::::<><><>0<>0<>e413dc09e34a97d0c6ea2182f754b115<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav-e54eeec591995a0dfe39381d717641cc.sample::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav::AudioStreamWAV::2176527549913329020::1697415083::1795810775::1::::<><><>0<>0<>87755c37a2e4f58ff240db5d52f07173<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav-77c5b94e43765f1f818e22c0a436918a.sample::
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/wav (SD)/::1697425266
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Mono/wav (SD)/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav::AudioStreamWAV::8471076238524850433::1779657908::1795810775::1::::<><><>0<>0<>4c238551a7adc050d25e58c1c4122322<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav-28ec428403f4f6ff9796a1030588d54b.sample::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav::AudioStreamWAV::4438666468188137799::1779657908::1795810775::1::::<><><>0<>0<>896e8477fe636ff36a2d16b416257c3e<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav-51392cfd5bdfe11622af6709a07990ea.sample::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav::AudioStreamWAV::2295594407059568910::1779657909::1795810775::1::::<><><>0<>0<>66f4820a80372ca71021be1aa3f7b0f8<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav-76a525317fcb08cb3d60690cd831123b.sample::
@@ -607,7 +612,7 @@ JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav::AudioStreamWAV::3662369583246
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav::AudioStreamWAV::8386340679446218971::1779657909::1795810775::1::::<><><>0<>0<>8f91f181fa3d4026515f9b9fef50332b<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav-18f03be9726d3f36196f9d33f430cede.sample::
 ::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/::1697419582
 ::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/m4a/::1697419832
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/mp3/::1697496239
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/mp3/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.mp3::AudioStreamMP3::6440381427904315767::1697402717::1795810775::1::::<><><>0<>0<>35b04173e8e00f331226c3e07178188b<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.mp3-61621ab9aff2920a086dee03acfa9650.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.mp3::AudioStreamMP3::4984891724068404405::1697402808::1795810775::1::::<><><>0<>0<>a4ba08095645eb42bd0a5672cbd574f4<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.mp3-a8fe83e75723c198a64cef8de4415a7b.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.mp3::AudioStreamMP3::8183841620313296807::1697407004::1795810775::1::::<><><>0<>0<>efac1431c125593eb6859d158ba84bd0<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.mp3-734805a0473da1868ece81aa08dedd2c.mp3str::
@@ -622,7 +627,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 1.mp3::AudioStreamMP3::583148104712
 JDSherbert - Ultimate UI SFX Pack - Select - 2.mp3::AudioStreamMP3::5850806410853682984::1697413840::1795810775::1::::<><><>0<>0<>aa4b79c7f793ff3fce0ccdbf96fa63e3<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Select - 2.mp3-c9c822f77a3fc469cc709a17f7e3815c.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.mp3::AudioStreamMP3::8852796517460741539::1697415024::1795810775::1::::<><><>0<>0<>9709c35902992c6e5f31308c7dbdacf9<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.mp3-b6f3ba6dcf67d78641c98ed1dbfbdaf8.mp3str::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.mp3::AudioStreamMP3::8487700777973962497::1697415097::1795810775::1::::<><><>0<>0<>2be46fed4dd41204c34eae1068ff8170<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.mp3-21ccfdcb4dc4af25b7ffe8899f5e5470.mp3str::
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/ogg/::1697496276
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/ogg/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.ogg::AudioStreamOggVorbis::5863189522291553961::1697402717::1795810775::1::::<><><>0<>0<>34af68123735d1a7662f9b5205b5ba15<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.ogg-0303719a30269babd106a741735931e5.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.ogg::AudioStreamOggVorbis::6063309253578473301::1697402808::1795810775::1::::<><><>0<>0<>5d9a1726878709c62bc7b847f57cc682<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.ogg-421221360bb5c14c2481fb833723da39.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.ogg::AudioStreamOggVorbis::8057410339438073283::1697407004::1795810775::1::::<><><>0<>0<>97828714375283c5dbdb11be97dbb95d<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.ogg-661a29e6d825ba2f9f261f2c0b02647b.oggvorbisstr::
@@ -637,7 +642,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 1.ogg::AudioStreamOggVorbis::274372
 JDSherbert - Ultimate UI SFX Pack - Select - 2.ogg::AudioStreamOggVorbis::5171821221100236079::1697413840::1795810775::1::::<><><>0<>0<>4046b6dbb6683263a6004ae03f072de7<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Select - 2.ogg-ea742b93ef0a6d285b3cff511804bece.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.ogg::AudioStreamOggVorbis::1477036174230794390::1697415024::1795810775::1::::<><><>0<>0<>b23f58b7112bd0a316e73144c26d4dc2<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.ogg-5f5eeb3373c22250cb4e803a5872d1d4.oggvorbisstr::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.ogg::AudioStreamOggVorbis::7330458934090485616::1697415097::1795810775::1::::<><><>0<>0<>8c33524be7caf60e23a288d0b76ba69a<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.ogg-5cae15e1c3bf9386352cd2b311dea06e.oggvorbisstr::
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/wav (HD)/::1697496136
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/wav (HD)/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav::AudioStreamWAV::5225140629087463958::1697402718::1795810775::1::::<><><>0<>0<>f45b3ad6fe7c1cc39824ce4420e64b45<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav-0d6182506a4f6c00a862f20d4080700d.sample::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav::AudioStreamWAV::8470282468965813424::1697402808::1795810775::1::::<><><>0<>0<>953eea96e3a811c63f9322b1f4d1ae9d<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav-ebf17c0dffd5d8c689bc45f30097ff20.sample::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav::AudioStreamWAV::3221786542292284495::1697407005::1795810775::1::::<><><>0<>0<>69307722ec664e9321d0363071168427<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav-fcc390f67544d9aa7032c5c2e9d8587d.sample::
@@ -652,7 +657,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 1.wav::AudioStreamWAV::505023286235
 JDSherbert - Ultimate UI SFX Pack - Select - 2.wav::AudioStreamWAV::8858278793743287307::1697413841::1795810775::1::::<><><>0<>0<>7dd8cf512709eac12612c66edba86911<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Select - 2.wav-70199922bf2f4318d9d4594e7c013037.sample::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav::AudioStreamWAV::3312192376076048705::1697415025::1795810775::1::::<><><>0<>0<>7d633e7475c7f93cb792534f296e9ad5<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav-bfec7ce247ab49cc355a2502ab3f09c8.sample::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav::AudioStreamWAV::4804826803420059116::1697415097::1795810775::1::::<><><>0<>0<>a9645b04e3eae50c7b1702c8f8ecb72e<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav-dd98b602fc6e594854d04bba898dcd5b.sample::
-::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/wav (SD)/::1697425363
+::res://audio/ui/JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/wav (SD)/::1795810775
 JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav::AudioStreamWAV::2988437059528985225::1779657820::1795810775::1::::<><><>0<>0<>0a3ef155b5dffbf124d5812be5c9daab<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.wav-78ab86eac01ff9957c05770c59cc8cb4.sample::
 JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav::AudioStreamWAV::2571607375746887624::1779657820::1795810775::1::::<><><>0<>0<>af90568dc4b5f7f24851756a54fa74a3<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cancel - 2.wav-312da957b926d8eb8f9fdd36c70a521b.sample::
 JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav::AudioStreamWAV::4933884488780236233::1779657820::1795810775::1::::<><><>0<>0<>227845fbdb2ad407133ac00387437120<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Cursor - 1.wav-2ebf8f1d4ec6a91583f88dd76db18e24.sample::
@@ -668,7 +673,7 @@ JDSherbert - Ultimate UI SFX Pack - Select - 2.wav::AudioStreamWAV::604833737295
 JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav::AudioStreamWAV::5545708500085947788::1779657821::1795810775::1::::<><><>0<>0<>7b10252292b78243e4788090e95922b4<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 1.wav-78ce4e8330a235b9e0418c6ec353fedb.sample::
 JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav::AudioStreamWAV::6869126209780917712::1779657821::1795810775::1::::<><><>0<>0<>7175b21b3b3e13e7e6cdf9410aa88615<>res://.godot/imported/JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav-fa15deb9c9f30789eab9fe582c16fa35.sample::
 ::res://audio/weapons/::1795807849
-::res://audio/weapons/Sci-Fi Weapons & Impacts –  Sound Effects Pack FREE/::1774871021
+::res://audio/weapons/Sci-Fi Weapons & Impacts –  Sound Effects Pack FREE/::1795810775
 01_Energy_Burst.wav.wav::AudioStreamWAV::7211356096876451142::1774477027::1795810775::1::::<><><>0<>0<>10645ad83cf755bf93ff121bde2980d8<>res://.godot/imported/01_Energy_Burst.wav.wav-4221795bcd1fc30fc54bd0a046d07140.sample::
 02_Energy_Hit.wav.wav::AudioStreamWAV::3620333791038585315::1774870890::1795810775::1::::<><><>0<>0<>3188aeea614802e9a3781829956b37f4<>res://.godot/imported/02_Energy_Hit.wav.wav-92e3b0d577a22f1e9765c87fb179050d.sample::
 03_Energy_Hit.wav.wav::AudioStreamWAV::5956012870066424762::1774464202::1795810775::1::::<><><>0<>0<>4f0bb8d3548d53a781fd106fb30f0458<>res://.godot/imported/03_Energy_Hit.wav.wav-87d2d7bef826e7a03c0b2e18d851f208.sample::
@@ -682,78 +687,78 @@ JDSherbert - Ultimate UI SFX Pack - Swipe - 2.wav::AudioStreamWAV::6869126209780
 ::res://audio/weapons/Snake's Authentic Gun Sounds/::1795807848
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/::1653802176
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/5.56/::1653805970
-::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/5.56/MP3/::1653805968
+::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/5.56/MP3/::1795810775
 556 Burst MP3.mp3::AudioStreamMP3::1869050250635321475::1653803668::1795810775::1::::<><><>0<>0<>019e7af0ba0d064a795626ca80b03212<>res://.godot/imported/556 Burst MP3.mp3-86745ee70e7fc877f6ad0c69165d124f.mp3str::
 556 Double Tap MP3.mp3::AudioStreamMP3::6876341345444821782::1653803902::1795810775::1::::<><><>0<>0<>55af0bcefd91277a5792d1e14818682b<>res://.godot/imported/556 Double Tap MP3.mp3-a773792aa1db1d36bbd36870f0cb09a5.mp3str::
 556 Single MP3.mp3::AudioStreamMP3::3656178835264681343::1653803430::1795810775::1::::<><><>0<>0<>914c947f150418c0da9cad1a2b6d5a01<>res://.godot/imported/556 Single MP3.mp3-894f4128af0fae5730e4af5625c26094.mp3str::
 556 Spray MP3.mp3::AudioStreamMP3::7676614512319449365::1653803968::1795810775::1::::<><><>0<>0<>ed8147e13c7955b6dfbb546c73e2d585<>res://.godot/imported/556 Spray MP3.mp3-0739427fadbeb536bc73161e33845ce5.mp3str::
 556 Spray Slow MP3.mp3::AudioStreamMP3::8794682960387410339::1653803498::1795810775::1::::<><><>0<>0<>a43a96bbc80d332e6589dfb2e3ea20aa<>res://.godot/imported/556 Spray Slow MP3.mp3-3bbdb857836dd5d4742fda419993c835.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/5.56/WAV/::1653805970
+::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/5.56/WAV/::1795810775
 556 Burst WAV.wav::AudioStreamWAV::2220854816333166121::1653803650::1795810775::1::::<><><>0<>0<>9367d2296f5aac8f066c5e8312e6d8d9<>res://.godot/imported/556 Burst WAV.wav-d74e94ec6b5c1f79e7b50253da7c6625.sample::
 556 Double Tap WAV.wav::AudioStreamWAV::7018311807190643589::1653803886::1795810775::1::::<><><>0<>0<>3e8c561dfee24e6c267cb4488e91befe<>res://.godot/imported/556 Double Tap WAV.wav-8667d2e0bc149e94e3d1fa04746f81f1.sample::
 556 Single WAV.wav::AudioStreamWAV::834190594521112244::1653803412::1795810775::1::::<><><>0<>0<>036c50625df8459931c43e0208879dad<>res://.godot/imported/556 Single WAV.wav-f85b9b70009f9755fb891e3c085d4feb.sample::
 556 Spray Slow WAV.wav::AudioStreamWAV::6650246422494985103::1653803510::1795810775::1::::<><><>0<>0<>b208eb77e7f4a744742ae235ae3b2a86<>res://.godot/imported/556 Spray Slow WAV.wav-83b28cc3032b2b999c267cef39ff3658.sample::
 556 Spray WAV.wav::AudioStreamWAV::2568372466358740281::1653803992::1795810775::1::::<><><>0<>0<>cc7b118b7c8d6a67e85a579933538a2c<>res://.godot/imported/556 Spray WAV.wav-40a004c893e3602df02dc32b7dd1e432.sample::
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x39/::1653805986
-::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x39/MP3/::1653805984
+::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x39/MP3/::1795810775
 762x39 Burst MP3.mp3::AudioStreamMP3::7078992456310369308::1653805654::1795810775::1::::<><><>0<>0<>11c975cec1c4e0b3527352550f3a455e<>res://.godot/imported/762x39 Burst MP3.mp3-a17c4c4c3e80a1fb76d55cead091bda0.mp3str::
 762x39 Double Tap MP3.mp3::AudioStreamMP3::6592818116672716094::1653805852::1795810775::1::::<><><>0<>0<>b4f637ff1bdadd59f81f4fbdfca9f43c<>res://.godot/imported/762x39 Double Tap MP3.mp3-9e3c21a005f6df81d9646e54b2e30ea2.mp3str::
 762x39 Single MP3.mp3::AudioStreamMP3::2745864360801998698::1653805622::1795810775::1::::<><><>0<>0<>55e5fe3afef9fdc5af7b4fb4a5acc50d<>res://.godot/imported/762x39 Single MP3.mp3-865faf639ecb5af07319997bdfcc1178.mp3str::
 762x39 Spray MP3.mp3::AudioStreamMP3::2103954207615534191::1653805792::1795810775::1::::<><><>0<>0<>8416e8507fe754fc1484c45c95a21a7c<>res://.godot/imported/762x39 Spray MP3.mp3-06bd1279c541600c611f3708acab7be2.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x39/WAV/::1653805986
+::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x39/WAV/::1795810775
 762x39 Burst WAV.wav::AudioStreamWAV::5663703550332023104::1653805692::1795810775::1::::<><><>0<>0<>070ccdc2bcc35830f194c49b21135392<>res://.godot/imported/762x39 Burst WAV.wav-5ce878459c28aa84beb02dcfedb59bd2.sample::
 762x39 Double Tap WAV.wav::AudioStreamWAV::2483087376477819420::1653805862::1795810775::1::::<><><>0<>0<>bcec092495fd05ec6f80d980048606ee<>res://.godot/imported/762x39 Double Tap WAV.wav-5eaf224437212856fe0c2a1c32d78978.sample::
 762x39 Single WAV.wav::AudioStreamWAV::435604756027372961::1653805716::1795810775::1::::<><><>0<>0<>fab51203488929a019b7b06d7c4cde30<>res://.godot/imported/762x39 Single WAV.wav-f4dc31a1e302cdaf2dfc090c50a17ed9.sample::
 762x39 Spray WAV.wav::AudioStreamWAV::4337826697268490238::1653805774::1795810775::1::::<><><>0<>0<>a988164941b338f2a5e2eb6a3c0aa62b<>res://.godot/imported/762x39 Spray WAV.wav-dc784032de68d14d4596781a582070dd.sample::
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x54R/::1653806000
-::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x54R/MP3/::1653805994
+::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x54R/MP3/::1795810775
 762x54r Burst MP3.mp3::AudioStreamMP3::3600986865364395847::1653805136::1795810775::1::::<><><>0<>0<>8ab68efd00397177bf412383b3831e37<>res://.godot/imported/762x54r Burst MP3.mp3-90018656fab6b5bfefd432eb6e2864f2.mp3str::
 762x54r Double Tap MP3.mp3::AudioStreamMP3::8815693355753093290::1653805084::1795810775::1::::<><><>0<>0<>1b897d382f507f1a4991b08569760ca5<>res://.godot/imported/762x54r Double Tap MP3.mp3-3560291b0d0f2812c45de2a01d6b2638.mp3str::
 762x54r Single MP3.mp3::AudioStreamMP3::6762404254169662646::1653804982::1795810775::1::::<><><>0<>0<>cda5725c45b1df2cbc83b1ea9b03640b<>res://.godot/imported/762x54r Single MP3.mp3-a13e9115c81319e9c2320d55c064d3f9.mp3str::
 762x54r Spray MP3.mp3::AudioStreamMP3::5219936181330958449::1653805236::1795810775::1::::<><><>0<>0<>84843e675a1fbce23d716283e1802e87<>res://.godot/imported/762x54r Spray MP3.mp3-012f06d91d2178332d1750a5c3c2c5c0.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x54R/WAV/::1653806000
+::res://audio/weapons/Snake's Authentic Gun Sounds/Full Sound/7.62x54R/WAV/::1795810775
 762x54r Burst WAV.wav::AudioStreamWAV::2669038696429663013::1653805144::1795810775::1::::<><><>0<>0<>e88446c7b9c6967407aa3177f8b727d3<>res://.godot/imported/762x54r Burst WAV.wav-7a6bd9951b0ae505d5c26c115f0eb5fe.sample::
 762x54r Double Tap WAV.wav::AudioStreamWAV::3913198290206295391::1653805070::1795810775::1::::<><><>0<>0<>55364ddab46bdcf605aa79d94393aad2<>res://.godot/imported/762x54r Double Tap WAV.wav-18d1016a54103819cca669bbdcea0551.sample::
 762x54r Single WAV.wav::AudioStreamWAV::4946443979275396987::1653804996::1795810775::1::::<><><>0<>0<>47bdc4156bfa5edc611b1b6b221a4248<>res://.godot/imported/762x54r Single WAV.wav-3d161278382d867b7a78e41b7ef52391.sample::
 762x54r Spray WAV.wav::AudioStreamWAV::313707826968497185::1653805216::1795810775::1::::<><><>0<>0<>26874fd5116c8d0856c1801020667444<>res://.godot/imported/762x54r Spray WAV.wav-268f52351b6af98f0e88b90884452ae8.sample::
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/::1653805922
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/::1653806022
-::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/MP3/::1653806020
+::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/MP3/::1795810775
 556 Burst Isolated MP3.mp3::AudioStreamMP3::9059072496653479380::1653804262::1795810775::1::::<><><>0<>0<>34db780147e68acea8236adbc0964552<>res://.godot/imported/556 Burst Isolated MP3.mp3-1f991941aa209d1ed03a272ddcd886d0.mp3str::
 556 Double Tap Isolated MP3.mp3::AudioStreamMP3::5225689781850327245::1653804302::1795810775::1::::<><><>0<>0<>1e5b14acca0050aa9fbb9e7f8cd6d3ac<>res://.godot/imported/556 Double Tap Isolated MP3.mp3-eb57b679cac73e72ea21c09c2f03fb3f.mp3str::
 556 Single Isolated MP3.mp3::AudioStreamMP3::2306157682463769365::1653804130::1795810775::1::::<><><>0<>0<>2a56c27b8f062e4ae28bd9c8005277f7<>res://.godot/imported/556 Single Isolated MP3.mp3-696fbeca00f80f12b45724271081bcc3.mp3str::
 556 Spray Isolated MP3.mp3::AudioStreamMP3::2697867194011299441::1653804402::1795810775::1::::<><><>0<>0<>d007ae55fabf4457db1e5b536db705f8<>res://.godot/imported/556 Spray Isolated MP3.mp3-23e527dbf2a4e8a4061c3fd944fa42e3.mp3str::
 556 Spray Slow Isolated MP3.mp3::AudioStreamMP3::2800911968455802037::1653804192::1795810775::1::::<><><>0<>0<>0338027eb32e603de28d1cabb62ee2a4<>res://.godot/imported/556 Spray Slow Isolated MP3.mp3-79d96c2bc2ec1a825ecaec648f5aa7f0.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/WAV/::1653806022
+::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/5.56/WAV/::1795810776
 556 Burst Isolated WAV.wav::AudioStreamWAV::1061150647915750626::1653804244::1795810775::1::::<><><>0<>0<>3ebd27f3e3bcb114b1d76762c6f6614b<>res://.godot/imported/556 Burst Isolated WAV.wav-5ab68dff31e8ff0a5a4defc362cdf2ed.sample::
 556 Double Tap Isolated WAV.wav::AudioStreamWAV::7271747349735695669::1653804310::1795810775::1::::<><><>0<>0<>31eb9a61e64cd713b35c6ebba1fcca11<>res://.godot/imported/556 Double Tap Isolated WAV.wav-78f8aef7f802a09a526ab4b526baf9ec.sample::
 556 Single Isolated WAV.wav::AudioStreamWAV::1659581513082403525::1653804106::1795810775::1::::<><><>0<>0<>7e350995d93c1e5e4a1a9558c7d25ccd<>res://.godot/imported/556 Single Isolated WAV.wav-4e3e8fb81de65fbb88df5e02e6d04807.sample::
 556 Spray Isolated WAV.wav::AudioStreamWAV::7510940678128354080::1653804376::1795810775::1::::<><><>0<>0<>f299bf45262c9bcf407609710c6c254f<>res://.godot/imported/556 Spray Isolated WAV.wav-8a7cab0d3e0681383fd05b0db92fc29b.sample::
 556 Spray Slow Isolated WAV.wav::AudioStreamWAV::355399337558638470::1653804206::1795810776::1::::<><><>0<>0<>291bf89f29ff0f94c84df2e5c54ce2dc<>res://.godot/imported/556 Spray Slow Isolated WAV.wav-86020fd58c15120f6bc74fedeb1b814a.sample::
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x39/::1653806030
-::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x39/MP3/::1653806028
+::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x39/MP3/::1795810775
 762x39 Burst Isolated MP3.mp3::AudioStreamMP3::5157449449092557516::1653804656::1795810775::1::::<><><>0<>0<>6c065765c75abbd2592f0a632ac24ace<>res://.godot/imported/762x39 Burst Isolated MP3.mp3-2bf8409b079f002425c7e6d09f887dad.mp3str::
 762x39 Double Tap Isolated MP3.mp3::AudioStreamMP3::7006539579217701336::1653804824::1795810775::1::::<><><>0<>0<>f728871c2d8358592519aa9ee121bf6f<>res://.godot/imported/762x39 Double Tap Isolated MP3.mp3-028308505a033f18e01284076065fe48.mp3str::
 762x39 Single Isolated MP3.mp3::AudioStreamMP3::1545641346429942988::1653804546::1795810775::1::::<><><>0<>0<>146eae8c75e04961ff9971921e085513<>res://.godot/imported/762x39 Single Isolated MP3.mp3-3abb263553c1a0b462e69ecb22dcdb84.mp3str::
 762x39 Spray Isolated MP3.mp3::AudioStreamMP3::3365558683630304144::1653804748::1795810775::1::::<><><>0<>0<>e91a7e5e3e8cc1c768263aa30259ef54<>res://.godot/imported/762x39 Spray Isolated MP3.mp3-bd33fa1f3aa6d7d0a02c55e06d6e26b7.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x39/WAV/::1653806030
+::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x39/WAV/::1795810776
 762x39 Burst Isolated WAV.wav::AudioStreamWAV::7695005926206391352::1653804636::1795810776::1::::<><><>0<>0<>6dbd04326a8533d869bc2eb4fb3ced26<>res://.godot/imported/762x39 Burst Isolated WAV.wav-341bd7e37d6021159939609556dd8f7f.sample::
 762x39 Double Tap Isolated WAV.wav::AudioStreamWAV::8132786129261233483::1653804812::1795810776::1::::<><><>0<>0<>b7e2da09e8352cc345be1de516337f4f<>res://.godot/imported/762x39 Double Tap Isolated WAV.wav-890edc64e76950bf3177ab46694287c8.sample::
 762x39 Single Isolated WAV.wav::AudioStreamWAV::2623882424148262469::1653804562::1795810776::1::::<><><>0<>0<>19c8fd8aab30917b54650dca355e60ae<>res://.godot/imported/762x39 Single Isolated WAV.wav-0392d911548b279b6f6f4bf3f6887d36.sample::
 762x39 Spray Isolated WAV.wav::AudioStreamWAV::3086102045571551472::1653804758::1795810776::1::::<><><>0<>0<>ef8af10e6567a684056d9f64e8992d27<>res://.godot/imported/762x39 Spray Isolated WAV.wav-2320405dad35234dc5695fab6ff9de3e.sample::
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x54R/::1653806038
-::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x54R/MP3/::1653806036
+::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x54R/MP3/::1795810775
 762x54r Burst Isolated MP3.mp3::AudioStreamMP3::3213010685434779610::1653805480::1795810775::1::::<><><>0<>0<>e86e16d73ceb01e4aedd926e516f85cc<>res://.godot/imported/762x54r Burst Isolated MP3.mp3-63e6486b9d34c356ffdbdf11076bd0b8.mp3str::
 762x54r Double Tap Isolated MP3.mp3::AudioStreamMP3::8822736658564568943::1653805372::1795810775::1::::<><><>0<>0<>0040e85c714fd1f9f0ddedfd491dbd26<>res://.godot/imported/762x54r Double Tap Isolated MP3.mp3-29699bccc0d3f0f7f4eebfd6f908bd50.mp3str::
 762x54r Single Isolated MP3.mp3::AudioStreamMP3::8730881475137674035::1653805422::1795810775::1::::<><><>0<>0<>9c4aa88383c892b1714e2d98b081e2f4<>res://.godot/imported/762x54r Single Isolated MP3.mp3-5db81881b809bdb26ed8329cef58c39a.mp3str::
 762x54r Spray Isolated MP3.mp3::AudioStreamMP3::5741194222135847654::1653805570::1795810775::1::::<><><>0<>0<>63a578d14c609169d42775e94fd96cce<>res://.godot/imported/762x54r Spray Isolated MP3.mp3-3fd2fa7731e3dc38c5eeba78bf3adc38.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x54R/WAV/::1653806038
+::res://audio/weapons/Snake's Authentic Gun Sounds/Isolated/7.62x54R/WAV/::1795810776
 762x54r Burst Isolated WAV.wav::AudioStreamWAV::7367591466385099292::1653805488::1795810776::1::::<><><>0<>0<>fe4f85a0570005d2e506d06d9af64257<>res://.godot/imported/762x54r Burst Isolated WAV.wav-9f2ff592e15100a5632758acc7a93e36.sample::
 762x54r Double Tap Isolated WAV.wav::AudioStreamWAV::882621855741470191::1653805386::1795810776::1::::<><><>0<>0<>246d50a244a8f1f642ae7474de1a3c9a<>res://.godot/imported/762x54r Double Tap Isolated WAV.wav-a34ef5c74ca36457d3dcc63ec351d234.sample::
 762x54r Single Isolated WAV.wav::AudioStreamWAV::3989348669809243153::1653805410::1795810775::1::::<><><>0<>0<>953b28126917a5dc232bbb97f3f07335<>res://.godot/imported/762x54r Single Isolated WAV.wav-0ab5cae867b11463c55f6ff8221658cb.sample::
 762x54r Spray Isolated WAV.wav::AudioStreamWAV::4022171360872610::1653805556::1795810776::1::::<><><>0<>0<>c069b3407f570f5a49ec81e5c5c276c7<>res://.godot/imported/762x54r Spray Isolated WAV.wav-c5df4c779baf72546b92040e8e5b3d48.sample::
 ::res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/::1653817274
-::res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/::1653852306
+::res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/MP3/::1795810775
 22LR Bolt Cycle MP3.mp3::AudioStreamMP3::5352063911964985400::1653815994::1795810775::1::::<><><>0<>0<>8510c4a272330e4ce205511e03e39e7f<>res://.godot/imported/22LR Bolt Cycle MP3.mp3-5b48a40dfb84acf2b7064478c8f81cc6.mp3str::
 22LR Bolt Mag Reload Full MP3.mp3::AudioStreamMP3::7642946892146706749::1653816244::1795810775::1::::<><><>0<>0<>785509e8c37a084e835144856be088b0<>res://.godot/imported/22LR Bolt Mag Reload Full MP3.mp3-84c5ff085753d997c05c368c6f497a5b.mp3str::
 22LR Bolt Mag Reload Part 1 MP3.mp3::AudioStreamMP3::947257613415467423::1653816144::1795810775::1::::<><><>0<>0<>61efb660bae9efce9701e35acbee9fd1<>res://.godot/imported/22LR Bolt Mag Reload Part 1 MP3.mp3-e3405e78c1f89005302f31099d369744.mp3str::
@@ -791,7 +796,7 @@ Semi 22LR Reload Part 2 MP3.mp3::AudioStreamMP3::6501769783494181766::1653816750
 Single Shot Reload Full MP3.mp3::AudioStreamMP3::4685697413591992730::1653815462::1795810775::1::::<><><>0<>0<>1273a892e4582536a248da7af1fe40a0<>res://.godot/imported/Single Shot Reload Full MP3.mp3-1634cf8368bff5c6471f7e0d22ebcc16.mp3str::
 Single Shot Reload Part 1 MP3.mp3::AudioStreamMP3::2669165992909222385::1653815376::1795810775::1::::<><><>0<>0<>935fd5667e41d435fcf2df0e525c72f3<>res://.godot/imported/Single Shot Reload Part 1 MP3.mp3-5ec4806e345cc48d64634f15775668bf.mp3str::
 Single Shot Reload Part 2 MP3.mp3::AudioStreamMP3::7416925307827656776::1653815420::1795810775::1::::<><><>0<>0<>1ec4399f055dc31a4ee41741f382222b<>res://.godot/imported/Single Shot Reload Part 2 MP3.mp3-def594e484ebe52838ec7ef53731a55b.mp3str::
-::res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/::1653852350
+::res://audio/weapons/Snake's Authentic Gun Sounds/Reloads, Cycling & More/WAV/::1795810775
 22LR Bolt Cycle WAV.wav::AudioStreamWAV::4470046661881461408::1653816008::1795810775::1::::<><><>0<>0<>ef7963347edbbfe5f088cd6bc67430d6<>res://.godot/imported/22LR Bolt Cycle WAV.wav-db3a5ba1d0690eca76358b0a77cfc54d.sample::
 22LR Bolt Mag Reload Full WAV.wav::AudioStreamWAV::7338148693650389619::1653816228::1795810775::1::::<><><>0<>0<>7b5a633c1773c9681420cbe79cc179ca<>res://.godot/imported/22LR Bolt Mag Reload Full WAV.wav-b0939472e2b36d143b5a3f19ace9709f.sample::
 22LR Bolt Mag Reload Part 1 WAV.wav::AudioStreamWAV::3122535402551054997::1653816126::1795810775::1::::<><><>0<>0<>738a5136617b73d3840763527443d5ad<>res://.godot/imported/22LR Bolt Mag Reload Part 1 WAV.wav-f4aac1f00af187bdd70f94c8219815be.sample::
@@ -833,14 +838,14 @@ Single Shot Reload Part 2 WAV.wav::AudioStreamWAV::545422984345069116::165381540
 Please ReadMe.txt::TextFile::-1::1660425436::0::1::::<><><>0<>0<><>::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/::1659684946
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/::1659684962
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/MP3/::1659685342
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/MP3/::1795810775
 Bipod Deploy Both Legs.mp3::AudioStreamMP3::9167867474751211034::1659685270::1795810775::1::::<><><>0<>0<>4195d1b9f6cf71033593a38ebfcbc510<>res://.godot/imported/Bipod Deploy Both Legs.mp3-8f9ff826f98bd0ff08476baa2337373f.mp3str::
 Bipod Deploy One Leg.mp3::AudioStreamMP3::1574265221530449271::1659685160::1795810775::1::::<><><>0<>0<>a2a0eac2283f7ca920951d75adf8386a<>res://.godot/imported/Bipod Deploy One Leg.mp3-f1b3b5287bf9b92b31a0a9b23ebf6bc8.mp3str::
 Bipod Impact Both Legs.mp3::AudioStreamMP3::25810663973316677::1659685342::1795810775::1::::<><><>0<>0<>d8e8723ff5aaa79d0e55de194e98f80d<>res://.godot/imported/Bipod Impact Both Legs.mp3-3e5bcf7d3e0d9c70624cea7441744f67.mp3str::
 Bipod Impact One Leg.mp3::AudioStreamMP3::2444639614574206502::1659685248::1795810775::1::::<><><>0<>0<>b275349a31ef1de163510cda38136783<>res://.godot/imported/Bipod Impact One Leg.mp3-f0e56bec48c3c59a974d37167ffd53e7.mp3str::
 Bipod Raise Both Legs.mp3::AudioStreamMP3::4100490672310806590::1659685320::1795810775::1::::<><><>0<>0<>827825b8337c09532cf8e6f20f5d8c60<>res://.godot/imported/Bipod Raise Both Legs.mp3-4c216a3d93a8f0246faf08324c3998c2.mp3str::
 Bipod Raise One Leg.mp3::AudioStreamMP3::6919288934532686975::1659685192::1795810775::1::::<><><>0<>0<>b402ec86c052c56ddaf2ae69a63f7e62<>res://.godot/imported/Bipod Raise One Leg.mp3-ef6503b30d73e0e87f7e094071578e5f.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/WAV/::1659685354
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Bipod/WAV/::1795810775
 Bipod Deploy Both Legs.wav::AudioStreamWAV::3544787686065042735::1659685286::1795810775::1::::<><><>0<>0<>148c034a5d76ad4ec8bf06e8a1ead550<>res://.godot/imported/Bipod Deploy Both Legs.wav-3256cfe09466b72053f538e6bbb69680.sample::
 Bipod Deploy One Leg.wav::AudioStreamWAV::136408256192222583::1659685146::1795810775::1::::<><><>0<>0<>cc4bda6a24706717b768c317e9978c2d<>res://.godot/imported/Bipod Deploy One Leg.wav-6a81ceacfa4ba892ee81e4965a6bb1a5.sample::
 Bipod Impact Both Legs.wav::AudioStreamWAV::9199414652926340643::1659685354::1795810775::1::::<><><>0<>0<>104d5bc6320f0c468e92bc0ff85385af<>res://.godot/imported/Bipod Impact Both Legs.wav-49b6777d5ff433a03c9666a78d6c1850.sample::
@@ -848,7 +853,7 @@ Bipod Impact One Leg.wav::AudioStreamWAV::5022261329259834040::1659685236::17958
 Bipod Raise Both Legs.wav::AudioStreamWAV::140223515958848586::1659685306::1795810775::1::::<><><>0<>0<>d5bfb89b762b56773f203fabaee64433<>res://.godot/imported/Bipod Raise Both Legs.wav-70f676e235020728b8f26b863cb45629.sample::
 Bipod Raise One Leg.wav::AudioStreamWAV::6858602073973781512::1659685204::1795810775::1::::<><><>0<>0<>2ca4ca63f9ab169123cb7c412b63ab70<>res://.godot/imported/Bipod Raise One Leg.wav-710fe390b8825ceccaf448c2e4c9c3d8.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/::1659661290
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/MP3/::1659676840
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/MP3/::1795810775
 9mm Magazine Pack.mp3::AudioStreamMP3::2446714719305734512::1659675122::1795810775::1::::<><><>0<>0<>e90d473dc6cd44962a7dc690e21a64d8<>res://.godot/imported/9mm Magazine Pack.mp3-a5feeec254b82eb0830d49542872910f.mp3str::
 9mm Magazine Unpack.mp3::AudioStreamMP3::6920216696864992034::1659675146::1795810775::1::::<><><>0<>0<>c8d48a5bd4585f6188d4c3636f6311e4<>res://.godot/imported/9mm Magazine Unpack.mp3-09ceb4d40d4aa22ee18f98f632b8ef86.mp3str::
 22LR Magazine Pack.mp3::AudioStreamMP3::8247442451221200640::1659675418::1795810775::1::::<><><>0<>0<>f95d2d086b23c22f13780e1d466d3d05<>res://.godot/imported/22LR Magazine Pack.mp3-61ae466973f9b63717bb499e468b607b.mp3str::
@@ -862,7 +867,7 @@ Bolt Mag Unpack.mp3::AudioStreamMP3::6052479132291460248::1659675724::1795810775
 Modded Mosin PolyMag Pack.mp3::AudioStreamMP3::4163112386327673109::1659675596::1795810775::1::::<><><>0<>0<>1927ba8660008a2cb3731777a6e253a6<>res://.godot/imported/Modded Mosin PolyMag Pack.mp3-31331653267e392ab4590e3fdf357660.mp3str::
 Mosin Top Load.mp3::AudioStreamMP3::5726783825342846708::1659676342::1795810775::1::::<><><>0<>0<>05c67ac15fb2f04722b278838d3526f4<>res://.godot/imported/Mosin Top Load.mp3-b1391727d33f3124953bab1bd8626d2b.mp3str::
 Single Shotgun Load.mp3::AudioStreamMP3::372877209058148420::1659676770::1795810775::1::::<><><>0<>0<>8053f3d07ed1fac0d69f31dc56318d56<>res://.godot/imported/Single Shotgun Load.mp3-98ab6d77220bf81ae70f0917b572cae8.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/WAV/::1659676848
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Mag Pack/WAV/::1795810775
 9mm Magazine Pack.wav::AudioStreamWAV::6707983274269092583::1659675106::1795810775::1::::<><><>0<>0<>e355086fde3c8363b929832c17051b52<>res://.godot/imported/9mm Magazine Pack.wav-17b45297b65e851630f5f392b5bfeebe.sample::
 9mm Magazine Unpack.wav::AudioStreamWAV::2926840763700083089::1659675160::1795810775::1::::<><><>0<>0<>f84c8052c41b5cf362a28a4fc84d3879<>res://.godot/imported/9mm Magazine Unpack.wav-1b9f37c42ed280c4c1a4acfb76288fd6.sample::
 22LR Magazine Pack.wav::AudioStreamWAV::1640567921793638841::1659675396::1795810775::1::::<><><>0<>0<>6f7a58280eb13da39d253b69c628314c<>res://.godot/imported/22LR Magazine Pack.wav-449bc714b72293ff0c95ecc62ed7976d.sample::
@@ -877,7 +882,7 @@ Modded Mosin PolyMag Pack.wav::AudioStreamWAV::8179228613905286787::1659675582::
 Mosin Top Load.wav::AudioStreamWAV::2456050377487124163::1659676318::1795810775::1::::<><><>0<>0<>100cbd9247fe1a538c0e3b61e4b4abae<>res://.godot/imported/Mosin Top Load.wav-eb2c19e1731362127bdbb98609db0131.sample::
 Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::1795810775::1::::<><><>0<>0<>f843ee0bf5c601f9520ee22bd30cf5a0<>res://.godot/imported/Single Shotgun Load.wav-29abe8687822a217b0fa96def8206768.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Pistol/::1659586228
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Pistol/MP3/::1659587112
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Pistol/MP3/::1795810775
 9mm Pistol Chamber Check Full.mp3::AudioStreamMP3::1834666402703713300::1659587046::1795810775::1::::<><><>0<>0<>738c50c543a433d6f888341cfd4f5e32<>res://.godot/imported/9mm Pistol Chamber Check Full.mp3-69eafc96b530086f79773113a22b6b71.mp3str::
 9mm Pistol Chamber Check Part 1.mp3::AudioStreamMP3::1290354801974901313::1659587060::1795810775::1::::<><><>0<>0<>173515da49a046ebdd23ea87e835ebad<>res://.godot/imported/9mm Pistol Chamber Check Part 1.mp3-ca9b3d485fff8c935dd937c16a85159b.mp3str::
 9mm Pistol Chamber Check Part 2.mp3::AudioStreamMP3::4729722550309709654::1659587112::1795810775::1::::<><><>0<>0<>15c03c394e78b7c95276d88577ca887f<>res://.godot/imported/9mm Pistol Chamber Check Part 2.mp3-60d10714494902e64c3adb3f9e27bccc.mp3str::
@@ -889,7 +894,7 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 9mm Pistol Reload 2.mp3::AudioStreamMP3::190593000690111592::1659586438::1795810775::1::::<><><>0<>0<>5d1311021fbf4b624a364a48f9b97320<>res://.godot/imported/9mm Pistol Reload 2.mp3-731c404c5b5fc168f0d81ea6446c43b0.mp3str::
 9mm Pistol Slide Lock.mp3::AudioStreamMP3::2878394914615249222::1659586572::1795810775::1::::<><><>0<>0<>832a208de6c5a8a78f5626cceb4b9815<>res://.godot/imported/9mm Pistol Slide Lock.mp3-ab981e24bc9779dfd8401a01a9c14df9.mp3str::
 9mm Pistol Slide Release.mp3::AudioStreamMP3::1033514352367435497::1659586678::1795810775::1::::<><><>0<>0<>c07fce9b76bcd72df293e74770bb27c5<>res://.godot/imported/9mm Pistol Slide Release.mp3-fad9fa7e95526a62fdc746dae83423fe.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Pistol/WAV/::1659587084
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Pistol/WAV/::1795810775
 9mm Pistol Chamber Check Full.wav::AudioStreamWAV::3983843685336923100::1659586990::1795810775::1::::<><><>0<>0<>a93a51ded626677f715d5c1cbb101b66<>res://.godot/imported/9mm Pistol Chamber Check Full.wav-0a9cb39fe1c60c5c907e20d82fcb91db.sample::
 9mm Pistol Chamber Check Part 1.wav::AudioStreamWAV::4858130764790473005::1659587074::1795810775::1::::<><><>0<>0<>e20f3d2e869fd35ecd6e843e0cdf0522<>res://.godot/imported/9mm Pistol Chamber Check Part 1.wav-3ffa725f40696353dd0cef9bd1088122.sample::
 9mm Pistol Chamber Check Part 2.wav::AudioStreamWAV::1375579259467850595::1659587084::1795810775::1::::<><><>0<>0<>393ed2b268a258383e77fbd21308549f<>res://.godot/imported/9mm Pistol Chamber Check Part 2.wav-38c27031dce526856f565d29f6511a1d.sample::
@@ -903,7 +908,7 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 9mm Pistol Slide Release.wav::AudioStreamWAV::4055846464956760810::1659586700::1795810775::1::::<><><>0<>0<>db63637c4e4f27d1cb0e4d7c08a6d7e4<>res://.godot/imported/9mm Pistol Slide Release.wav-4c69102027acc7c9792505c8d0fa0e6b.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/::1659661260
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/::1659661284
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/MP3/::1659684390
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/MP3/::1795810775
 32 SW Close Cylinder.mp3::AudioStreamMP3::4408536817351393286::1659683924::1795810775::1::::<><><>0<>0<>60fd05467b1e9fdbef18478de5a4c483<>res://.godot/imported/32 SW Close Cylinder.mp3-6383830a703022c979c326a522558f78.mp3str::
 32 SW Eject One Casing.mp3::AudioStreamMP3::4896235332948929364::1659684390::1795810775::1::::<><><>0<>0<>ae6636c595fd61f114596787878d964c<>res://.godot/imported/32 SW Eject One Casing.mp3-5444764ac6525b21e95c1ed98c035f81.mp3str::
 32 SW Hammer Cock.mp3::AudioStreamMP3::72356673267639515::1659684012::1795810775::1::::<><><>0<>0<>1e570fee6d80b70086cbc6d5b278276b<>res://.godot/imported/32 SW Hammer Cock.mp3-90f5ba609f22fd6c88e919365a568c46.mp3str::
@@ -913,7 +918,7 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 32 SW Open Cylinder Part 2.mp3::AudioStreamMP3::7556810380091077147::1659683898::1795810775::1::::<><><>0<>0<>2c1efc6fd150ea4d4de4c4686e4eed9e<>res://.godot/imported/32 SW Open Cylinder Part 2.mp3-a8cc9894258590f071f515fc8d804b69.mp3str::
 32 SW Rotate Cylinder.mp3::AudioStreamMP3::3130652369798263791::1659683980::1795810775::1::::<><><>0<>0<>bb86e342441b86caffd99b8b02dcd9e1<>res://.godot/imported/32 SW Rotate Cylinder.mp3-96d91536862daef1da4c4ac6e0762997.mp3str::
 32 SW Single Load.mp3::AudioStreamMP3::7753115522442244206::1659684316::1795810775::1::::<><><>0<>0<>8caa0064e345cca7da0069c96c77200b<>res://.godot/imported/32 SW Single Load.mp3-5dc5f04779cc859c67d90ed6b56fc6b7.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/WAV/::1659684402
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/32 SW Long/WAV/::1795810775
 32 SW Close Cylinder.wav::AudioStreamWAV::8762314336646382791::1659683940::1795810775::1::::<><><>0<>0<>4e16b27bd39dc93477670ad429054e45<>res://.godot/imported/32 SW Close Cylinder.wav-5784c357654de8a7e7bac1879145ca1b.sample::
 32 SW Eject One Casing.wav::AudioStreamWAV::1973299024409411428::1659684402::1795810775::1::::<><><>0<>0<>9205fa64396cb99cccf8c94328c75aa5<>res://.godot/imported/32 SW Eject One Casing.wav-d138fddd2ef4340cc6c6ca412a947552.sample::
 32 SW Hammer Cock.wav::AudioStreamWAV::6006581715542745786::1659684028::1795810775::1::::<><><>0<>0<>48b016ee1153e26b2873017cb870121f<>res://.godot/imported/32 SW Hammer Cock.wav-53a74090ab2dd19c40e078481d19afad.sample::
@@ -924,7 +929,7 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 32 SW Rotate Cylinder.wav::AudioStreamWAV::9184001881010795397::1659683966::1795810775::1::::<><><>0<>0<>7b7042f61f0f797e84c1cebb8c94f3e0<>res://.godot/imported/32 SW Rotate Cylinder.wav-2232b3b3016c317dd2c73c87b46b3b61.sample::
 32 SW Single Load.wav::AudioStreamWAV::1653622763514395403::1659684302::1795810775::1::::<><><>0<>0<>9d999231abe0e446c6b3b5fe00bd9b06<>res://.godot/imported/32 SW Single Load.wav-9c4d5fc9b1e78951e98688edeab1e106.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/::1659661272
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/MP3/::1659681716
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/MP3/::1795810775
 44 Magnum Close Cylinder.mp3::AudioStreamMP3::5792691789490766516::1659680926::1795810775::1::::<><><>0<>0<>06bfefebf63e244af27c92e5ea8488e3<>res://.godot/imported/44 Magnum Close Cylinder.mp3-b1a85c284260600b28662d4cba6806fb.mp3str::
 44 Magnum Cock Hammer.mp3::AudioStreamMP3::5497255271101906406::1659680974::1795810775::1::::<><><>0<>0<>b848d5266b88c266137308a6859fec62<>res://.godot/imported/44 Magnum Cock Hammer.mp3-6fd0c1a7ef11daab8c3b3a87b4f5dfd8.mp3str::
 44 Magnum Decock Hammer.mp3::AudioStreamMP3::111068633941244110::1659681022::1795810775::1::::<><><>0<>0<>5f1ba89c5db89abf781cbfcd41add715<>res://.godot/imported/44 Magnum Decock Hammer.mp3-334fc9ad796cedf3828e91aaa13fdf63.mp3str::
@@ -939,7 +944,7 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 44 Magnum Eject Part 1.mp3::AudioStreamMP3::4344105628513350645::1659680598::1795810775::1::::<><><>0<>0<>b3a1477402ad09dd8da90c71c3153802<>res://.godot/imported/44 Magnum Eject Part 1.mp3-bbfd16bd3cc4e0d6e0184ad01edfe7c6.mp3str::
 44 Magnum Open Cylinder.mp3::AudioStreamMP3::1677510764039100414::1659680904::1795810775::1::::<><><>0<>0<>4f5ff0478efa7e5c3d6c0702908c9109<>res://.godot/imported/44 Magnum Open Cylinder.mp3-0ab85f92d01d751b3bfd25b86f9159ec.mp3str::
 44 Magnum Single Load.mp3::AudioStreamMP3::6759620253973473768::1659680160::1795810775::1::::<><><>0<>0<>e03a518b5a363a45097da20e07f0c029<>res://.godot/imported/44 Magnum Single Load.mp3-4a1a37de315677ceff92ca007aa2bd45.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/WAV/::1659681700
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/& More/Revolver/44 Magnum/WAV/::1795810775
 44 Magnum Close Cylinder.wav::AudioStreamWAV::5185163006823986882::1659681238::1795810775::1::::<><><>0<>0<>05882ecfa7f8f6368a06a7f9028d2afd<>res://.godot/imported/44 Magnum Close Cylinder.wav-09ffccf335cc1ee5752fbaaba0ef09ef.sample::
 44 Magnum Cock Hammer.wav::AudioStreamWAV::7551314673358910512::1659680958::1795810775::1::::<><><>0<>0<>8bb483d549919ca8831f27f0faad1e7b<>res://.godot/imported/44 Magnum Cock Hammer.wav-d256ef6ded9c70d3690f00564f6133b2.sample::
 44 Magnum Decock Hammer.wav::AudioStreamWAV::4383745431859484480::1659681038::1795810775::1::::<><><>0<>0<>a3712ae5f3be0c4d9447ce7ff43a2cae<>res://.godot/imported/44 Magnum Decock Hammer.wav-25e67b52d190fafe9cdd9716f8cded34.sample::
@@ -956,26 +961,26 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 44 Magnum Single Load.wav::AudioStreamWAV::2369343946441508086::1659680146::1795810775::1::::<><><>0<>0<>c1f1e291c86df0f892870282e808ae94<>res://.godot/imported/44 Magnum Single Load.wav-7d6471e7ae6ec7a22c79b6c28aa18ad3.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/::1659502436
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/::1659502514
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/MP3/::1659503544
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/MP3/::1795810775
 9mm Burst.mp3::AudioStreamMP3::8659538161603235602::1659503458::1795810775::1::::<><><>0<>0<>9ea4c433115505d0fbf107a8bbf2fd60<>res://.godot/imported/9mm Burst.mp3-3dc29ad9afb7a93ea325a5224fca9ceb.mp3str::
 9mm Double Tap.mp3::AudioStreamMP3::5327639753935289757::1659503022::1795810775::1::::<><><>0<>0<>c12904208c0f939de2cb6eb03dbfc9ce<>res://.godot/imported/9mm Double Tap.mp3-ee48711397f941bf1fe73ea47d3bc445.mp3str::
 9mm Single.mp3::AudioStreamMP3::376318390861123663::1659502634::1795810775::1::::<><><>0<>0<>7b1beea76af17f15a187258ba8f58c7d<>res://.godot/imported/9mm Single.mp3-db4eae21581595fead33ba508c6b5d1a.mp3str::
 9mm Slow Burst.mp3::AudioStreamMP3::6897097210297882886::1659503094::1795810775::1::::<><><>0<>0<>14b2ef1c706209b4ea173066d8e99c5c<>res://.godot/imported/9mm Slow Burst.mp3-b88814417a98a19898ad4df294925aa8.mp3str::
 9mm Spray.mp3::AudioStreamMP3::5215078661750556529::1659503546::1795810775::1::::<><><>0<>0<>bdb6d2374e6ea5a99526eb91131decb3<>res://.godot/imported/9mm Spray.mp3-e9336d4522d42ef471c3d4e4b24700fc.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/WAV/::1659503660
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/9mm/WAV/::1795810775
 9mm Burst.wav::AudioStreamWAV::4502634515278101663::1659503420::1795810775::1::::<><><>0<>0<>73c2304011f927336008e6b9546bee3c<>res://.godot/imported/9mm Burst.wav-c39b20f90a812c514b80652449282d79.sample::
 9mm Double Tap.wav::AudioStreamWAV::7572471690940799654::1659502998::1795810775::1::::<><><>0<>0<>5aab456899c2aa8fc361c471b5c826b1<>res://.godot/imported/9mm Double Tap.wav-d894bca616a22de9a44ce75ad981c837.sample::
 9mm Single.wav::AudioStreamWAV::3932450680160042521::1659502668::1795810775::1::::<><><>0<>0<>6498be809b6c84aae084db2aa9c505ae<>res://.godot/imported/9mm Single.wav-f7cf8a49c3586ecbdd50799d9aa2b8fa.sample::
 9mm Slow Burst.wav::AudioStreamWAV::4353176088898499466::1659503112::1795810775::1::::<><><>0<>0<>d3c3a480fed617dd30a9d43458ef2d24<>res://.godot/imported/9mm Slow Burst.wav-1c7e2af7f5c561d420480de264e5d58f.sample::
 9mm Spray.wav::AudioStreamWAV::3304589016182448571::1659503660::1795810775::1::::<><><>0<>0<>17d48de04dcc2148a19e8bdb5be11c54<>res://.godot/imported/9mm Spray.wav-bcbe0da19769c2ce627f5c6b85ec4d98.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/::1659507428
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/MP3/::1659509498
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/MP3/::1795810775
 20 Gauge Burst.mp3::AudioStreamMP3::7045633090990398307::1659507604::1795810775::1::::<><><>0<>0<>2e78015c4aa76f2fc24c7e56c6a514d5<>res://.godot/imported/20 Gauge Burst.mp3-72386f58018d356fe78fcb4f38bcb45e.mp3str::
 20 Gauge Double Tap.mp3::AudioStreamMP3::6930249680760692651::1659507480::1795810775::1::::<><><>0<>0<>800da435e0c9a99ca484fb18a30236f2<>res://.godot/imported/20 Gauge Double Tap.mp3-ce854537abd98011ac61b9b5aee64e41.mp3str::
 20 Gauge Single.mp3::AudioStreamMP3::9153549124179204418::1659507460::1795810775::1::::<><><>0<>0<>7fedd5491e8363305235ca4af05b9aab<>res://.godot/imported/20 Gauge Single.mp3-40f16a0e877fd484e99531c69a3eacd5.mp3str::
 20 Gauge Slow Burst.mp3::AudioStreamMP3::1160662011519934474::1659507530::1795810775::1::::<><><>0<>0<>1050f20dbf498e6a3f763a433ec0ea73<>res://.godot/imported/20 Gauge Slow Burst.mp3-bc4ee92204dab93a1d26dabdc8b73f56.mp3str::
 20 Gauge Spray.mp3::AudioStreamMP3::538409602917947163::1659507624::1795810775::1::::<><><>0<>0<>1ceeacd0f12472527702bdeddc151381<>res://.godot/imported/20 Gauge Spray.mp3-b1114c8c51b1767e753e6168e7757232.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/WAV/::1659509534
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Full Sounds/20 Gauge/WAV/::1795810775
 20 Gauge Burst.wav::AudioStreamWAV::3429004958640506342::1659507588::1795810775::1::::<><><>0<>0<>a1f0cac99aa82082f2fbfdfecaf79b80<>res://.godot/imported/20 Gauge Burst.wav-0273c41d88f5f07407e1195dd9ab1dfb.sample::
 20 Gauge Double Tap.wav::AudioStreamWAV::8876722479955931110::1659507494::1795810775::1::::<><><>0<>0<>538f34184bbd70e3e990cef818be3c7c<>res://.godot/imported/20 Gauge Double Tap.wav-57aab5fb6f8532e5d4def80d24f2f8b3.sample::
 20 Gauge Single.wav::AudioStreamWAV::1154890318481864220::1659507438::1795810775::1::::<><><>0<>0<>8577106350473279aed5a2c146a03827<>res://.godot/imported/20 Gauge Single.wav-2f971487123a1f4a4ed483601724bd2b.sample::
@@ -983,26 +988,26 @@ Single Shotgun Load.wav::AudioStreamWAV::3230531401650518328::1659676782::179581
 20 Gauge Spray.wav::AudioStreamWAV::8550812009186855774::1659507638::1795810775::1::::<><><>0<>0<>68de2b04f3fefd8d6766db80125b1276<>res://.godot/imported/20 Gauge Spray.wav-090b0ad4c531d3eace8fe7b9235158a4.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/::1659502444
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/::1659505838
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/MP3/::1659506248
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/MP3/::1795810775
 9mm Burst Isolated.mp3::AudioStreamMP3::3438575833095967334::1659506152::1795810775::1::::<><><>0<>0<>5e6c16e83691f43b29bb82949548c07b<>res://.godot/imported/9mm Burst Isolated.mp3-03b05c333703c559231fe749efd073a2.mp3str::
 9mm Double Tap Isolated.mp3::AudioStreamMP3::5133871886103329828::1659506018::1795810775::1::::<><><>0<>0<>06006c62c5ceeb5b40b5691d1d8dc6a3<>res://.godot/imported/9mm Double Tap Isolated.mp3-c3373598f11d3b591a9679e98dbbc160.mp3str::
 9mm Single Isolated.mp3::AudioStreamMP3::894138810357334517::1659505874::1795810775::1::::<><><>0<>0<>b7603cbeb8446936d4f68075d0159591<>res://.godot/imported/9mm Single Isolated.mp3-4c10a1c84b135f0de4f5e72d21c66769.mp3str::
 9mm Slow Burst Isolated.mp3::AudioStreamMP3::6834698107485373992::1659506124::1795810775::1::::<><><>0<>0<>12bbcd12de4df79c290ecf198df2f0ab<>res://.godot/imported/9mm Slow Burst Isolated.mp3-2b5e24279ba5651744e61c732d40c9c6.mp3str::
 9mm Spray Isolated.mp3::AudioStreamMP3::90309849089902155::1659506220::1795810775::1::::<><><>0<>0<>8f2a4636cada4779337a30bab099939e<>res://.godot/imported/9mm Spray Isolated.mp3-1c55a8df10d450cd06f2c30d933ad65f.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/WAV/::1659506270
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/9mm/WAV/::1795810775
 9mm Burst Isolated.wav::AudioStreamWAV::7611781969487279578::1659506166::1795810775::1::::<><><>0<>0<>2880061fe814eae5efb32d7e94b11993<>res://.godot/imported/9mm Burst Isolated.wav-27c411e8fa24feb16d5456591a6209fa.sample::
 9mm Double Tap Isolated.wav::AudioStreamWAV::4734282106623654487::1659506072::1795810775::1::::<><><>0<>0<>7a2949a046b82e4247d4b6c6343b5d72<>res://.godot/imported/9mm Double Tap Isolated.wav-1a940f1046db3daba1fdf7bdbe55ca1c.sample::
 9mm Single Isolated.wav::AudioStreamWAV::6568220406279880630::1659505856::1795810775::1::::<><><>0<>0<>ffe557eb841cb5b126e9bb60a3ab25a2<>res://.godot/imported/9mm Single Isolated.wav-32e489b1d703b90210affe92c935378a.sample::
 9mm Slow Burst Isolated.wav::AudioStreamWAV::3951243724370386499::1659506102::1795810775::1::::<><><>0<>0<>d0f91ab196ca41eeedfe49b6adf9d718<>res://.godot/imported/9mm Slow Burst Isolated.wav-5a2dd88eafc0e67edba078b5799ec6c8.sample::
 9mm Spray Isolated.wav::AudioStreamWAV::8098993739130070759::1659506206::1795810775::1::::<><><>0<>0<>f1d7dbc0f9470317cfc311d05d2c9170<>res://.godot/imported/9mm Spray Isolated.wav-0602b8341e40e792654374764ee1e465.sample::
 ::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/::1659507984
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/MP3/::1659508408
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/MP3/::1795810775
 20 Gauge Burst Isolated.mp3::AudioStreamMP3::4531793278935800642::1659508356::1795810775::1::::<><><>0<>0<>3fb73e8f6132cb8826cd40971ac735df<>res://.godot/imported/20 Gauge Burst Isolated.mp3-38b8819addfcb5c17a645d3e5dcc4703.mp3str::
 20 Gauge Double Tap Isolated.mp3::AudioStreamMP3::8030704412225198078::1659508076::1795810775::1::::<><><>0<>0<>38775608338ac765f21febbc257cb975<>res://.godot/imported/20 Gauge Double Tap Isolated.mp3-ee09cd82f265243ec3edfa149fcdfffe.mp3str::
 20 Gauge Single Isolated.mp3::AudioStreamMP3::4308210151250806467::1659508046::1795810775::1::::<><><>0<>0<>ee86a451933a497da1cd0db7f7f4e009<>res://.godot/imported/20 Gauge Single Isolated.mp3-bbbe35acb63a3c61497be0cb456842c9.mp3str::
 20 Gauge Slow Burst Isolated.mp3::AudioStreamMP3::1953439518413236776::1659508332::1795810775::1::::<><><>0<>0<>28e5ce51d4f6fe84ba1359d13bb05dee<>res://.godot/imported/20 Gauge Slow Burst Isolated.mp3-ae108b834bbc4ca2d835d968efae877d.mp3str::
 20 Gauge Spray Isolated.mp3::AudioStreamMP3::3370976075188783126::1659508408::1795810775::1::::<><><>0<>0<>67e5a6fc2309e8d3f0fc53ce16ad0bf7<>res://.godot/imported/20 Gauge Spray Isolated.mp3-d4ea95a582e477a8c815ee4694d92837.mp3str::
-::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/WAV/::1659508390
+::res://audio/weapons/Snake's SECOND Authentic Gun Sounds/Isolated/20 Gauge/WAV/::1795810775
 20 Gauge Burst Isolated.wav::AudioStreamWAV::2384073137225831601::1659508368::1795810775::1::::<><><>0<>0<>91145be9de41e5575996bb77a7049c96<>res://.godot/imported/20 Gauge Burst Isolated.wav-7a5b4436b1e7803197fc3adb4bd97934.sample::
 20 Gauge Double Tap Isolated.wav::AudioStreamWAV::7399068331249773666::1659508126::1795810775::1::::<><><>0<>0<>c16bc5a5a76a5c1a23feeace208b2170<>res://.godot/imported/20 Gauge Double Tap Isolated.wav-e408aef64f0869353206a8e93db0b338.sample::
 20 Gauge Single Isolated.wav::AudioStreamWAV::1827487885921876352::1659508020::1795810775::1::::<><><>0<>0<>d6d552287254e6415077951277337696<>res://.godot/imported/20 Gauge Single Isolated.wav-9f49c6aeed0312f70a477409aa05ee32.sample::
@@ -1879,7 +1884,6 @@ buckshot.png::CompressedTexture2D::6264498153156305367::1614816524::1795681976::
 buckshot_brass.png::CompressedTexture2D::7075960501977622160::1614816524::1795681976::1::::<><><>0<>0<>f817968cc2aea148c0dd2b431e073649<>res://.godot/imported/buckshot_brass.png-df2576e9a7e055549600d2b63c814335.ctex::
 gunmetal.png::CompressedTexture2D::7204914346347303104::1614816524::1795681976::1::::<><><>0<>0<>98f78fd73937536b645af5f9e49fdd53<>res://.godot/imported/gunmetal.png-03d7202abf5d0eccdb4e83e3d5faa040.ctex::
 gunwood.png::CompressedTexture2D::1446645606088310688::1614816524::1795681976::1::::<><><>0<>0<>9da6c662ac92cc5a4c9a7d87f2cdbd92<>res://.godot/imported/gunwood.png-d84f8af5ae66984bf56bf8394aa381d0.ctex::
-::res://Release/::1795810701
 ::res://scenes/::1795810496
 anim_editor.tscn::PackedScene::-1::1795810495::0::1::::<><><>0<>0<><>::res://scripts/anim_editor.gd
 customize.tscn::PackedScene::-1::1795810495::0::1::::<><><>0<>0<><>::res://scripts/customize.gd
@@ -1897,16 +1901,16 @@ player.tscn::PackedScene::-1::1795810496::0::1::::<><><>0<>0<><>::res://scripts/
 barrel.tscn::PackedScene::-1::1795810496::0::1::::<><><>0<>0<><>::res://materials/barrel_blue.tres
 crate.tscn::PackedScene::-1::1795810496::0::1::::<><><>0<>0<><>::res://materials/crate.tres
 explosive_barrel.tscn::PackedScene::-1::1795810496::0::1::::<><><>0<>0<><>::res://materials/barrel_red.tres
-::res://scripts/::1795810498
-aim_modifier.gd::GDScript::3000023125426897593::1795152131::0::1::::AimModifier<>SkeletonModifier3D<><>0<>0<><>::
-anim_editor.gd::GDScript::9001871074090897369::1795642185::0::1::::<>Node<><>0<>0<><>::
+::res://scripts/::1795898918
+aim_modifier.gd::GDScript::3000023125426897593::1795819372::0::1::::AimModifier<>SkeletonModifier3D<><>0<>0<><>::
+anim_editor.gd::GDScript::9001871074090897369::1795819372::0::1::::<>Node<><>0<>0<><>::
 anim_lib.gd::GDScript::7055169387663801159::1795728727::0::1::::<>Node<><>0<>0<><>::
 blockout_box.gd::GDScript::1753013468565472289::1795123587::0::1::::BlockoutBox<>StaticBody3D<><>0<>1<><>::
 bone_offset_modifier.gd::GDScript::8926779231159286905::1795129796::0::1::::BoneOffsetModifier<>SkeletonModifier3D<><>0<>0<><>::
-character_model.gd::GDScript::1484051849192795532::1795599761::0::1::::CharacterModel<>Node3D<><>0<>0<><>::
+character_model.gd::GDScript::1484051849192795532::1795819372::0::1::::CharacterModel<>Node3D<><>0<>0<><>::
 customize.gd::GDScript::5039196635129749208::1795123588::0::1::::<>Control<><>0<>0<><>::
 custom_map.gd::GDScript::7838099581985374928::1795123588::0::1::::<>RefCounted<><>0<>0<><>::
-game.gd::GDScript::3984646837391334599::1795810497::0::1::::<>Node<><>0<>0<><>::
+game.gd::GDScript::3984646837391334599::1795897912::0::1::::<>Node<><>0<>0<><>::
 game_hud.gd::GDScript::4384294636329747478::1795672204::0::1::::GameHud<>Control<><>0<>0<><>::
 grip_lock.gd::GDScript::546934196590470807::1795194408::0::1::::GripLock<>SkeletonModifier3D<><>0<>0<><>::
 hand_ik.gd::GDScript::2486311357691679371::1795672202::0::1::::HandIK<>SkeletonModifier3D<><>0<>0<><>::
@@ -1916,27 +1920,41 @@ map_builder.gd::GDScript::3140332157491317452::1795123589::0::1::::<>RefCounted<
 map_editor.gd::GDScript::650218744166685250::1795123590::0::1::::<>Node3D<><>0<>0<><>::
 map_geometry.gd::GDScript::5701639435809717307::1795145943::0::1::::<>Node3D<><>0<>0<><>::
 map_transfer.gd::GDScript::5001113666483237497::1795123590::0::1::::<>RefCounted<><>0<>0<><>::
-menu.gd::GDScript::4446639106440057350::1795810497::0::1::::<>Control<><>0<>0<><>::
-player.gd::GDScript::6789710762105499571::1795810497::0::1::::<>CharacterBody3D<><>0<>0<><>::
-projectiles.gd::GDScript::7947021075708131306::1795672203::0::1::::<>Node3D<><>0<>0<><>::
-props.gd::GDScript::1286131594764697711::1795156191::0::1::::<>Node3D<><>0<>0<><>::
+menu.gd::GDScript::4446639106440057350::1795898918::0::1::::<>Control<><>0<>0<><>::
+party.gd::GDScript::8891568928994355226::1795897912::0::1::::Party<>Node<><>0<>0<><>::
+player.gd::GDScript::6789710762105499571::1795897913::0::1::::<>CharacterBody3D<><>0<>0<><>::
+projectiles.gd::GDScript::7947021075708131306::1795897913::0::1::::<>Node3D<><>0<>0<><>::
+props.gd::GDScript::1286131594764697711::1795897913::0::1::::<>Node3D<><>0<>0<><>::
 psx.gd::GDScript::2628649804492730122::1795145060::0::1::::Psx<>RefCounted<><>0<>0<><>::
 sfx.gd::GDScript::5266259325891943166::1795810497::0::1::::Sfx<>RefCounted<><>0<>0<><>::
 weapons.gd::GDScript::3912816076588881820::1795123625::0::1::::Weapons<>RefCounted<><>0<>0<><>::
-weapon_anim_profile.gd::GDScript::7835690452825674743::1795642185::0::1::::WeaponAnimProfile<>Resource<><>0<>0<><>::
-weapon_data.gd::GDScript::4952455507578018613::1795672204::0::1::::WeaponData<>Resource<><>0<>0<><>::
+weapon_anim_profile.gd::GDScript::7835690452825674743::1795819372::0::1::::WeaponAnimProfile<>Resource<><>0<>0<><>::
+weapon_data.gd::GDScript::4952455507578018613::1795896729::0::1::::WeaponData<>Resource<><>0<>0<><>::
 weapon_ladder.gd::GDScript::520317486846907012::1795123624::0::1::::WeaponLadder<>Resource<><>0<>0<><>::
-weapon_model.gd::GDScript::1211420198810467793::1795685373::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
-world.gd::GDScript::4536108313284676655::1795810498::0::1::::<>Node3D<><>0<>0<><>::
-::res://shaders/::1795155843
+weapon_model.gd::GDScript::1211420198810467793::1795819372::0::1::::WeaponModel<>Node3D<><>0<>0<><>::
+world.gd::GDScript::4536108313284676655::1795897912::0::1::::<>Node3D<><>0<>0<><>::
+::res://shaders/::1795897913
 grit.gdshader::Shader::2916728138269834241::1795154088::0::1::::<><><>0<>0<><>::
+menu_bg.gdshader::Shader::4520682144580831384::1795897913::0::1::::<><><>0<>0<><>::
 muzzle_flash.gdshader::Shader::1629520182479501601::1795145060::0::1::::<><><>0<>0<><>::
 psx_lit.gdshader::Shader::8332133566873729409::1795123626::0::1::::<><><>0<>0<><>::
 psx_post.gdshader::Shader::259906819707456449::1795123626::0::1::::<><><>0<>0<><>::
 vignette.gdshader::Shader::1106103444828045511::1795153736::0::1::::<><><>0<>0<><>::
-::res://tests/::1795681975
+::res://tests/::1795898918
+aeall.gd::GDScript::7045771568725455083::1795819374::0::1::::<>Node<><>0<>0<><>::
+aeall.tscn::PackedScene::-1::1795819374::0::1::::<><><>0<>0<><>::res://tests/aeall.gd
+aefeat.gd::GDScript::6390576413136719771::1795819374::0::1::::<>Node<><>0<>0<><>::
+aefeat.tscn::PackedScene::-1::1795819374::0::1::::<><><>0<>0<><>::res://tests/aefeat.gd
+aesheet.gd::GDScript::5649612653417437922::1795819374::0::1::::<>Node<><>0<>0<><>::
+aesheet.tscn::PackedScene::-1::1795819374::0::1::::<><><>0<>0<><>::res://tests/aesheet.gd
+aeview.gd::GDScript::5470226623484882324::1795819373::0::1::::<>Node<><>0<>0<><>::
+aeview.tscn::PackedScene::-1::1795819373::0::1::::<><><>0<>0<><>::res://tests/aeview.gd
+menushot.gd::GDScript::6311706367547721622::1795898918::0::1::::<>Node<><>0<>0<><>::
+menushot.tscn::PackedScene::-1::1795897915::0::1::::<><><>0<>0<><>::
 srcview.gd::GDScript::233452368775629516::1795679423::0::1::::<>Node3D<><>0<>0<><>::
 srcview.tscn::PackedScene::-1::1795679423::0::1::::<><><>0<>0<><>::res://tests/srcview.gd
+twist.gd::GDScript::1666950697390961068::1795819375::0::1::::<>Node<><>0<>0<><>::
+twist.tscn::PackedScene::-1::1795819375::0::1::::<><><>0<>0<><>::res://tests/twist.gd
 ::res://textures/::1795123704
 brick.png::CompressedTexture2D::4525941314876667770::1795123626::1795123704::1::::<><><>0<>0<>5dea29c9425874c0e80f44fb4ad3c719<>res://.godot/imported/brick.png-a862f8fe817e29f6d92f427a7f45acbc.ctex::
 concrete.png::CompressedTexture2D::6985854491717262501::1795123627::1795123704::1::::<><><>0<>0<>6b9f4b93ca7797e993f70e3cf559cc3e<>res://.godot/imported/concrete.png-8f9f059bf109dbd4461c6d6a89a5897b.ctex::
@@ -1944,12 +1962,12 @@ crate.png::CompressedTexture2D::7145298930212087852::1795123627::1795123704::1::
 dirt.png::CompressedTexture2D::4999518640088739925::1795123628::1795123704::1::::<><><>0<>0<>91a4aaa1506445edcce9f4ea7cf20335<>res://.godot/imported/dirt.png-8f3447f5703c4d1ffe16a06c7c96ba03.ctex::
 metal.png::CompressedTexture2D::6486611270009923480::1795123628::1795123704::1::::<><><>0<>0<>db28f211a75653db6bee4171ae68255e<>res://.godot/imported/metal.png-9741d6c86524c0d6f8de2fc968cc73c2.ctex::
 tile.png::CompressedTexture2D::3386620891754367503::1795123629::1795123704::1::::<><><>0<>0<>cbc1fcb71561827ae6f1389bc4b63de1<>res://.godot/imported/tile.png-8644383a6c109d9e066d6d3d1e5f8130.ctex::
-::res://tools/::1795810498
+::res://tools/::1795897914
 aim_check.gd::GDScript::3944690977238109866::1795152151::0::1::::<>Node3D<><>0<>0<><>::
 aim_check.tscn::PackedScene::-1::1795150289::0::1::::<><><>0<>0<><>::res://tools/aim_check.gd
 audio_check.gd::GDScript::2491928747844295864::1795152027::0::1::::<>Node3D<><>0<>0<><>::
 audio_check.tscn::PackedScene::-1::1795151996::0::1::::<><><>0<>0<><>::res://tools/audio_check.gd
-build_assets.gd::GDScript::6106880538261522301::1795810498::0::1::::<>SceneTree<><>0<>0<><>::
+build_assets.gd::GDScript::6106880538261522301::1795897914::0::1::::<>SceneTree<><>0<>0<><>::
 check_maps.gd::GDScript::8402202021255865564::1795157663::0::1::::<>SceneTree<><>0<>0<><>::
 make_map_props.gd::GDScript::2562492607795063391::1795157663::0::1::::<>SceneTree<><>0<>0<><>::
 psx_bake.gd::GDScript::7308443500912146723::1795679422::0::1::::PsxBake<>RefCounted<><>0<>0<><>::
@@ -1978,7 +1996,7 @@ smg.tres::Resource/WeaponAnimProfile::-1::1795135686::0::1::::<><><>0<>0<><>::re
 fp_shotgun.glb::PackedScene::5377485322803296885::1795136641::1795144678::1::::<><><>0<>0<>751eb67c0a368c5c61c15d7f484ddbcb<>res://.godot/imported/fp_shotgun.glb-43b071345d7c1febebcd0140d4b47907.scn::uid://msrn5ce1oxu5::::res://weapons/anim/_backup_before_arm_fix/glb/fp_shotgun_FPS_Arms_Albedo.png
 fp_shotgun_FPS_Arms_Albedo.png::CompressedTexture2D::880481906434435250::1795144678::1795144679::1::::<><><>0<>0<>1df933a3dfa34eaf6becb96b83e3766b<>res://.godot/imported/fp_shotgun_FPS_Arms_Albedo.png-d751781328737639f6d4c6eb0cf33455.s3tc.ctex::
 tp_shotgun.glb::PackedScene::5012547280138195833::1795136641::1795144679::1::::<><><>0<>0<>ea18fd5676469a489e7cd78e0b21933a<>res://.godot/imported/tp_shotgun.glb-701372bf7d0c9afbefd0289d35711654.scn::
-::res://weapons/data/::1795810538
+::res://weapons/data/::1795897915
 01_service_pistol.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
 02_magnum_revolver.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
 03_machine_pistol.tres::Resource::-1::1795123630::0::1::::<><><>0<>0<><>::
@@ -1995,39 +2013,39 @@ tp_shotgun.glb::PackedScene::5012547280138195833::1795136641::1795144679::1::::<
 14_railgun.tres::Resource::-1::1795123633::0::1::::<><><>0<>0<><>::
 15_rocket_launcher.tres::Resource::-1::1795123633::0::1::::<><><>0<>0<><>::
 16_energy_sword.tres::Resource::-1::1795123633::0::1::::<><><>0<>0<><>::
-assault_rifle.tres::Resource/WeaponData::-1::1795810498::0::1::::<><><>0<>0<><>::res://audio/game/shot_556.ogg<>res://audio/game/reload_ar.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/assault_rifle_view.tscn<>res://weapons/models/assault_rifle_world.tscn
-awp.tres::Resource/WeaponData::-1::1795810498::0::1::::<><><>0<>0<><>::res://audio/game/shot_308.ogg<>res://audio/game/bolt.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/awp_view.tscn<>res://weapons/models/awp_world.tscn
-bfg.tres::Resource/WeaponData::-1::1795810498::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/bfg_view.tscn<>res://weapons/models/bfg_world.tscn
-bow.tres::Resource/WeaponData::-1::1795810499::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/bow_view.tscn<>res://weapons/models/bow_world.tscn
-buster_sword.tres::Resource/WeaponData::-1::1795810499::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/buster_sword_view.tscn<>res://weapons/models/buster_sword_world.tscn
-crowbar.tres::Resource/WeaponData::-1::1795810499::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/crowbar_view.tscn<>res://weapons/models/crowbar_world.tscn
-dl44.tres::Resource/WeaponData::-1::1795810499::0::1::::<><><>0<>0<><>::res://audio/game/scifi_shot1.ogg<>res://audio/game/charging_handle.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/dl44_view.tscn<>res://weapons/models/dl44_world.tscn
-energy_sword.tres::Resource/WeaponData::-1::1795810500::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/energy_sword_view.tscn<>res://weapons/models/energy_sword_world.tscn
-fire_flower.tres::Resource/WeaponData::-1::1795810500::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/fire_flower_view.tscn<>res://weapons/models/fire_flower_world.tscn
-flak_cannon.tres::Resource/WeaponData::-1::1795810500::0::1::::<><><>0<>0<><>::res://audio/game/shot_20g.ogg<>res://audio/game/pump.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/flak_cannon_view.tscn<>res://weapons/models/flak_cannon_world.tscn
-fork.tres::Resource/WeaponData::-1::1795810500::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/fork_view.tscn<>res://weapons/models/fork_world.tscn
-frag_grenade.tres::Resource/WeaponData::-1::1795810500::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/frag_grenade_view.tscn<>res://weapons/models/frag_grenade_world.tscn
-golden_gun.tres::Resource/WeaponData::-1::1795810501::0::1::::<><><>0<>0<><>::res://audio/game/shot_22.ogg<>res://audio/game/reload_break.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/golden_gun_view.tscn<>res://weapons/models/golden_gun_world.tscn
-gravity_gun.tres::Resource/WeaponData::-1::1795810501::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/gravity_gun_view.tscn<>res://weapons/models/gravity_gun_world.tscn
-lancer.tres::Resource/WeaponData::-1::1795810501::0::1::::<><><>0<>0<><>::res://audio/game/shot_762.ogg<>res://audio/game/reload_ak.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/lancer_view.tscn<>res://weapons/models/lancer_world.tscn
-lightsaber.tres::Resource/WeaponData::-1::1795810534::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/lightsaber_view.tscn<>res://weapons/models/lightsaber_world.tscn
-master_sword.tres::Resource/WeaponData::-1::1795810534::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/master_sword_view.tscn<>res://weapons/models/master_sword_world.tscn
-mega_buster.tres::Resource/WeaponData::-1::1795810534::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/mega_buster_view.tscn<>res://weapons/models/mega_buster_world.tscn
-needler.tres::Resource/WeaponData::-1::1795810535::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/needler_view.tscn<>res://weapons/models/needler_world.tscn
-noisy_cricket.tres::Resource/WeaponData::-1::1795810535::0::1::::<><><>0<>0<><>::res://audio/game/energy_burst.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/noisy_cricket_view.tscn<>res://weapons/models/noisy_cricket_world.tscn
-pistol.tres::Resource/WeaponData::-1::1795810535::0::1::::<><><>0<>0<><>::res://audio/game/shot_9mm.ogg<>res://audio/game/reload_pistol.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/pistol_view.tscn<>res://weapons/models/pistol_world.tscn
-plasma_grenade.tres::Resource/WeaponData::-1::1795810535::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/plasma_grenade_view.tscn<>res://weapons/models/plasma_grenade_world.tscn
-portal_gun.tres::Resource/WeaponData::-1::1795810536::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/portal_gun_view.tscn<>res://weapons/models/portal_gun_world.tscn
-proton_pack.tres::Resource/WeaponData::-1::1795810536::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/proton_pack_view.tscn<>res://weapons/models/proton_pack_world.tscn
-pulse_rifle.tres::Resource/WeaponData::-1::1795810536::0::1::::<><><>0<>0<><>::res://audio/game/shot_556.ogg<>res://audio/game/reload_ar.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/pulse_rifle_view.tscn<>res://weapons/models/pulse_rifle_world.tscn
-railgun.tres::Resource/WeaponData::-1::1795810536::0::1::::<><><>0<>0<><>::res://audio/game/energy_burst.ogg<>res://audio/game/charging_handle.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/railgun_view.tscn<>res://weapons/models/railgun_world.tscn
-ray_gun.tres::Resource/WeaponData::-1::1795810536::0::1::::<><><>0<>0<><>::res://audio/game/scifi_shot2.ogg<>res://audio/game/charging_handle.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/ray_gun_view.tscn<>res://weapons/models/ray_gun_world.tscn
-rocket_launcher.tres::Resource/WeaponData::-1::1795810537::0::1::::<><><>0<>0<><>::res://audio/game/pump.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/rocket_launcher_view.tscn<>res://weapons/models/rocket_launcher_world.tscn
-shotgun.tres::Resource/WeaponData::-1::1795810537::0::1::::<><><>0<>0<><>::res://audio/game/shot_20g.ogg<>res://audio/game/shell_load.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/shotgun_view.tscn<>res://weapons/models/shotgun_world.tscn
-smg.tres::Resource/WeaponData::-1::1795810537::0::1::::<><><>0<>0<><>::res://audio/game/shot_9mm.ogg<>res://audio/game/reload_ar.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/smg_view.tscn<>res://weapons/models/smg_world.tscn
-super_shotgun.tres::Resource/WeaponData::-1::1795810537::0::1::::<><><>0<>0<><>::res://audio/game/shot_20g.ogg<>res://audio/game/reload_break.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/super_shotgun_view.tscn<>res://weapons/models/super_shotgun_world.tscn
-wand.tres::Resource/WeaponData::-1::1795810537::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/wand_view.tscn<>res://weapons/models/wand_world.tscn
-zapper.tres::Resource/WeaponData::-1::1795810538::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/zapper_view.tscn<>res://weapons/models/zapper_world.tscn
+assault_rifle.tres::Resource/WeaponData::-1::1795896730::0::1::::<><><>0<>0<><>::res://audio/game/shot_556.ogg<>res://audio/game/reload_ar.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/assault_rifle_view.tscn<>res://weapons/models/assault_rifle_world.tscn
+awp.tres::Resource/WeaponData::-1::1795896730::0::1::::<><><>0<>0<><>::res://audio/game/shot_308.ogg<>res://audio/game/bolt.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/awp_view.tscn<>res://weapons/models/awp_world.tscn
+bfg.tres::Resource/WeaponData::-1::1795896730::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/bfg_view.tscn<>res://weapons/models/bfg_world.tscn
+bow.tres::Resource/WeaponData::-1::1795896731::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/bow_view.tscn<>res://weapons/models/bow_world.tscn
+buster_sword.tres::Resource/WeaponData::-1::1795896731::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/buster_sword_view.tscn<>res://weapons/models/buster_sword_world.tscn
+crowbar.tres::Resource/WeaponData::-1::1795896731::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/crowbar_view.tscn<>res://weapons/models/crowbar_world.tscn
+dl44.tres::Resource/WeaponData::-1::1795896731::0::1::::<><><>0<>0<><>::res://audio/game/scifi_shot1.ogg<>res://audio/game/charging_handle.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/dl44_view.tscn<>res://weapons/models/dl44_world.tscn
+energy_sword.tres::Resource/WeaponData::-1::1795896731::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/energy_sword_view.tscn<>res://weapons/models/energy_sword_world.tscn
+fire_flower.tres::Resource/WeaponData::-1::1795896732::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/fire_flower_view.tscn<>res://weapons/models/fire_flower_world.tscn
+flak_cannon.tres::Resource/WeaponData::-1::1795896732::0::1::::<><><>0<>0<><>::res://audio/game/shot_20g.ogg<>res://audio/game/pump.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/flak_cannon_view.tscn<>res://weapons/models/flak_cannon_world.tscn
+fork.tres::Resource/WeaponData::-1::1795896732::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/fork_view.tscn<>res://weapons/models/fork_world.tscn
+frag_grenade.tres::Resource/WeaponData::-1::1795896732::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/frag_grenade_view.tscn<>res://weapons/models/frag_grenade_world.tscn
+golden_gun.tres::Resource/WeaponData::-1::1795896732::0::1::::<><><>0<>0<><>::res://audio/game/shot_22.ogg<>res://audio/game/reload_break.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/golden_gun_view.tscn<>res://weapons/models/golden_gun_world.tscn
+gravity_gun.tres::Resource/WeaponData::-1::1795896733::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/gravity_gun_view.tscn<>res://weapons/models/gravity_gun_world.tscn
+lancer.tres::Resource/WeaponData::-1::1795896733::0::1::::<><><>0<>0<><>::res://audio/game/shot_762.ogg<>res://audio/game/reload_ak.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/lancer_view.tscn<>res://weapons/models/lancer_world.tscn
+lightsaber.tres::Resource/WeaponData::-1::1795896733::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/lightsaber_view.tscn<>res://weapons/models/lightsaber_world.tscn
+master_sword.tres::Resource/WeaponData::-1::1795896733::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/master_sword_view.tscn<>res://weapons/models/master_sword_world.tscn
+mega_buster.tres::Resource/WeaponData::-1::1795896733::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/mega_buster_view.tscn<>res://weapons/models/mega_buster_world.tscn
+needler.tres::Resource/WeaponData::-1::1795896734::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/needler_view.tscn<>res://weapons/models/needler_world.tscn
+noisy_cricket.tres::Resource/WeaponData::-1::1795896734::0::1::::<><><>0<>0<><>::res://audio/game/energy_burst.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/noisy_cricket_view.tscn<>res://weapons/models/noisy_cricket_world.tscn
+pistol.tres::Resource/WeaponData::-1::1795896734::0::1::::<><><>0<>0<><>::res://audio/game/shot_9mm.ogg<>res://audio/game/reload_pistol.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/pistol_view.tscn<>res://weapons/models/pistol_world.tscn
+plasma_grenade.tres::Resource/WeaponData::-1::1795896734::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/plasma_grenade_view.tscn<>res://weapons/models/plasma_grenade_world.tscn
+portal_gun.tres::Resource/WeaponData::-1::1795896734::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/portal_gun_view.tscn<>res://weapons/models/portal_gun_world.tscn
+proton_pack.tres::Resource/WeaponData::-1::1795896735::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/proton_pack_view.tscn<>res://weapons/models/proton_pack_world.tscn
+pulse_rifle.tres::Resource/WeaponData::-1::1795896735::0::1::::<><><>0<>0<><>::res://audio/game/shot_556.ogg<>res://audio/game/reload_ar.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/pulse_rifle_view.tscn<>res://weapons/models/pulse_rifle_world.tscn
+railgun.tres::Resource/WeaponData::-1::1795896735::0::1::::<><><>0<>0<><>::res://audio/game/energy_burst.ogg<>res://audio/game/charging_handle.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/railgun_view.tscn<>res://weapons/models/railgun_world.tscn
+ray_gun.tres::Resource/WeaponData::-1::1795896735::0::1::::<><><>0<>0<><>::res://audio/game/scifi_shot2.ogg<>res://audio/game/charging_handle.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/ray_gun_view.tscn<>res://weapons/models/ray_gun_world.tscn
+rocket_launcher.tres::Resource/WeaponData::-1::1795896735::0::1::::<><><>0<>0<><>::res://audio/game/pump.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/rocket_launcher_view.tscn<>res://weapons/models/rocket_launcher_world.tscn
+shotgun.tres::Resource/WeaponData::-1::1795897915::0::1::::<><><>0<>0<><>::res://audio/game/shot_20g.ogg<>res://audio/game/shell_load.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/shotgun_view.tscn<>res://weapons/models/shotgun_world.tscn
+smg.tres::Resource/WeaponData::-1::1795896736::0::1::::<><><>0<>0<><>::res://audio/game/shot_9mm.ogg<>res://audio/game/reload_ar.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/smg_view.tscn<>res://weapons/models/smg_world.tscn
+super_shotgun.tres::Resource/WeaponData::-1::1795896736::0::1::::<><><>0<>0<><>::res://audio/game/shot_20g.ogg<>res://audio/game/reload_break.ogg<>res://scripts/weapon_data.gd<>res://weapons/models/super_shotgun_view.tscn<>res://weapons/models/super_shotgun_world.tscn
+wand.tres::Resource/WeaponData::-1::1795896736::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/wand_view.tscn<>res://weapons/models/wand_world.tscn
+zapper.tres::Resource/WeaponData::-1::1795896736::0::1::::<><><>0<>0<><>::res://scripts/weapon_data.gd<>res://weapons/models/zapper_view.tscn<>res://weapons/models/zapper_world.tscn
 ::res://weapons/models/::1795810579
 assault_rifle_view.tscn::PackedScene::-1::1795810538::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/fp/fp_rifle.glb
 assault_rifle_world.tscn::PackedScene::-1::1795810538::0::1::::<><><>0<>0<><>::res://scripts/weapon_model.gd<>res://assets/weapons/tp/tp_rifle.glb

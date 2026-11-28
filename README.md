@@ -31,6 +31,11 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 
 You get one kill per weapon level. Killing with the last weapon wins the match. A melee kill on another player demotes them one level ("humiliation"), as in COD.
 
+- **Grenade kills** only promote every 2nd time (`GRENADE_KILLS_TO_PROMOTE` in `scripts/world.gd`). The kill feed shows the count, e.g. "Frag Grenade (1/2)". Progress carries over between lives and resets when your level changes.
+- **Headshots for one-hit kills:** a gun can only kill from full health with a headshot. A body hit that would do 100+ is cut to 55, so it takes two (`WeaponData.body_hit`). This applies to the AWP, Golden Gun, Railgun, Elder Wand and charged Mega Buster. The Ray Gun is tuned so a direct hit plus its splash takes two to the body. Exceptions that keep one-hit body kills: the shotguns, Flak Cannon and explosives (`BODY_ONE_SHOT` in `tools/build_assets.gd`), and all melee. Projectiles can now headshot too, not just arrows.
+- **Hitboxes are a little generous:** a shot that passes within 14 cm of someone's body still hits (`HIT_PAD` in `scripts/world.gd`), for bullets and projectiles alike.
+- **Gravity gun:** the prop you're holding doesn't collide with you, so you can't shove yourself around with it or ride it. It stays in front of walls when you face one, and only thrown or punted props hurt people.
+
 **Medkits** (Half-Life, `assets/items/Medkit`) are scattered over every map: walk over one when hurt for +50 HP; it comes back after 20 s. The host places and owns them, and bots go for them when low.
 
 ### Audio
@@ -44,11 +49,22 @@ You get one kill per weapon level. Killing with the last weapon wins the match. 
 
 ## Main menu
 
-- **Play Offline (Bots)**: solo against bots.
-- **Host Game / Join Game**: port 7777 by default. Forward UDP 7777 to play over the internet.
-- **Bots / Bot skill / Map**: the map list includes your custom maps.
-- **Customize**: character select.
-- **Map Editor**: build your own maps.
+You (and your party) stand in a random map, picked from the built-in ones (not the test yard) each time the menu opens. The spot is chosen from where the map's props or spawns sit: level floor, room for the camera, and a long view behind. If no good spot turns up, it falls back to the sunset backdrop (`shaders/menu_bg.gdshader`). The menu is on the right (`scripts/menu.gd`; fonts Anton + Roboto in `assets/fonts`, both OFL).
+
+- **PLAY** (bottom right), with the match's **MAP** and **BOTS** above it:
+  - On your own: offline against bots.
+  - As party leader: hosts the match and brings the whole party in. Anyone can still join it later.
+  - As a party member: waits for the leader, or shows **JOIN MATCH** if they're already playing.
+- **Party** (the **+** under the players):
+  - **OPEN A PARTY** and give friends the address it shows. They type it under **JOIN A FRIEND**.
+  - Up to 8 players. Everyone in the party stands on the stage with their name; the leader has a crown.
+  - After a match the party regroups: the leader's lobby reopens and the members reconnect to it.
+  - Joining an address that's mid-match puts you straight into that match.
+  - Over the internet the leader needs to forward UDP on the port (7777 by default, changeable in Settings).
+- **EDIT**: your character and the bot roster (Customize).
+- **Your name**: top right, click and type.
+- **Settings**: bot skill, difficulty ramp, audio output and volumes, network port, and the controls.
+- **Map Editor** / **Animation Editor** / **Quit**.
 
 ## Customization
 

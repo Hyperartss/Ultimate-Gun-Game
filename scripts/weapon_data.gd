@@ -47,6 +47,10 @@ extends Resource
 ## Camera kick per shot, degrees.
 @export var recoil := 1.0
 @export var headshot_mult := 1.5
+## Only headshots kill outright: a body hit big enough to kill from full health is cut to
+## BODY_HIT, so the body takes two. Set for shotguns and explosives, which keep one-hit kills
+## (melee always does).
+@export var body_one_shot := false
 @export var zoom_fov := 55.0
 ## HUD skin while this weapon is held (halo, doom, minecraft, zelda, megaman, mario, halflife,
 ## portal, cs, codz, goldeneye, gears, starwars, wand, cod). Empty = pick from source_game.
@@ -120,3 +124,12 @@ func is_melee() -> bool:
 
 func uses_ammo() -> bool:
 	return magazine > 0 and behavior in ["gun", "needler", "projectile", "charge"]
+
+const ONE_SHOT_DAMAGE := 100.0
+const BODY_HIT := 55.0
+
+## Damage of one shot's hit on one player (all its pellets together), after the headshot rule.
+func body_hit(dmg: float, headshot: bool) -> float:
+	if headshot or body_one_shot or dmg < ONE_SHOT_DAMAGE:
+		return dmg
+	return BODY_HIT

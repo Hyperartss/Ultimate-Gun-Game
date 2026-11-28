@@ -321,6 +321,10 @@ func _ik_view(it: Dictionary, n: String, anchor: Vector3, aim: Vector3, keys: Di
 # into Holder keys: the custom weapon moves the way the pack's gun / knife moves, and HandIK keeps
 # your own arms on it. Nothing is played from the packs at runtime.
 
+## Weapons that may still kill with one body hit (WeaponData.body_one_shot): shotguns up close
+## and explosives. Every other gun needs a headshot for that, and two to the body.
+const BODY_ONE_SHOT := ["shotgun", "super_shotgun", "flak_cannon", "rocket_launcher", "bfg", "noisy_cricket"]
+
 ## Doom / Quake guns sit dead centre at the bottom of the screen, like in those games.
 const CENTER_ANCHOR := Vector3(0.0, -0.3, -0.42)
 
@@ -1210,7 +1214,7 @@ func _weapons() -> void:
 			"stats": {"damage": 22.0, "fire_rate": 13.0, "automatic": true, "spread": 2.6, "magazine": 32, "recoil": 0.6, "max_range": 70.0, "zoom_fov": 60.0, "bot_range": 10.0, "fallback_sound": "shot", "sound_pitch": 1.25}},
 		{"id": "shotgun", "name": "Pump Shotgun", "game": "Standard Issue", "behavior": "gun", "style": "rifle", "view": func(): return _retro_view("shotgun"),
 			"world": func(): return _canon_world(I["shotgun"], "ShotgunWorld"),
-			"stats": {"damage": 14.0, "pellets": 9, "fire_rate": 1.1, "automatic": false, "spread": 6.0, "ads_spread_mult": 0.7, "magazine": 6, "shell_reload": true, "recoil": 5.0, "max_range": 35.0, "zoom_fov": 65.0, "bot_range": 7.0, "fallback_sound": "heavy", "sound_pitch": 0.8}},
+			"stats": {"damage": 17.0, "pellets": 10, "fire_rate": 1.35, "automatic": false, "spread": 4.5, "ads_spread_mult": 0.6, "magazine": 7, "shell_reload": true, "recoil": 4.5, "max_range": 45.0, "zoom_fov": 65.0, "bot_range": 7.0, "fallback_sound": "heavy", "sound_pitch": 0.8}},
 		{"id": "assault_rifle", "name": "Assault Rifle", "game": "Standard Issue", "behavior": "gun", "style": "rifle", "view": func(): return _retro_view("rifle"),
 			"world": func(): return _canon_world(I["rifle"], "RifleWorld"),
 			"stats": {"damage": 28.0, "fire_rate": 10.0, "automatic": true, "spread": 1.8, "magazine": 30, "recoil": 0.9, "zoom_fov": 50.0, "bot_range": 16.0, "fallback_sound": "shot", "sound_pitch": 1.0}},
@@ -1308,8 +1312,8 @@ func _weapons() -> void:
 		{"id": "ray_gun", "name": "Ray Gun", "game": "Call of Duty: Zombies", "behavior": "projectile", "style": "pistol",
 			"view": func(): return _gun_view(I["ray_gun"], "RayGunView", Vector3(0.17, -0.2, -0.5), Vector3(3, 5, 0), "pistol"),
 			"world": func(): return _canon_world(I["ray_gun"], "RayGunWorld"),
-			"stats": {"damage": 60.0, "fire_rate": 3.2, "magazine": 20, "reload_time": 2.6, "can_aim": false, "projectile_kind": "raygun", "projectile_speed": 55.0,
-				"splash_damage": 45.0, "splash_radius": 2.0, "recoil": 0.8, "show_tracer": false, "bot_range": 16.0, "fallback_sound": "laser", "sound_pitch": 1.3}},
+			"stats": {"damage": 45.0, "fire_rate": 3.2, "magazine": 20, "reload_time": 2.6, "can_aim": false, "projectile_kind": "raygun", "projectile_speed": 55.0,
+				"splash_damage": 40.0, "splash_radius": 2.0, "recoil": 0.8, "show_tracer": false, "bot_range": 16.0, "fallback_sound": "laser", "sound_pitch": 1.3}},
 		{"id": "wand", "name": "Elder Wand", "game": "Harry Potter", "behavior": "projectile", "style": "pistol",
 			"view": func(): return _gun_view(I["wand"], "WandView", Vector3(0.15, -0.14, -0.42), Vector3(4, 2, 0), "pistol", _keys_wand(), ["fire", "reload"]),
 			"world": func(): return _canon_world(I["wand"], "WandWorld"),
@@ -1396,6 +1400,7 @@ func _weapons() -> void:
 		d.world_model = load(world_path)
 		for k in s["stats"]:
 			d.set(k, s["stats"][k])
+		d.body_one_shot = s["id"] in BODY_ONE_SHOT
 		if WEAPON_SOUNDS.has(s["id"]):
 			var snd: Array = WEAPON_SOUNDS[s["id"]]
 			if snd[0] != "":

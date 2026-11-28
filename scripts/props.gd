@@ -12,6 +12,11 @@ const SCENES := {
 const SYNC_RATE := 20.0
 ## Minimum relative speed for a prop to hurt a player.
 const HURT_SPEED := 7.0
+## A held prop follows your aim at most this fast (swinging it round can't make it a missile).
+const HELD_MAX_SPEED := 18.0
+## After a throw or drop the prop keeps ignoring its holder this long, so it doesn't clip them
+## on the way out.
+const RELEASE_GRACE := 0.4
 
 var world: Node
 var props: Array[RigidBody3D] = []
@@ -37,6 +42,8 @@ func _spawn(kind: String, xf: Transform3D) -> void:
 	p.global_transform = xf
 	p.collision_layer = 4
 	p.collision_mask = 1 | 2 | 4
+	# launched props are fast: sweep them so they can't tunnel through thin walls
+	p.continuous_cd = true
 	if multiplayer.is_server():
 		p.contact_monitor = true
 		p.max_contacts_reported = 4
@@ -99,9 +106,17 @@ func _update_held(delta: float) -> void:
 			release(i)
 			continue
 		var head: Node3D = e.head
-		var target := head.global_position - head.global_transform.basis.z * (w.hold_distance + _radius(p))
+		var fwd: Vector3 = -head.global_transform.basis.z
+		var reach := w.hold_distance + _radius(p)
+		# facing a wall: hold it in front of the wall instead of grinding it into it
+		var q := PhysicsRayQueryParameters3D.create(head.global_position, head.global_position + fwd * reach, 1)
+		q.exclude = [p.get_rid(), e.get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			reach = maxf(0.3, head.global_position.distance_to(hit["position"]) - _radius(p))
+		var target: Vector3 = head.global_position + fwd * reach
 		var to := target - p.global_position
-		p.linear_velocity = to * 15.0
+		p.linear_velocity = (to * 15.0).limit_length(HELD_MAX_SPEED)
 		p.angular_velocity = p.angular_velocity.lerp(Vector3.ZERO, minf(1.0, delta * 8.0))
 		p.sleeping = false
 
@@ -114,19 +129,54 @@ func holder_of(entity_name: String) -> int:
 			return i
 	return -1
 
-func grab(i: int, entity_name: String) -> void:
+func grab(i: int, entity_name: String) -> bool:
 	var p := get_prop(i)
 	if p == null or held.has(i):
-		return
+		return false
 	held[i] = entity_name
 	p.gravity_scale = 0.0
 	p.set_meta("thrower", entity_name)
+	_hold_rpc(i, entity_name, true)
+	_set_ignore(i, entity_name, true)
+	return true
 
 func release(i: int) -> void:
 	var p := get_prop(i)
+	var holder: String = held.get(i, "")
 	held.erase(i)
 	if p:
 		p.gravity_scale = 1.0
+	if holder != "":
+		_hold_rpc(i, holder, false)
+		_set_ignore(i, holder, false)
+
+## Only players in the match get it (someone sitting in the party lobby has no props).
+func _hold_rpc(i: int, entity_name: String, on: bool) -> void:
+	for id in world.joined_peers:
+		cl_hold.rpc_id(id, i, entity_name, on)
+
+## Everyone: the holder and the prop they carry don't collide (no shoving yourself around with
+## it, no riding it), on every peer since each one moves its own player against the props.
+@rpc("authority", "call_remote", "reliable")
+func cl_hold(i: int, entity_name: String, on: bool) -> void:
+	_set_ignore(i, entity_name, on)
+
+func _set_ignore(i: int, entity_name: String, on: bool) -> void:
+	var p := get_prop(i)
+	var e: Node = world.get_entity(entity_name) if world else null
+	if p == null or e == null or not (e is PhysicsBody3D):
+		return
+	var tok: int = int(p.get_meta("ignore_tok", 0)) + 1
+	p.set_meta("ignore_tok", tok)
+	if on:
+		p.add_collision_exception_with(e)
+		(e as PhysicsBody3D).add_collision_exception_with(p)
+		return
+	# let go: stop ignoring them shortly after, unless it was picked up again meanwhile
+	get_tree().create_timer(RELEASE_GRACE).timeout.connect(func() -> void:
+		if is_instance_valid(p) and is_instance_valid(e) and int(p.get_meta("ignore_tok", 0)) == tok:
+			p.remove_collision_exception_with(e)
+			(e as PhysicsBody3D).remove_collision_exception_with(p))
 
 func launch(i: int, dir: Vector3, speed: float, entity_name: String) -> void:
 	var p := get_prop(i)
@@ -151,7 +201,8 @@ func _on_prop_hit(body: Node, p: RigidBody3D) -> void:
 	if not is_instance_valid(p):
 		return
 	var speed := p.linear_velocity.length()
-	if body.has_method("is_entity") and body.alive and speed > HURT_SPEED:
+	# a prop someone is carrying bumps people, it doesn't hurt them: only thrown / punted ones do
+	if body.has_method("is_entity") and body.alive and speed > HURT_SPEED and not held.has(int(p.get_meta("index"))):
 		var thrower: String = p.get_meta("thrower", "")
 		if world.clock() - float(p.get_meta("thrown_at", -100.0)) > 4.0 or thrower == String(body.name):
 			thrower = ""

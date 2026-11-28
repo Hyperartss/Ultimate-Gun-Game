@@ -520,7 +520,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _server_start() -> void:
 	var p1 := {"name": "P1", "peer": 1, "bot": false, "dname": Game.player_name,
-		"char": Game.resolve_character(Game.character), "pos": pick_spawn(null)}
+		"char": Game.my_character(), "pos": pick_spawn(null)}
 	var nbots := Game.bot_count
 	if Game.test_start_level >= 0:
 		p1["level"] = Game.test_start_level
@@ -584,7 +584,7 @@ func _finish_join(path: String) -> void:
 	if not load_map(path):
 		return
 	hud.center_message("", 0.0)
-	request_join.rpc_id(1, Game.player_name, Game.resolve_character(Game.character))
+	request_join.rpc_id(1, Game.player_name, Game.my_character())
 
 func _on_connection_failed() -> void:
 	_abort("Connection failed (%s:%d)" % [Game.join_ip, Game.port])
@@ -625,6 +625,8 @@ func request_join(pname: String, character: String) -> void:
 	_server_spawn({"name": "P%d" % id, "peer": id, "bot": false, "dname": pname,
 		"char": Game.resolve_character(character), "pos": pick_spawn(null)})
 	_all(&"cl_feed", ["%s joined" % pname])
+	if Game.party_test != "":
+		print("[net] %s joined the match" % pname)
 
 func leave() -> void:
 	leaving = true
@@ -1019,22 +1021,29 @@ func _server_gravity(action: String, aname: String, index: int, dir: Vector3) ->
 		return
 	var w: WeaponData = a.weapon()
 	var held: int = props.holder_of(aname)
+	var ok := false
 	match action:
 		"grab":
 			if held < 0 and index >= 0 and not props.held.has(index):
 				var p: RigidBody3D = props.get_prop(index)
 				if p and p.global_position.distance_to(a.head.global_position) <= w.pull_range + 1.0:
-					props.grab(index, aname)
+					ok = props.grab(index, aname)
 		"drop":
 			if held >= 0:
 				props.release(held)
+				ok = true
 		"launch":
 			if held >= 0:
 				props.launch(held, dir, w.launch_speed, aname)
+				ok = true
 		"punt":
-			if index >= 0:
+			if index >= 0 and props.get_prop(index) != null:
 				props.punt(index, dir, w.punt_impulse, aname)
-	_all(&"cl_gravity_fx", [aname, action])
+				ok = true
+	# only tell everyone about what actually happened (a failed grab used to leave the client
+	# thinking it held something)
+	if ok:
+		_all(&"cl_gravity_fx", [aname, action])
 
 @rpc("authority", "call_local", "reliable")
 func cl_gravity_fx(aname: String, action: String) -> void:
@@ -1120,6 +1129,18 @@ func server_damage(tname: String, dmg: float, aname: String, melee: bool, headsh
 	if hp <= 0.0:
 		_server_kill(t, a, melee, headshot, label)
 
+## Grenade kills count toward the next level, but it takes this many of them to get there.
+const GRENADE_KILLS_TO_PROMOTE := 2
+
+var _nade_names: Array = []
+func _is_grenade(label: String) -> bool:
+	if _nade_names.is_empty():
+		for k in ["frag", "plasma"]:
+			var d := load("res://weapons/data/%s_grenade.tres" % k) as WeaponData
+			if d:
+				_nade_names.append(d.display_name)
+	return label != "" and label in _nade_names
+
 func _server_kill(t: Node, a: Node, melee: bool, headshot: bool, label: String) -> void:
 	t.deaths += 1
 	var held: int = props.holder_of(String(t.name))
@@ -1138,7 +1159,15 @@ func _server_kill(t: Node, a: Node, melee: bool, headshot: bool, label: String) 
 			wname = "Melee"
 			humiliation = true
 			t.level = maxi(0, t.level - 1)
+			t.nade_kills = 0
+		elif _is_grenade(label) and a.nade_kills + 1 < GRENADE_KILLS_TO_PROMOTE:
+			# grenade kills only promote every GRENADE_KILLS_TO_PROMOTE-th time
+			a.nade_kills += 1
+			wname = "%s (%d/%d)" % [wname, a.nade_kills, GRENADE_KILLS_TO_PROMOTE]
 		else:
+			if _is_grenade(label):
+				wname = "%s (%d/%d)" % [wname, GRENADE_KILLS_TO_PROMOTE, GRENADE_KILLS_TO_PROMOTE]
+			a.nade_kills = 0
 			new_level += 1
 			if new_level >= Weapons.count():
 				winner = a
@@ -1150,6 +1179,28 @@ func _server_kill(t: Node, a: Node, melee: bool, headshot: bool, label: String) 
 		_server_match_over(winner)
 	else:
 		get_tree().create_timer(RESPAWN_TIME).timeout.connect(_server_respawn.bind(String(t.name)))
+
+## Hitboxes are a little generous: a shot that passes within HIT_PAD of a player's body (their
+## 0.4 m capsule) still hits. Returns {"e": player, "pos": point on the shot} for the first one
+## the path from -> to brushes past, or {} if none. Call with `to` at the wall the shot stopped on.
+const HIT_PAD := 0.14
+
+func near_miss(from: Vector3, to: Vector3, exclude: String) -> Dictionary:
+	var best := {}
+	var best_d := INF
+	for e in get_entities():
+		if not e.alive or String(e.name) == exclude:
+			continue
+		var base: Vector3 = e.global_position
+		var top: float = 1.0 if e.crouching else 1.4
+		var pts := Geometry3D.get_closest_points_between_segments(from, to, base + Vector3(0, 0.4, 0), base + Vector3(0, top, 0))
+		if pts[0].distance_to(pts[1]) > 0.4 + HIT_PAD:
+			continue
+		var d := from.distance_to(pts[0])
+		if d < best_d:
+			best_d = d
+			best = {"e": e, "pos": pts[0]}
+	return best
 
 func _server_respawn(ename: String) -> void:
 	var e := get_entity(ename)
@@ -1167,6 +1218,7 @@ func _server_reset() -> void:
 	if not multiplayer.is_server():
 		return
 	for e in get_entities():
+		e.nade_kills = 0
 		_all(&"cl_stats", [String(e.name), 0, 0, 0])
 	_all(&"cl_match_reset", [])
 	for e in get_entities():

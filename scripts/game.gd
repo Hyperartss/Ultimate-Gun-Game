@@ -39,6 +39,11 @@ var _music_track := ""
 var last_error := ""
 var autotest := ""
 var autotest_time := 0.0
+## Party, at /root/Game/Party (see party.gd).
+var party: Party
+## Tests: --party=host|join, --partysize=N (host starts once N are in), --quitafter=S.
+var party_test := ""
+var party_size := 2
 
 var _catalog: Array = []
 
@@ -49,6 +54,9 @@ func _ready() -> void:
 	_setup_music()
 	# every button in every menu clicks
 	get_tree().node_added.connect(_on_node_added)
+	party = Party.new()
+	party.name = "Party"
+	add_child(party)
 	for a in OS.get_cmdline_user_args():
 		if a == "--autosolo": autotest = "solo"
 		elif a == "--autohost": autotest = "host"
@@ -60,6 +68,10 @@ func _ready() -> void:
 		elif a.begins_with("--map="): map_path = a.substr(6)
 		elif a.begins_with("--speed="): Engine.time_scale = float(a.substr(8))
 		elif a.begins_with("--startlevel="): test_start_level = int(a.substr(13))
+		elif a.begins_with("--party="): party_test = a.substr(8)
+		elif a.begins_with("--partysize="): party_size = int(a.substr(12))
+		elif a.begins_with("--quitafter="):
+			get_tree().create_timer(float(a.substr(12)), true, false, true).timeout.connect(func() -> void: get_tree().quit())
 
 # ---------------------------------------------------------------- settings
 
@@ -179,6 +191,18 @@ func catalog() -> Array:
 func random_character() -> String:
 	var c := catalog().filter(func(e): return not bad_characters.has(e["path"]))
 	return c[randi() % c.size()]["path"] if not c.is_empty() else ""
+
+## Your character for this session: a "random" pick stays the same until you change it (so the
+## menu and your party see one character, not a new one every refresh).
+var _session_pick := ""
+var _session_for := ""
+func my_character() -> String:
+	if character != "random":
+		return resolve_character(character)
+	if _session_for != character or _session_pick == "":
+		_session_pick = resolve_character(character)
+		_session_for = character
+	return _session_pick
 
 func resolve_character(c: String) -> String:
 	return random_character() if c == "" or c == "random" or not ResourceLoader.exists(c) else c

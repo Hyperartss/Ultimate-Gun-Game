@@ -19,6 +19,7 @@ pellets = 20
 magazine = 2
 reload_time = 1.4
 recoil = 5.0
+body_one_shot = true
 can_aim = false
 fire_sound = ExtResource("1_52m02")
 reload_sound = ExtResource("2_1w6gf")
