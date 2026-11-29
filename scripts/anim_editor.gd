@@ -19,7 +19,7 @@
 extends Node
 
 const VIEWMODEL_FOV := 58.7
-const ACCENT := Color(1, 0.65, 0.15)
+const ACCENT := UiTheme.ORANGE
 
 # ---- state
 var weapons: Array = []
@@ -1599,12 +1599,10 @@ func _build_ui() -> void:
 	add_child(layer)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var th := Theme.new()
-	th.default_font_size = 16
-	root.theme = th
 	layer.add_child(root)
+	UiTheme.apply(root)    # the menus' Half-Life / CS look
 	var bg := ColorRect.new()
-	bg.color = Color(0.05, 0.055, 0.07)
+	bg.color = Color8(30, 34, 27)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(bg)
 	var hb := HBoxContainer.new()
@@ -1705,11 +1703,7 @@ func _build_ui() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.draw.connect(_draw_overlay)
 	wrap.add_child(overlay)
-	var tl_panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.09, 0.11)
-	sb.set_content_margin_all(10)
-	tl_panel.add_theme_stylebox_override("panel", sb)
+	var tl_panel := UiTheme.window()
 	center.add_child(tl_panel)
 	var tv := VBoxContainer.new()
 	tl_panel.add_child(tv)
@@ -1901,11 +1895,7 @@ func _set_view(v: bool) -> void:
 	_load_weapon()
 
 func _panel(w: float) -> PanelContainer:
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.1)
-	sb.set_content_margin_all(12)
-	p.add_theme_stylebox_override("panel", sb)
+	var p := UiTheme.window()
 	p.custom_minimum_size.x = w
 	return p
 
@@ -1925,8 +1915,7 @@ func _header(s: String) -> Label:
 func _small(s: String) -> Label:
 	var l := Label.new()
 	l.text = s
-	l.add_theme_font_size_override("font_size", 14)
-	l.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+	l.add_theme_color_override("font_color", UiTheme.TXT_DIM)
 	return l
 
 func _btn(s: String, cb: Callable) -> Button:
@@ -1970,25 +1959,26 @@ class Timeline extends Control:
 	func _draw() -> void:
 		if editor == null:
 			return
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.11, 0.12, 0.15))
+		draw_rect(Rect2(Vector2.ZERO, size), UiTheme.BG_DARK.darkened(0.25))
+		draw_rect(Rect2(Vector2.ZERO, size), UiTheme.BEVEL_DARK, false, 1.0)
 		var sp: float = editor.span()
 		var nat: float = editor.natural_length()
 		if nat > 0.0:
-			draw_rect(Rect2(_x(0), 6, _x(nat) - _x(0), size.y - 12), Color(0.2, 0.26, 0.34))
+			draw_rect(Rect2(_x(0), 6, _x(nat) - _x(0), size.y - 12), UiTheme.BG.darkened(0.1))
 		var step := 0.1 if sp <= 3.0 else 0.5
 		var font := get_theme_default_font()
 		var tt := 0.0
 		while tt <= sp + 0.0001:
 			var major := is_zero_approx(fmod(tt + 0.00001, step * 5.0)) or fmod(tt + 0.00001, step * 5.0) < 0.0002
-			draw_line(Vector2(_x(tt), size.y - (14 if major else 8)), Vector2(_x(tt), size.y), Color(0.5, 0.5, 0.55))
+			draw_line(Vector2(_x(tt), size.y - (14 if major else 8)), Vector2(_x(tt), size.y), UiTheme.TXT_DIM)
 			if major:
-				draw_string(font, Vector2(_x(tt) + 2, 14), "%.1fs" % tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.6, 0.6, 0.65))
+				draw_string(font, Vector2(_x(tt) + 2, 16), "%.1fs" % tt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.TXT_DIM)
 			tt += step
 		var k: Array = editor._keys()
 		for i in k.size():
 			var x := _x(float(k[i]["t"]))
 			var mine: bool = editor._chan_has(k[i])
-			var c := Color(1, 0.65, 0.15) if i == editor.sel_key else (Color(0.9, 0.9, 0.95) if mine else Color(0.45, 0.47, 0.52))
+			var c := UiTheme.ORANGE if i == editor.sel_key else (UiTheme.TXT if mine else UiTheme.TXT_DIM.darkened(0.3))
 			var r := 8.0 if mine or i == editor.sel_key else 5.0
 			var y := size.y * 0.55
 			draw_colored_polygon(PackedVector2Array([Vector2(x, y - r), Vector2(x + r * 0.9, y), Vector2(x, y + r), Vector2(x - r * 0.9, y)]), c)

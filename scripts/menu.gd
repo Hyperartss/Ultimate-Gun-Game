@@ -4,14 +4,20 @@
 ## party member = waits for the leader (or joins their match if they're already in one).
 extends Control
 
-const ACCENT := Color(1.0, 0.8, 0.2)
-const PANEL_BG := Color(0.07, 0.02, 0.05, 0.88)
+const CustomMap := preload("res://scripts/custom_map.gd")
+const ACCENT := Color8(255, 168, 32)
 const SLOT_GAP := 1.05
 const SLOT_ORDER := [0, -1, 1, -2, 2, -3, 3, -4]
 const MAX_SHOWN_HEIGHT := 2.0
 
-var f_big: FontVariation      # Anton, slanted
-var f_ui: FontVariation       # Roboto, condensed semibold
+var f_big: FontVariation      # (same pixel font; kept for older call sites)
+var f_ui: FontVariation       # GNU Unifont, no anti-aliasing
+var party_list: VBoxContainer # names in the party box, bottom right
+var menu_rows: Array = []     # the main menu's buttons, top to bottom
+var setup_box: Control        # map / bots, under PLAY
+var desc_label: Label         # bottom bar: what the selected item does
+var _cam_base := Transform3D()
+var _t := 0.0
 
 var bg: ColorRect
 var sv: SubViewport
@@ -19,6 +25,10 @@ var cam: Camera3D
 var stage: Node3D
 var rig: Node3D               # camera + players; placed somewhere open in the backdrop map
 var backdrop_map: Node3D
+var backdrop_path := ""
+var _backdrop_token := 0
+var _backdrop_t := -1.0      # counts down after a map change, then the backdrop follows
+var _fill: DirectionalLight3D
 var _stage_lights: Array = []
 var tags: Control
 var models := {}              # roster key -> {"node": CharacterModel, "path": String, "tag": Label}
@@ -60,17 +70,16 @@ func _ready() -> void:
 	_build_stage()
 	_load_backdrop_map.call_deferred()
 	_build_top()
-	_build_right_menu()
-	_build_play()
 	_build_party_bar()
+	_build_right_menu()
 	_build_party_panel()
 	_build_settings()
-	toast = _label("", f_ui, 22, Color.WHITE)
+	toast = _label("", f_ui, S, Color.WHITE)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	toast.position = Vector2(48, -70)
-	toast.offset_left = 48
-	toast.offset_top = -70
-	toast.offset_bottom = -40
+	toast.offset_left = 96
+	toast.offset_right = 1000
+	toast.offset_top = -96
+	toast.offset_bottom = -64
 	add_child(toast)
 
 	# (in a party, the host leaving the match is just the party coming back here)
@@ -90,32 +99,38 @@ func _ready() -> void:
 	match Game.party_test:
 		"host": Game.party.open()
 		"join": Game.party.join(Game.join_ip)
+	_focus_menu.call_deferred()
 
 # =============================================================== look
+# Half-Life / CS 1.6 style: a pixel font (GNU Unifont, crisp at multiples of 16 px), the menu as a
+# plain list on the left that lights up Half-Life orange, and Steam-era olive windows with bevelled
+# buttons for the dialogs. The map behind is shown as-is, the players stand right of centre.
+
+const S := UiTheme.S
+const M := UiTheme.M
+const L := UiTheme.L
+const BG := UiTheme.BG
+const BG_DARK := UiTheme.BG_DARK
+const TXT := UiTheme.TXT
+const TXT_DIM := UiTheme.TXT_DIM
+const ORANGE := UiTheme.ORANGE
+const SEL := UiTheme.SEL
 
 func _fonts() -> void:
-	f_big = FontVariation.new()
-	f_big.base_font = load("res://assets/fonts/Anton-Regular.ttf")
-	# slanted like an italic (x leans with height)
-	f_big.variation_transform = Transform2D(Vector2(1, 0.2), Vector2(0, 1), Vector2.ZERO)
-	f_ui = FontVariation.new()
-	f_ui.base_font = load("res://assets/fonts/Roboto-Variable.ttf")
-	var ts := TextServerManager.get_primary_interface()
-	f_ui.variation_opentype = {ts.name_to_tag("wdth"): 80.0, ts.name_to_tag("wght"): 600.0}
-	var th := Theme.new()
-	th.default_font = f_ui
-	th.default_font_size = 22
-	# dark translucent inputs / dropdowns / buttons inside panels
-	for t in ["LineEdit", "OptionButton", "Button"]:
-		th.set_stylebox("normal", t, _box(Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.25)))
-		th.set_stylebox("hover", t, _box(Color(1, 1, 1, 0.14), ACCENT))
-		th.set_stylebox("pressed", t, _box(Color(1, 1, 1, 0.2), ACCENT))
-		th.set_stylebox("focus", t, _box(Color(0, 0, 0, 0), ACCENT))
-	th.set_stylebox("read_only", "LineEdit", _box(Color(1, 1, 1, 0.04), Color(1, 1, 1, 0.12)))
-	th.set_color("font_hover_color", "Button", ACCENT)
-	theme = th
+	f_ui = UiTheme.font()
+	f_big = f_ui
+	UiTheme.apply(self)
 
-func _box(fill: Color, border: Color, bw: int = 2) -> StyleBoxFlat:
+func _bevel(fill: Color, sunken: bool) -> StyleBoxTexture:
+	return UiTheme.bevel(fill, sunken)
+
+func _flat(c: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = c
+	sb.set_content_margin_all(4)
+	return sb
+
+func _box(fill: Color, border: Color, bw: int = 1) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = fill
 	sb.border_color = border
@@ -129,45 +144,55 @@ func _label(text: String, font: Font, size: int, col: Color) -> Label:
 	l.add_theme_font_override("font", font)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.35))
-	l.add_theme_constant_override("shadow_offset_x", 2)
-	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	var sh := 2 if size <= S else 4
+	l.add_theme_constant_override("shadow_offset_x", sh)
+	l.add_theme_constant_override("shadow_offset_y", sh)
 	return l
 
-## A big slanted text button with no box: white, accent on hover.
+## A main-menu item (orange + arrow when selected), from the shared theme.
+func _row_button(text: String, size: int, cb: Callable, desc: String = "") -> Button:
+	var b := UiTheme.menu_item(text, cb, size)
+	b.set_meta("desc", desc)
+	return b
+
+## Small flat text button (the < > steppers).
 func _text_button(text: String, size: int, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.flat = true
-	b.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", f_big)
+	b.add_theme_font_override("font", f_ui)
 	b.add_theme_font_size_override("font_size", size)
-	b.add_theme_color_override("font_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_color", ACCENT)
-	b.add_theme_color_override("font_pressed_color", ACCENT.darkened(0.2))
-	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.35))
-	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.25))
-	b.add_theme_constant_override("outline_size", 4)
-	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
-		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 	b.pressed.connect(cb)
 	return b
 
+## A Steam-era window: olive panel with a bevel, a title and a close button.
 func _panel() -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := _box(PANEL_BG, ACCENT, 0)
-	sb.border_width_top = 4
-	sb.set_content_margin_all(28)
+	var sb := _bevel(BG, false)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 18
 	p.add_theme_stylebox_override("panel", sb)
 	return p
 
 func _build_backdrop() -> void:
+	# only seen if no map loads
 	bg = ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/menu_bg.gdshader")
+	mat.set_shader_parameter("sky_top", Color(0.05, 0.06, 0.05))
+	mat.set_shader_parameter("sky_mid", Color(0.16, 0.17, 0.13))
+	mat.set_shader_parameter("sky_low", Color(0.42, 0.36, 0.24))
+	mat.set_shader_parameter("sun_hi", Color(0.95, 0.75, 0.4))
+	mat.set_shader_parameter("sun_lo", Color(0.8, 0.45, 0.15))
+	mat.set_shader_parameter("sun_radius", 0.1)
+	mat.set_shader_parameter("sun_pos", Vector2(0.7, 0.5))
+	mat.set_shader_parameter("land", Color(0.05, 0.05, 0.04))
+	mat.set_shader_parameter("floor_col", Color(0.14, 0.12, 0.09))
 	bg.material = mat
 	add_child(bg)
 
@@ -176,6 +201,7 @@ func _build_stage() -> void:
 	svc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	svc.stretch = true
 	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	svc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(svc)
 	sv = SubViewport.new()
 	sv.transparent_bg = true
@@ -187,69 +213,59 @@ func _build_stage() -> void:
 	rig = Node3D.new()
 	stage.add_child(rig)
 	cam = Camera3D.new()
-	cam.fov = 36
+	cam.fov = 40
 	rig.add_child(cam)
-	cam.position = Vector3(0, 1.15, 4.7)
-	cam.look_at(Vector3(0, 0.98, 0))
+	# the camera sits left of the players so they stand right of centre, clear of the menu
+	cam.position = Vector3(-1.25, 1.25, 4.9)
+	cam.look_at(Vector3(-1.25, 1.0, 0))
+	_cam_base = cam.transform
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-25, -30, 0)
-	key.light_color = Color(1.0, 0.9, 0.88)
-	key.light_energy = 1.1
+	key.light_color = Color(1.0, 0.93, 0.82)
 	stage.add_child(key)
 	_stage_lights.append(key)
-	# the sun behind them: a pink rim on every silhouette
 	var rim := DirectionalLight3D.new()
 	rim.rotation_degrees = Vector3(-10, 180, 0)
-	rim.light_color = Color(1.0, 0.35, 0.5)
-	rim.light_energy = 2.2
+	rim.light_color = Color(1.0, 0.7, 0.4)
+	rim.light_energy = 1.2
 	stage.add_child(rim)
 	_stage_lights.append(rim)
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CLEAR_COLOR
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.75, 0.45, 0.55)
+	env.ambient_light_color = Color(0.6, 0.55, 0.5)
 	env.ambient_light_energy = 0.7
 	we.environment = env
 	stage.add_child(we)
 	_stage_lights.append(we)
-	# over the map: darker edges (like the match view) and shade behind the menu text
+	# shade down the left so the menu reads over any map, and a soft vignette
 	var vig := ColorRect.new()
 	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var vmat := ShaderMaterial.new()
 	vmat.shader = preload("res://shaders/vignette.gdshader")
-	vmat.set_shader_parameter("strength", 0.75)
-	vmat.set_shader_parameter("inner", 0.3)
+	vmat.set_shader_parameter("strength", 0.6)
+	vmat.set_shader_parameter("inner", 0.35)
 	vig.material = vmat
 	add_child(vig)
-	for side in [[Control.PRESET_RIGHT_WIDE, -900.0, Vector2(0, 0), Vector2(1, 0)],
-			[Control.PRESET_BOTTOM_WIDE, -320.0, Vector2(0, 0), Vector2(0, 1)],
-			[Control.PRESET_TOP_WIDE, 200.0, Vector2(0, 1), Vector2(0, 0)]]:
-		var shade := TextureRect.new()
-		shade.set_anchors_and_offsets_preset(side[0])
-		if side[0] == Control.PRESET_RIGHT_WIDE:
-			shade.offset_left = side[1]
-		elif side[0] == Control.PRESET_BOTTOM_WIDE:
-			shade.offset_top = side[1]
-		else:
-			shade.offset_bottom = side[1]
-		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		shade.stretch_mode = TextureRect.STRETCH_SCALE
-		var g := Gradient.new()
-		g.set_color(0, Color(0, 0, 0, 0))
-		g.set_color(1, Color(0, 0, 0, 0.55))
-		var gt := GradientTexture2D.new()
-		gt.gradient = g
-		gt.fill_from = side[2]
-		gt.fill_to = side[3]
-		shade.texture = gt
-		shade.visible = false
-		shade.add_to_group("menu_shade")
-		add_child(shade)
 	vig.visible = false
 	vig.add_to_group("menu_shade")
+	var shade := TextureRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	shade.offset_right = 1050
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.8))
+	g.set_color(1, Color(0, 0, 0, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(1, 0)
+	shade.texture = gt
+	add_child(shade)
 	tags = Control.new()
 	tags.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -257,47 +273,32 @@ func _build_stage() -> void:
 
 func _build_top() -> void:
 	var logo := VBoxContainer.new()
-	logo.position = Vector2(56, 34)
-	logo.add_theme_constant_override("separation", -6)
+	logo.position = Vector2(96, 96)
+	logo.add_theme_constant_override("separation", 4)
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var bar := ColorRect.new()
-	bar.color = ACCENT
-	bar.custom_minimum_size = Vector2(10, 0)
-	row.add_child(bar)
-	row.add_child(_label("ULTIMATE GUN GAME", f_big, 56, Color.WHITE))
-	logo.add_child(row)
-	var sub := _label("WEAPONS FROM ALL ACROSS FICTION", f_ui, 18, Color(1, 1, 1, 0.75))
-	sub.position.x = 24
-	var subrow := HBoxContainer.new()
-	subrow.add_child(_spacer_w(26))
-	subrow.add_child(sub)
-	logo.add_child(subrow)
+	logo.add_child(_label("ULTIMATE GUN GAME", f_ui, L, Color.WHITE))
+	logo.add_child(_label("WEAPONS FROM ALL ACROSS FICTION", f_ui, S, ORANGE))
 
-	# your name, top right: click and type
+	# your name, top right
 	var tr := HBoxContainer.new()
 	tr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	tr.offset_left = -470
-	tr.offset_right = -56
-	tr.offset_top = 40
-	tr.offset_bottom = 92
+	tr.offset_left = -560
+	tr.offset_right = -64
+	tr.offset_top = 56
+	tr.offset_bottom = 100
 	tr.alignment = BoxContainer.ALIGNMENT_END
-	tr.add_theme_constant_override("separation", 10)
+	tr.add_theme_constant_override("separation", 12)
 	add_child(tr)
+	var nl := _label("Name", f_ui, S, TXT_DIM)
+	nl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tr.add_child(nl)
 	name_edit = LineEdit.new()
 	name_edit.text = Game.player_name
 	name_edit.max_length = 16
-	name_edit.custom_minimum_size = Vector2(300, 52)
-	name_edit.alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	name_edit.add_theme_font_override("font", f_big)
-	name_edit.add_theme_font_size_override("font_size", 28)
+	name_edit.custom_minimum_size = Vector2(300, 44)
+	name_edit.add_theme_font_size_override("font_size", M)
 	name_edit.tooltip_text = "Your name"
-	var nb := _box(Color(0, 0, 0, 0.35), Color(1, 1, 1, 0), 0)
-	nb.border_width_bottom = 3
-	nb.border_color = ACCENT
-	name_edit.add_theme_stylebox_override("normal", nb)
 	name_edit.text_submitted.connect(func(_t: String) -> void: _save_name(); name_edit.release_focus())
 	name_edit.focus_exited.connect(_save_name)
 	tr.add_child(name_edit)
@@ -307,204 +308,144 @@ func _spacer_w(w: int) -> Control:
 	c.custom_minimum_size.x = w
 	return c
 
+## The menu: a plain list down the left, the match setup tucked under PLAY.
 func _build_right_menu() -> void:
 	var vb := VBoxContainer.new()
-	vb.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	vb.offset_left = -620
-	vb.offset_right = -56
-	vb.offset_top = -330
-	vb.offset_bottom = 60
-	vb.alignment = BoxContainer.ALIGNMENT_BEGIN
-	vb.add_theme_constant_override("separation", -10)
+	vb.position = Vector2(96, 330)
+	vb.add_theme_constant_override("separation", 6)
 	add_child(vb)
-	for it in [["CUSTOMIZE", _customize], ["MAP EDITOR", _editor], ["ANIMATION EDITOR", _anim_editor],
-			["SETTINGS", func() -> void: _show_panel(settings_panel)], ["QUIT", func() -> void: get_tree().quit()]]:
-		vb.add_child(_text_button(it[0], 60, it[1]))
+	play_btn = _row_button("PLAY", M, _on_play)
+	vb.add_child(play_btn)
+	_build_play(vb)
+	menu_rows = [play_btn]
+	for it in [["PARTY", func() -> void: _show_panel(party_panel)],
+			["LOCKER", _customize],
+			["MAP EDITOR", _editor],
+			["ANIMATION EDITOR", _anim_editor],
+			["OPTIONS", func() -> void: _show_panel(settings_panel)],
+			["QUIT", func() -> void: get_tree().quit()]]:
+		var b := _row_button(it[0], M, it[1])
+		vb.add_child(b)
+		menu_rows.append(b)
 
-func _build_play() -> void:
-	var vb := VBoxContainer.new()
-	vb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	vb.offset_left = -760
-	vb.offset_right = -56
-	vb.offset_top = -330
-	vb.offset_bottom = -40
-	vb.alignment = BoxContainer.ALIGNMENT_END
-	vb.add_theme_constant_override("separation", -4)
-	add_child(vb)
-	# match setup: map and bots
+## Under PLAY: map and bots, and a line saying what PLAY does right now.
+func _build_play(parent: VBoxContainer) -> void:
+	setup_box = VBoxContainer.new()
+	setup_box.add_theme_constant_override("separation", 6)
 	var setup := HBoxContainer.new()
-	setup.alignment = BoxContainer.ALIGNMENT_END
 	setup.add_theme_constant_override("separation", 6)
-	setup.add_child(_label("MAP", f_ui, 20, Color(1, 1, 1, 0.7)))
+	setup.add_child(_spacer_w(28))
+	var ml := _label("Map", f_ui, S, TXT_DIM)
+	ml.custom_minimum_size.x = 48
+	setup.add_child(ml)
 	setup.add_child(_arrow("<", func() -> void: _step_map(-1)))
-	map_label = _label("", f_big, 32, Color.WHITE)
-	map_label.custom_minimum_size.x = 170
+	map_label = _label("", f_ui, S, Color.WHITE)
+	map_label.custom_minimum_size.x = 150
 	map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	setup.add_child(map_label)
 	setup.add_child(_arrow(">", func() -> void: _step_map(1)))
-	setup.add_child(_spacer_w(26))
-	setup.add_child(_label("BOTS", f_ui, 20, Color(1, 1, 1, 0.7)))
+	setup.add_child(_spacer_w(20))
+	setup.add_child(_label("Bots", f_ui, S, TXT_DIM))
 	setup.add_child(_arrow("<", func() -> void: _step_bots(-1)))
-	bots_label = _label("", f_big, 32, Color.WHITE)
-	bots_label.custom_minimum_size.x = 44
+	bots_label = _label("", f_ui, S, Color.WHITE)
+	bots_label.custom_minimum_size.x = 36
 	bots_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	setup.add_child(bots_label)
 	setup.add_child(_arrow(">", func() -> void: _step_bots(1)))
-	vb.add_child(setup)
-	play_hint = _label("", f_ui, 20, Color(1, 1, 1, 0.8))
-	play_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	vb.add_child(play_hint)
-	play_btn = _text_button("PLAY", 170, _on_play)
-	vb.add_child(play_btn)
+	setup_box.add_child(setup)
+	var hint_row := HBoxContainer.new()
+	hint_row.add_child(_spacer_w(28))
+	play_hint = _label("", f_ui, S, TXT_DIM)
+	hint_row.add_child(play_hint)
+	setup_box.add_child(hint_row)
+	setup_box.add_child(_spacer_w(0))
+	parent.add_child(setup_box)
 	_refresh_setup()
 
 func _arrow(text: String, cb: Callable) -> Button:
-	var b := _text_button(text, 34, cb)
-	b.custom_minimum_size.x = 34
-	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var b := _text_button(text, S, cb)
+	b.custom_minimum_size = Vector2(28, 26)
+	b.add_theme_stylebox_override("normal", _bevel(BG, false))
 	return b
 
+## Bottom right: your party, Steam-friends style.
 func _build_party_bar() -> void:
+	var box := _panel()
+	box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	box.offset_left = -380
+	box.offset_right = -64
+	box.offset_top = -64
+	box.offset_bottom = -64
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	add_child(box)
 	var vb := VBoxContainer.new()
-	vb.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	vb.offset_left = -220
-	vb.offset_right = 220
-	vb.offset_top = -210
-	vb.offset_bottom = -40
-	vb.alignment = BoxContainer.ALIGNMENT_END
-	vb.add_theme_constant_override("separation", 10)
-	add_child(vb)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 14)
-	invite_label = _label("", f_big, 28, Color.WHITE)
-	row.add_child(invite_label)
+	vb.add_theme_constant_override("separation", 8)
+	box.add_child(vb)
+	var top := HBoxContainer.new()
+	invite_label = _label("", f_ui, S, TXT)
+	invite_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	invite_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(invite_label)
 	var plus := Button.new()
-	plus.text = "+"
-	plus.custom_minimum_size = Vector2(48, 48)
+	plus.text = "Invite..."
 	plus.focus_mode = Control.FOCUS_NONE
 	plus.tooltip_text = "Party: invite friends or join theirs"
-	plus.add_theme_font_override("font", f_ui)
-	plus.add_theme_font_size_override("font_size", 38)
-	plus.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.35), Color(1, 1, 1, 0.85)))
-	plus.add_theme_stylebox_override("hover", _box(Color(0, 0, 0, 0.5), ACCENT))
-	plus.add_theme_stylebox_override("pressed", _box(Color(0, 0, 0, 0.6), ACCENT))
 	plus.pressed.connect(func() -> void: _show_panel(party_panel))
-	row.add_child(plus)
-	vb.add_child(row)
-	var edit := Button.new()
-	edit.text = "EDIT"
-	edit.custom_minimum_size = Vector2(240, 52)
-	edit.focus_mode = Control.FOCUS_NONE
-	edit.tooltip_text = "Pick your character and set up the bots"
-	edit.add_theme_font_override("font", f_big)
-	edit.add_theme_font_size_override("font_size", 26)
-	edit.add_theme_color_override("font_color", Color(0.12, 0.05, 0.05))
-	edit.add_theme_color_override("font_hover_color", Color(0.12, 0.05, 0.05))
-	edit.add_theme_color_override("font_pressed_color", Color(0.12, 0.05, 0.05))
-	edit.add_theme_stylebox_override("normal", _box(ACCENT, ACCENT, 0))
-	edit.add_theme_stylebox_override("hover", _box(ACCENT.lightened(0.25), ACCENT, 0))
-	edit.add_theme_stylebox_override("pressed", _box(ACCENT.darkened(0.15), ACCENT, 0))
-	edit.pressed.connect(_customize)
-	var er := HBoxContainer.new()
-	er.alignment = BoxContainer.ALIGNMENT_CENTER
-	er.add_child(edit)
-	vb.add_child(er)
+	top.add_child(plus)
+	vb.add_child(top)
+	party_list = VBoxContainer.new()
+	party_list.add_theme_constant_override("separation", 2)
+	vb.add_child(party_list)
+
+func _describe(text: String) -> void:
+	if desc_label:
+		desc_label.text = text
 
 func _build_party_panel() -> void:
 	party_panel = _panel()
-	party_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	party_panel.offset_left = -330
-	party_panel.offset_right = 330
-	party_panel.offset_top = -620
-	party_panel.offset_bottom = -230
+	party_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	party_panel.offset_left = -300
+	party_panel.offset_right = 300
+	party_panel.offset_top = -140
+	party_panel.offset_bottom = -140
+	party_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	party_panel.visible = false
 	add_child(party_panel)
 	party_body = VBoxContainer.new()
 	party_body.add_theme_constant_override("separation", 12)
 	party_panel.add_child(party_body)
 
+## Options: the shared window (Game / Audio / Keys), same as in the pause menu.
 func _build_settings() -> void:
-	settings_panel = _panel()
+	settings_panel = OptionsWindow.create(false)
 	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	settings_panel.offset_left = -400
-	settings_panel.offset_right = 400
-	settings_panel.offset_top = -380
-	settings_panel.offset_bottom = 380
-	settings_panel.visible = false
+	settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	settings_panel.closed.connect(_focus_menu)
 	add_child(settings_panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 12)
-	settings_panel.add_child(vb)
-	vb.add_child(_panel_title("SETTINGS", settings_panel))
-	skill_opt = OptionButton.new()
-	for s in ["Easy", "Normal", "Hard"]:
-		skill_opt.add_item(s)
-	skill_opt.selected = Game.bot_skill
-	skill_opt.item_selected.connect(func(_i: int) -> void: _apply())
-	vb.add_child(_row("Bot skill", skill_opt))
-	ramp_check = CheckBox.new()
-	ramp_check.text = "Bots get harder as the match goes on"
-	ramp_check.button_pressed = Game.difficulty_ramp
-	ramp_check.toggled.connect(func(_v: bool) -> void: _apply())
-	vb.add_child(_row("Difficulty ramp", ramp_check))
-	audio_devices = AudioServer.get_output_device_list()
-	audio_opt = OptionButton.new()
-	for d in audio_devices:
-		audio_opt.add_item(_device_label(d))
-	audio_opt.selected = maxi(audio_devices.find(Game.audio_device), 0)
-	audio_opt.item_selected.connect(_pick_device)
-	audio_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var aud := HBoxContainer.new()
-	aud.add_child(audio_opt)
-	var test := Button.new()
-	test.text = "TEST"
-	test.pressed.connect(func() -> void: Sfx.play(self, "heavy", Vector3.ZERO, 1.0, true, 0.0))
-	aud.add_child(test)
-	vb.add_child(_row("Audio out", aud))
-	var vol := HSlider.new()
-	vol.min_value = -30
-	vol.max_value = 6
-	vol.step = 1
-	vol.value = Game.audio_db
-	vol.value_changed.connect(func(v: float) -> void:
-		Game.audio_db = v
-		AudioServer.set_bus_volume_db(0, v)
-		Game.save_settings())
-	vb.add_child(_row("Volume", vol))
-	var mus := HSlider.new()
-	mus.min_value = -40
-	mus.max_value = 0
-	mus.step = 1
-	mus.value = Game.music_db
-	mus.value_changed.connect(func(v: float) -> void:
-		Game.set_music_volume(v)
-		Game.save_settings())
-	vb.add_child(_row("Music (far left = off)", mus))
-	port_edit = LineEdit.new()
-	port_edit.text = str(Game.port)
-	port_edit.tooltip_text = "Port for parties and matches (everyone in a party uses the leader's)"
-	port_edit.text_changed.connect(func(_t: String) -> void: _apply())
-	vb.add_child(_row("Network port", port_edit))
-	vb.add_child(_label("CONTROLS", f_big, 26, ACCENT))
-	var help := _label("WASD move   SHIFT sprint   CTRL crouch   SPACE jump\nLMB fire   RMB aim / grab   R reload   V melee   G grenade   F flashlight\nTAB scores   ESC menu", f_ui, 19, Color(1, 1, 1, 0.8))
-	vb.add_child(help)
 
+## Window title bar: title on the left, a little bevelled x on the right.
 func _panel_title(text: String, panel: Control) -> HBoxContainer:
 	var hb := HBoxContainer.new()
-	var t := _label(text, f_big, 40, Color.WHITE)
+	var t := _label(text, f_ui, S, Color.WHITE)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(t)
-	var x := _text_button("✕", 30, func() -> void: panel.visible = false)
-	x.add_theme_font_override("font", f_ui)
+	var x := Button.new()
+	x.text = "x"
+	x.focus_mode = Control.FOCUS_NONE
+	x.custom_minimum_size = Vector2(26, 24)
+	x.pressed.connect(func() -> void: _close_panels())
 	hb.add_child(x)
 	return hb
 
 func _row(text: String, ctrl: Control) -> HBoxContainer:
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 12)
-	var l := _label(text, f_ui, 22, Color(1, 1, 1, 0.85))
-	l.custom_minimum_size.x = 230
+	var l := _label(text, f_ui, S, TXT)
+	l.custom_minimum_size.x = 170
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hb.add_child(l)
 	ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hb.add_child(ctrl)
@@ -515,22 +456,43 @@ func _show_panel(p: Control) -> void:
 		if o != p:
 			o.visible = false
 	p.visible = not p.visible
+	if p == settings_panel and p.visible:
+		(settings_panel as OptionsWindow).open()
 	if p == party_panel:
 		_fill_party_panel()
+	if not p.visible:
+		_focus_menu()
+
+func _close_panels() -> void:
+	party_panel.visible = false
+	if settings_panel.visible:
+		(settings_panel as OptionsWindow).close()
+	_focus_menu()
+
+func _focus_menu() -> void:
+	for b in menu_rows:
+		if not b.disabled:
+			b.grab_focus()
+			return
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
 	if k and k.pressed and k.keycode == KEY_ESCAPE:
-		party_panel.visible = false
-		settings_panel.visible = false
+		_close_panels()
 
 # =============================================================== party
 
 ## Party roster / role changed (also tells Party this scene is the menu).
 func on_party_changed() -> void:
 	var p := Game.party
-	invite_label.text = "INVITE TO PARTY  %d/%d" % [p.size(), Party.MAX_MEMBERS] if p.role != Party.Role.NONE \
-		else "INVITE TO PARTY"
+	invite_label.text = "Party  %d/%d" % [p.size(), Party.MAX_MEMBERS] if p.role != Party.Role.NONE \
+		else "No party"
+	for c in party_list.get_children():
+		c.queue_free()
+	if p.role != Party.Role.NONE and p.in_lobby:
+		for id in _roster_ids():
+			var m: Dictionary = p.members[id]
+			party_list.add_child(_label(("★ " if int(id) == 1 else "• ") + String(m.get("name", "?")), f_ui, S, Color.WHITE if int(id) == 1 else TXT))
 	_refresh_play()
 	_sync_models()
 	if party_panel.visible:
@@ -542,19 +504,19 @@ func _fill_party_panel() -> void:
 	var p := Game.party
 	match p.role:
 		Party.Role.NONE:
-			party_body.add_child(_panel_title("PARTY", party_panel))
-			party_body.add_child(_label("Open a party and your friends can join you here. PLAY then takes everyone into one match.", f_ui, 20, Color(1, 1, 1, 0.8)))
-			party_body.get_child(-1).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			party_body.add_child(_panel_title("Party", party_panel))
+			var intro := _label("Open a party and your friends can join you. When you hit PLAY, everyone goes into the same match.", f_ui, S, TXT)
+			intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			party_body.add_child(intro)
 			var open := Button.new()
-			open.text = "OPEN A PARTY"
-			open.custom_minimum_size.y = 50
-			open.add_theme_font_override("font", f_big)
-			open.add_theme_font_size_override("font_size", 26)
+			open.text = "Open a party"
+			open.custom_minimum_size.y = 36
 			open.pressed.connect(func() -> void: _apply(); Game.party.open())
 			party_body.add_child(open)
-			party_body.add_child(_label("OR JOIN A FRIEND", f_big, 24, ACCENT))
+			party_body.add_child(HSeparator.new())
+			party_body.add_child(_label("Join a friend's party", f_ui, S, ORANGE))
 			var hb := HBoxContainer.new()
-			hb.add_theme_constant_override("separation", 8)
+			hb.add_theme_constant_override("separation", 6)
 			join_edit = LineEdit.new()
 			join_edit.text = Game.join_ip
 			join_edit.placeholder_text = "Their IP address"
@@ -562,54 +524,61 @@ func _fill_party_panel() -> void:
 			join_edit.text_submitted.connect(func(_t: String) -> void: _join_party())
 			hb.add_child(join_edit)
 			var jb := Button.new()
-			jb.text = "JOIN"
-			jb.custom_minimum_size.x = 110
-			jb.add_theme_font_override("font", f_big)
-			jb.add_theme_font_size_override("font_size", 24)
+			jb.text = "Join"
+			jb.custom_minimum_size.x = 90
 			jb.pressed.connect(_join_party)
 			hb.add_child(jb)
 			party_body.add_child(hb)
 		Party.Role.LEADER:
-			party_body.add_child(_panel_title("YOUR PARTY", party_panel))
-			party_body.add_child(_label("Friends join with this address:", f_ui, 20, Color(1, 1, 1, 0.8)))
+			party_body.add_child(_panel_title("Your party", party_panel))
+			party_body.add_child(_label("Friends join with this address:", f_ui, S, TXT))
 			var addr := Party.share_address() + ("" if Game.port == Game.DEFAULT_PORT else ":%d" % Game.port)
 			var hb := HBoxContainer.new()
-			hb.add_theme_constant_override("separation", 8)
+			hb.add_theme_constant_override("separation", 6)
 			var ae := LineEdit.new()
 			ae.text = addr
 			ae.editable = false
 			ae.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			ae.add_theme_font_override("font", f_big)
-			ae.add_theme_font_size_override("font_size", 28)
+			ae.add_theme_font_size_override("font_size", M)
 			hb.add_child(ae)
 			var cp := Button.new()
-			cp.text = "COPY"
+			cp.text = "Copy"
+			cp.custom_minimum_size.x = 90
 			cp.pressed.connect(func() -> void:
 				DisplayServer.clipboard_set(addr)
 				_toast("Copied %s" % addr, false))
 			hb.add_child(cp)
 			party_body.add_child(hb)
-			party_body.add_child(_label("(over the internet they need your public IP and port %d forwarded)" % Game.port, f_ui, 17, Color(1, 1, 1, 0.55)))
+			var note := _label("Over the internet they need your public IP, and port %d forwarded." % Game.port, f_ui, S, TXT_DIM)
+			note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			party_body.add_child(note)
+			party_body.add_child(HSeparator.new())
 			_member_list()
 			var lb := Button.new()
-			lb.text = "CLOSE PARTY"
+			lb.text = "Close party"
 			lb.pressed.connect(func() -> void: Game.party.leave())
-			party_body.add_child(lb)
+			var lr := HBoxContainer.new()
+			lr.alignment = BoxContainer.ALIGNMENT_END
+			lr.add_child(lb)
+			party_body.add_child(lr)
 		Party.Role.MEMBER:
 			var leader: String = p.members.get(1, {}).get("name", "")
-			party_body.add_child(_panel_title(("%s'S PARTY" % leader.to_upper()) if leader != "" else "JOINING...", party_panel))
+			party_body.add_child(_panel_title(("%s's party" % leader) if leader != "" else "Joining...", party_panel))
 			_member_list()
 			var lb := Button.new()
-			lb.text = "LEAVE PARTY"
+			lb.text = "Leave party"
 			lb.pressed.connect(func() -> void: Game.party.leave())
-			party_body.add_child(lb)
+			var lr := HBoxContainer.new()
+			lr.alignment = BoxContainer.ALIGNMENT_END
+			lr.add_child(lb)
+			party_body.add_child(lr)
 
 func _member_list() -> void:
 	for id in _roster_ids():
 		var m: Dictionary = Game.party.members[id]
-		var t := ("♛  " if int(id) == 1 else "     ") + String(m.get("name", "?")) + \
-			("   (you)" if int(id) == multiplayer.get_unique_id() else "")
-		party_body.add_child(_label(t, f_ui, 24, Color.WHITE))
+		var t := ("★ " if int(id) == 1 else "• ") + String(m.get("name", "?")) + \
+			("  (you)" if int(id) == multiplayer.get_unique_id() else "")
+		party_body.add_child(_label(t, f_ui, S, Color.WHITE))
 
 func _join_party() -> void:
 	var t := join_edit.text.strip_edges()
@@ -663,7 +632,7 @@ func _sync_models() -> void:
 			rig.add_child(cm)
 			cm.setup(path)
 			cm.add_child(_blob_shadow())
-			var tag := _label("", f_ui, 22, Color.WHITE)
+			var tag := _label("", f_ui, S, Color.WHITE)
 			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tag.custom_minimum_size.x = 300
 			tags.add_child(tag)
@@ -674,7 +643,7 @@ func _sync_models() -> void:
 		node.position = Vector3(x, _floor_at(x, -absf(x) * 0.35), -absf(x) * 0.35)
 		# face the camera, turned a touch toward the middle
 		node.rotation.y = PI - x * 0.12
-		slot["tag"].text = ("♛ " if r[3] else "") + String(r[1])
+		slot["tag"].text = ("★ " if r[3] else "") + String(r[1])
 	for key in models.keys():
 		if not keep.has(key):
 			models[key]["node"].queue_free()
@@ -691,47 +660,58 @@ func _backdrop_choices() -> Array:
 			out.append(m["path"])
 	return out
 
-## A random map behind the menu, lit the way the game lights it. The party stands at one of its
-## spawn points: the one with open floor for them, room for the camera, and a long view behind.
-func _load_backdrop_map() -> void:
-	var choices := _backdrop_choices()
-	if choices.is_empty() or Game.autotest != "":
+## The map you've picked stands behind the menu (built-in maps lit the way the game lights them,
+## your own maps with their own lighting); change the map and the backdrop follows. The party
+## stands at one of its spots with open floor, room for the camera and a long view behind.
+func _load_backdrop_map(path: String = "") -> void:
+	if Game.autotest != "":
 		return
-	var path: String = choices[randi() % choices.size()]
+	if path == "":
+		path = String(maps[map_i]["path"]) if not maps.is_empty() else ""
 	if OS.has_environment("GG_MENU_MAP"):
 		path = OS.get_environment("GG_MENU_MAP")
-	var ps := load(path) as PackedScene
-	if ps == null:
+	_backdrop_token += 1
+	var token := _backdrop_token
+	var m: Node3D = null
+	if Game.is_custom_map(path):
+		if FileAccess.file_exists(path):
+			m = CustomMap.build(path)
+	elif path != "" and ResourceLoader.exists(path):
+		var ps := load(path) as PackedScene
+		m = ps.instantiate() as Node3D if ps else null
+	if m == null or token != _backdrop_token:
+		if m:
+			m.free()
 		return
-	var m := ps.instantiate() as Node3D
-	if m == null:
-		return
+	_clear_backdrop()
 	backdrop_map = m
+	backdrop_path = path
 	stage.add_child(m)
-	MapLighting.apply(m)
+	if not Game.is_custom_map(path):
+		MapLighting.apply(m)
 	# the map brings its own sky and sun
 	for n in _stage_lights:
 		n.queue_free()
 	_stage_lights.clear()
 	# a soft light on the players' faces so they read against the map
-	var fill := DirectionalLight3D.new()
-	fill.light_energy = 0.35
-	fill.shadow_enabled = false
-	rig.add_child(fill)
-	fill.rotation_degrees = Vector3(-20, 0, 0)
+	if _fill == null:
+		_fill = DirectionalLight3D.new()
+		_fill.light_energy = 0.35
+		_fill.shadow_enabled = false
+		rig.add_child(_fill)
+		_fill.rotation_degrees = Vector3(-20, 0, 0)
 	cam.current = true
 	# collision shapes need a physics frame before rays see them
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	if not is_instance_valid(m):
+	if not is_instance_valid(m) or token != _backdrop_token:
 		return
 	var spot := _pick_spot(m)
 	if OS.has_environment("GG_MENU_MAP"):
 		print("[menu] map %s spot %s" % [path, spot])
 	if spot.is_empty():
-		# nowhere good: back to the sunset
-		m.queue_free()
-		backdrop_map = null
+		# nowhere good to stand: the sunset instead
+		_clear_backdrop()
 		return
 	var d: Vector3 = spot["dir"]
 	rig.global_transform = Transform3D(Basis.looking_at(-d, Vector3.UP), spot["pos"])
@@ -744,6 +724,18 @@ func _load_backdrop_map() -> void:
 		models[key]["tag"].queue_free()
 	models.clear()
 	_sync_models()
+
+## Drop the current backdrop map (back to the sunset until the next one is in).
+func _clear_backdrop() -> void:
+	if backdrop_map and is_instance_valid(backdrop_map):
+		backdrop_map.queue_free()
+	backdrop_map = null
+	backdrop_path = ""
+	sv.transparent_bg = true
+	bg.visible = true
+	for n in get_tree().get_nodes_in_group("menu_shade"):
+		n.visible = false
+	rig.transform = Transform3D()
 
 func _space() -> PhysicsDirectSpaceState3D:
 	return rig.get_world_3d().direct_space_state
@@ -815,6 +807,9 @@ func _floor_at(x: float, z: float) -> float:
 	var h := _ray(gp + Vector3(0, 1.2, 0), gp + Vector3(0, -2.0, 0))
 	return 0.0 if h.is_empty() else (rig.global_transform.affine_inverse() * h["position"]).y
 
+func _shrink() -> float:
+	return float((sv.get_parent() as SubViewportContainer).stretch_shrink)
+
 ## Height of a character model, from its skeleton's head bone (skinned mesh bounds aren't
 ## reliable). Models differ: a bear or a bigfoot isn't a person.
 func _model_height(cm: CharacterModel) -> float:
@@ -855,8 +850,15 @@ func _blob_shadow() -> MeshInstance3D:
 	mi.position.y = 0.01
 	return mi
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	(bg.material as ShaderMaterial).set_shader_parameter("aspect", size.x / maxf(1.0, size.y))
+	if _backdrop_t > 0.0:
+		_backdrop_t -= delta
+		if _backdrop_t <= 0.0 and not maps.is_empty() and String(maps[map_i]["path"]) != backdrop_path:
+			_load_backdrop_map(String(maps[map_i]["path"]))
+	# a slow drift, like the old menus' flyovers
+	_t += delta
+	cam.transform = _cam_base * Transform3D(Basis(Vector3.UP, sin(_t * 0.13) * 0.06) * Basis(Vector3.RIGHT, sin(_t * 0.09) * 0.015), Vector3.ZERO)
 	for key in models:
 		var slot: Dictionary = models[key]
 		var cm: CharacterModel = slot["node"]
@@ -870,7 +872,8 @@ func _process(_delta: float) -> void:
 			slot["h"] = h
 		var top := cm.global_position + Vector3(0, float(slot.get("h", 1.85)) * cm.scale.y + 0.05, 0)
 		tag.visible = not cam.is_position_behind(top)
-		tag.position = cam.unproject_position(top) - Vector2(tag.custom_minimum_size.x / 2.0, 30)
+		# (the 3D view is rendered shrunk: scale its pixel position back up)
+		tag.position = cam.unproject_position(top) * _shrink() - Vector2(tag.custom_minimum_size.x / 2.0, 30)
 	if Game.party_test == "host" and not _party_started and Game.party.is_leader() and Game.party.size() >= Game.party_size:
 		_party_started = true
 		print("[party] %d in the party: starting" % Game.party.size())
@@ -891,6 +894,8 @@ func _step_map(d: int) -> void:
 	map_i = wrapi(map_i + d, 0, maps.size())
 	_apply()
 	_refresh_setup()
+	# the backdrop follows once you stop clicking through maps
+	_backdrop_t = 0.45
 
 func _step_bots(d: int) -> void:
 	Game.bot_count = clampi(Game.bot_count + d, 0, 12)
@@ -900,26 +905,29 @@ func _step_bots(d: int) -> void:
 func _refresh_play() -> void:
 	var p := Game.party
 	play_btn.disabled = false
-	play_btn.add_theme_font_size_override("font_size", 170)
+	var desc := ""
 	match p.role:
 		Party.Role.NONE:
 			play_btn.text = "PLAY"
-			play_hint.text = "OFFLINE VS BOTS  ·  OPEN A PARTY (+) TO PLAY WITH FRIENDS"
+			desc = "Play offline against bots. Open a party to play with friends."
 		Party.Role.LEADER:
 			play_btn.text = "PLAY"
-			play_hint.text = ("HOST A MATCH  ·  YOUR PARTY OF %d COMES WITH YOU" % p.size()) if p.size() > 1 \
-				else "HOST A MATCH  ·  FRIENDS CAN STILL JOIN IT"
+			desc = ("Host a match: your party of %d comes with you." % p.size()) if p.size() > 1 \
+				else "Host a match. Friends can still join it."
 		Party.Role.MEMBER:
 			if p.leader_in_match:
 				play_btn.text = "JOIN MATCH"
-				play_hint.text = "YOUR PARTY IS ALREADY PLAYING"
+				desc = "Your party is already playing: jump in."
 			else:
 				play_btn.text = "READY"
 				play_btn.disabled = true
-				play_hint.text = "THE PARTY LEADER STARTS THE MATCH"
-			play_btn.add_theme_font_size_override("font_size", 110)
+				desc = "The party leader picks the map and starts the match."
+	play_hint.text = desc
+	play_btn.set_meta("desc", desc)
+	if play_btn.has_focus() or (desc_label and desc_label.text == ""):
+		_describe(desc)
 	# the leader / solo player picks the match; members don't
-	map_label.get_parent().visible = p.role != Party.Role.MEMBER
+	setup_box.visible = p.role != Party.Role.MEMBER
 
 func _on_play() -> void:
 	_apply()
@@ -969,11 +977,8 @@ func _pick_device(i: int) -> void:
 func _apply() -> void:
 	var n := name_edit.text.strip_edges()
 	Game.player_name = n if n != "" else "Player"
-	Game.bot_skill = skill_opt.selected
-	Game.difficulty_ramp = ramp_check.button_pressed
 	if not maps.is_empty():
 		Game.map_path = maps[map_i]["path"]
-	Game.port = int(port_edit.text) if port_edit.text.is_valid_int() else Game.DEFAULT_PORT
 	Game.save_settings()
 
 func _play_solo() -> void:

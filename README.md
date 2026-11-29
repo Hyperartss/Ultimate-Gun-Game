@@ -2,7 +2,13 @@
 
 A COD-style **Gun Game** for **Godot 4.7** (GL Compatibility renderer): ENet multiplayer (LAN or internet), optional bots, character customization, a custom-map editor and a weapon ladder that starts with normal guns and ramps up to iconic weapons from fiction.
 
-Open `project.godot`, let the first import finish (the character FBXs take a while), and press **F5**.
+### Getting it running (from GitHub)
+
+1. Use **Godot 4.7 or newer**, the standard build (not .NET). The scenes are saved in 4.7's format, and older Godot versions can't open them: they error or crash on load.
+2. Download the project (**Code > Download ZIP** and unzip it, or `git clone`).
+3. Open `project.godot` from the Godot project manager. Let the first import finish (the character FBXs take a while), then press **F5**.
+
+If it still crashes, the log is in `%APPDATA%\Godot\app_userdata\Ultimate Gun Game\logs\` on Windows, or `~/.local/share/godot/app_userdata/Ultimate Gun Game/logs/` on Linux.
 
 The PS1 resolution and stretch effect is gone. The game now renders at native resolution (1920x1080 base, `canvas_items`/`expand` stretch). Materials are plain `StandardMaterial3D`, so you can drop PSX textures and shaders onto them yourself.
 
@@ -23,7 +29,9 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 | G | Throw your grenade (any weapon, 2 carried, they regenerate) |
 | F | Flashlight on / off |
 | Tab | Scoreboard |
-| Esc | Pause (mouse sensitivity, FOV, leave) |
+| Esc | Pause (Resume, Options, Leave match) |
+
+Every key except Esc can be rebound in **Options → Keys** (from the main menu or the pause menu). Click a control, then press a key or mouse button; Esc cancels. **Reset to defaults** puts them all back. Binds save to `user://settings.cfg`.
 
 ## Rules
 
@@ -49,35 +57,41 @@ You get one kill per weapon level. Killing with the last weapon wins the match. 
 
 ## Main menu
 
-You (and your party) stand in a random map, picked from the built-in ones (not the test yard) each time the menu opens. The spot is chosen from where the map's props or spawns sit: level floor, room for the camera, and a long view behind. If no good spot turns up, it falls back to the sunset backdrop (`shaders/menu_bg.gdshader`). The menu is on the right (`scripts/menu.gd`; fonts Anton + Roboto in `assets/fonts`, both OFL).
+You (and your party) stand in the map picked under PLAY. Step the map with the arrows and, a moment after you stop, the backdrop switches to it (your own editor maps too). The spot is chosen from where the map's props or spawns sit: level floor, room for the camera, and a long view behind. If no good spot turns up, it falls back to the sunset backdrop (`shaders/menu_bg.gdshader`). It's styled after Half-Life / CS 1.6:
+- **Font:** a pixel font (GNU Unifont, OFL, trimmed to Latin in `assets/fonts/Unifont-Latin.otf`), sharpest at multiples of 16 px.
+- **Main menu:** a plain list down the left. The selected item turns Half-Life orange with an arrow cursor.
+- **Windows:** Steam-era olive panels with bevelled buttons for Party and Options, plus a party box bottom right.
+- **Navigation:** arrow keys / mouse to select, Enter to accept, Esc closes windows.
 
-- **PLAY** (bottom right), with the match's **MAP** and **BOTS** above it:
+- **PLAY**, with the match's **MAP** and **BOTS** under it:
   - On your own: offline against bots.
   - As party leader: hosts the match and brings the whole party in. Anyone can still join it later.
   - As a party member: waits for the leader, or shows **JOIN MATCH** if they're already playing.
-- **Party** (the **+** under the players):
+- **Party** (**PARTY** in the menu, or **Invite...** in the party box):
   - **OPEN A PARTY** and give friends the address it shows. They type it under **JOIN A FRIEND**.
   - Up to 8 players. Everyone in the party stands on the stage with their name; the leader has a crown.
   - After a match the party regroups: the leader's lobby reopens and the members reconnect to it.
   - Joining an address that's mid-match puts you straight into that match.
   - Over the internet the leader needs to forward UDP on the port (7777 by default, changeable in Settings).
-- **EDIT**: your character and the bot roster (Customize).
+- **Locker**: pick skins for you and your bots.
 - **Your name**: top right, click and type.
-- **Settings**: bot skill, difficulty ramp, audio output and volumes, network port, and the controls.
+- **Options** (a window with Game / Audio / Keys tabs): mouse sensitivity, FOV, bot skill, difficulty ramp, network port, audio output and volumes, and key binds. The pause menu opens the same window; the bot and network settings only show from the main menu.
 - **Map Editor** / **Animation Editor** / **Quit**.
 
-## Customization
+## Locker
 
-The Customize screen lists every rigged character in `myassets/character/thirdperson/Models/Rig`, filterable by Male, Female, or Killers & Monsters, with a live 3D preview.
+A Fortnite-style locker in the same Half-Life look: a big 3D preview of the skin on a plinth (drag to spin it) on the left, and a **Skins** window of picture cards on the right.
 
-- **You**: pick your character, or use Random.
-- **Bots**: each slot has its own name, character (or Random) and skill (or the menu default). The first *N* slots are used, where *N* is the bot count.
-- **Randomize all bots**: rolls a random character for every bot slot.
-- Settings save to `user://settings.cfg`. In multiplayer, everyone sees each other's chosen characters.
+- **Wearing**: choose who you're dressing, you or bot slots 1 to 12. Bots also get a **Name** and **Skill** (or the menu default). The first *N* bot slots are used, where *N* is the bot count.
+- **Tabs**: All, Male, Female, Killers & Monsters. The first card is **Random** (a different skin every match).
+- Card pictures are rendered the first time and cached in `user://thumbs/`. Delete that folder to re-render them.
+- **Randomize all bots** rolls a skin for every bot slot. **Save & Back** (or Esc) saves to `user://settings.cfg`. In multiplayer, everyone sees each other's skins.
 
 Characters are listed in `characters/catalog.json`. Add an entry there to add a new model. Any humanoid FBX or glTF works if you set its import to *Retarget → BoneMap = SkeletonProfileHumanoid*, as the existing ones are.
 
 ## Map editor
+
+The map editor, animation editor, pause menu and scoreboard all share the menu's theme (`scripts/ui_theme.gd`: the pixel font, olive bevelled windows, orange highlights). Any new UI can call `UiTheme.apply(root)` to match.
 
 1. **New Map**, give it a name, then **Import model** and pick a `.glb`, `.gltf` or `.fbx` file. Textures sitting next to the model are copied too. You can import several models and move, rotate or scale each one. Collision is generated automatically as trimesh.
 2. **Tools** (left-click in the 3D view):
@@ -330,7 +344,10 @@ scripts/
   custom_map.gd      builds a map from map.json
   map_transfer.gd    zips and sends custom maps to clients
   map_editor.gd      the map editor
-  customize.gd       the customization screen
+  customize.gd       the locker
+  ui_theme.gd        shared Half-Life-style theme (font, windows, menu items)
+  options_window.gd  Options window (game, audio, key binds), used by the menu and pause menu
+  party.gd           party lobby
   menu.gd, hud.gd
 scenes/              menu, customize, map_editor, world, player, props, maps/dust2
 weapons/             ladder + WeaponData .tres + view/world model scenes
@@ -366,3 +383,5 @@ These are leftovers from the placeholder version and are now empty or unused:
 - `shaders/psx_lit.gdshader`
 - `shaders/psx_post.gdshader`
 - `scenes/player/character_placeholder.tscn`
+- `shaders/menu_psx.gdshader` (from the rejected PSX menu look)
+- the old menu fonts in `assets/fonts/` (everything except `Unifont-Latin.otf` and `Unifont-OFL.txt`), if nothing else of yours uses them

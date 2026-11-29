@@ -425,17 +425,11 @@ func _build_ui() -> void:
 	ui = Control.new()
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var th := Theme.new()
-	th.default_font_size = 17
-	ui.theme = th
 	layer.add_child(ui)
-	var panel := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.08, 0.1, 0.92)
-	sb.set_content_margin_all(12)
-	panel.add_theme_stylebox_override("panel", sb)
+	UiTheme.apply(ui)    # the menus' Half-Life / CS look
+	var panel := UiTheme.window()
 	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	panel.offset_right = 400
+	panel.offset_right = 420
 	ui.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -576,12 +570,11 @@ func _build_ui() -> void:
 
 	status = Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.add_theme_color_override("font_color", Color(0.7, 0.9, 1.0))
+	status.add_theme_color_override("font_color", Color.WHITE)
 	vb.add_child(status)
 	var help := Label.new()
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.add_theme_font_size_override("font_size", 14)
-	help.add_theme_color_override("font_color", Color(0.6, 0.6, 0.7))
+	help.add_theme_color_override("font_color", UiTheme.TXT_DIM)
 	help.text = "Hold RMB + WASD/QE to fly (Shift = fast, wheel = speed). LMB places with the selected tool. Select tool: click a marker, drag to move, Del to remove."
 	vb.add_child(help)
 
@@ -595,11 +588,7 @@ func _build_ui() -> void:
 	_refresh_open_list()
 
 func _header(t: String) -> Label:
-	var l := Label.new()
-	l.text = t
-	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_color", Color(1, 0.65, 0.15))
-	return l
+	return UiTheme.label(t, UiTheme.S, UiTheme.ORANGE, false)
 
 func _btn(t: String, cb: Callable) -> Button:
 	var b := Button.new()

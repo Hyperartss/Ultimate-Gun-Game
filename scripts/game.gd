@@ -92,7 +92,9 @@ func load_settings() -> void:
 		audio_device = cf.get_value("audio", "device", audio_device)
 		audio_db = cf.get_value("audio", "volume_db", audio_db)
 		music_db = cf.get_value("audio", "music_db", music_db)
+		binds = cf.get_value("keys", "binds", {})
 	ensure_bot_roster(12)
+	apply_binds()
 
 func save_settings() -> void:
 	var cf := ConfigFile.new()
@@ -110,6 +112,7 @@ func save_settings() -> void:
 	cf.set_value("audio", "device", audio_device)
 	cf.set_value("audio", "volume_db", audio_db)
 	cf.set_value("audio", "music_db", music_db)
+	cf.set_value("keys", "binds", binds)
 	cf.save(SETTINGS_PATH)
 
 # ---------------------------------------------------------------- music
@@ -247,19 +250,83 @@ func _add_action(action: String, keys: Array = [], mouse_buttons: Array = []) ->
 		mb.button_index = b
 		InputMap.action_add_event(action, mb)
 
+## The controls Options lets you rebind, in the order it lists them:
+## [action, label, default keys, default mouse buttons]. Pause stays on Esc.
+const BINDABLE := [
+	["move_forward", "Move forward", [KEY_W, KEY_UP], []],
+	["move_back", "Move back", [KEY_S, KEY_DOWN], []],
+	["move_left", "Move left", [KEY_A, KEY_LEFT], []],
+	["move_right", "Move right", [KEY_D, KEY_RIGHT], []],
+	["jump", "Jump", [KEY_SPACE], []],
+	["sprint", "Sprint", [KEY_SHIFT], []],
+	["crouch", "Crouch", [KEY_CTRL, KEY_C], []],
+	["fire", "Fire", [], [MOUSE_BUTTON_LEFT]],
+	["aim", "Aim / grab", [], [MOUSE_BUTTON_RIGHT]],
+	["reload", "Reload", [KEY_R], []],
+	["melee", "Melee", [KEY_V], []],
+	["grenade", "Grenade", [KEY_G], []],
+	["flashlight", "Flashlight", [KEY_F], []],
+	["scoreboard", "Scores", [KEY_TAB], []],
+]
+## Your rebinds: action -> {"key": physical keycode} or {"mouse": button index}.
+var binds := {}
+
 func _setup_input() -> void:
-	_add_action("move_forward", [KEY_W, KEY_UP])
-	_add_action("move_back", [KEY_S, KEY_DOWN])
-	_add_action("move_left", [KEY_A, KEY_LEFT])
-	_add_action("move_right", [KEY_D, KEY_RIGHT])
-	_add_action("jump", [KEY_SPACE])
-	_add_action("sprint", [KEY_SHIFT])
-	_add_action("crouch", [KEY_CTRL, KEY_C])
-	_add_action("reload", [KEY_R])
-	_add_action("melee", [KEY_V])
-	_add_action("grenade", [KEY_G])
-	_add_action("flashlight", [KEY_F])
-	_add_action("scoreboard", [KEY_TAB])
+	for b in BINDABLE:
+		_add_action(b[0], b[2], b[3])
 	_add_action("pause", [KEY_ESCAPE])
-	_add_action("fire", [], [MOUSE_BUTTON_LEFT])
-	_add_action("aim", [], [MOUSE_BUTTON_RIGHT])
+
+## Put your saved rebinds into the input map.
+func apply_binds() -> void:
+	for action in binds:
+		if InputMap.has_action(action):
+			_set_bind(action, binds[action])
+
+func _set_bind(action: String, d: Dictionary) -> void:
+	InputMap.action_erase_events(action)
+	if d.has("key"):
+		var ev := InputEventKey.new()
+		ev.physical_keycode = int(d["key"])
+		InputMap.action_add_event(action, ev)
+	elif d.has("mouse"):
+		var mb := InputEventMouseButton.new()
+		mb.button_index = int(d["mouse"])
+		InputMap.action_add_event(action, mb)
+
+## Rebind an action to a key press or mouse button (replaces its old keys). Saved.
+func rebind(action: String, ev: InputEvent) -> void:
+	var d := {}
+	if ev is InputEventKey:
+		var k := ev as InputEventKey
+		d = {"key": k.physical_keycode if k.physical_keycode != 0 else k.keycode}
+	elif ev is InputEventMouseButton:
+		d = {"mouse": (ev as InputEventMouseButton).button_index}
+	else:
+		return
+	binds[action] = d
+	_set_bind(action, d)
+	save_settings()
+
+func reset_binds() -> void:
+	binds.clear()
+	for b in BINDABLE:
+		InputMap.action_erase_events(b[0])
+		_add_action(b[0], b[2], b[3])
+	save_settings()
+
+## What an action is bound to, for display ("W", "Mouse 1", ...).
+func bind_text(action: String) -> String:
+	var evs := InputMap.action_get_events(action)
+	if evs.is_empty():
+		return "-"
+	var parts := []
+	for ev in evs.slice(0, 2):
+		if ev is InputEventKey:
+			var k := ev as InputEventKey
+			var code := DisplayServer.keyboard_get_keycode_from_physical(k.physical_keycode) if k.physical_keycode != 0 else k.keycode
+			parts.append(OS.get_keycode_string(code))
+		elif ev is InputEventMouseButton:
+			var mb := (ev as InputEventMouseButton).button_index
+			parts.append({MOUSE_BUTTON_LEFT: "Mouse 1", MOUSE_BUTTON_RIGHT: "Mouse 2", MOUSE_BUTTON_MIDDLE: "Mouse 3",
+				MOUSE_BUTTON_WHEEL_UP: "Wheel up", MOUSE_BUTTON_WHEEL_DOWN: "Wheel down"}.get(mb, "Mouse %d" % mb))
+	return " / ".join(parts)

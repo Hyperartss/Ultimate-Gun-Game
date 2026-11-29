@@ -27,7 +27,10 @@ var dmg_a := 0.0
 var board: PanelContainer
 var board_grid: GridContainer
 var board_t := 0.0
-var pause_panel: PanelContainer
+var pause_panel: Control
+var pause_options: OptionsWindow
+var pause_first: Button
+var pause_sub: Label
 var paused := false
 var ladder: LadderStrip
 var source_label: Label
@@ -319,71 +322,81 @@ func _panel_style() -> StyleBoxFlat:
 	return sb
 
 func _build_board() -> void:
-	board = PanelContainer.new()
-	board.add_theme_stylebox_override("panel", _panel_style())
+	board = UiTheme.window()
 	board.visible = false
 	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(board, Control.PRESET_CENTER, Vector2(-450, -300), Vector2(900, 0))
 	root.add_child(board)
+	UiTheme.apply(board)
 	board_grid = GridContainer.new()
 	board_grid.columns = 5
 	board_grid.add_theme_constant_override("h_separation", 34)
 	board_grid.add_theme_constant_override("v_separation", 4)
 	board.add_child(board_grid)
 
+## Pause: the match darkened behind a Half-Life style list (same look as the main menu), and the
+## shared Options window (mouse, view, audio, key binds).
 func _build_pause() -> void:
-	pause_panel = PanelContainer.new()
-	pause_panel.add_theme_stylebox_override("panel", _panel_style())
+	pause_panel = Control.new()
+	pause_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pause_panel.visible = false
-	_place(pause_panel, Control.PRESET_CENTER, Vector2(-220, -170), Vector2(440, 0))
 	root.add_child(pause_panel)
+	UiTheme.apply(pause_panel)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.6)
+	pause_panel.add_child(dim)
+	var shade := TextureRect.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	shade.offset_right = 900
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.5))
+	g.set_color(1, Color(0, 0, 0, 0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_to = Vector2(1, 0)
+	shade.texture = gt
+	pause_panel.add_child(shade)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
+	vb.position = Vector2(96, 300)
+	vb.add_theme_constant_override("separation", 6)
 	pause_panel.add_child(vb)
-	var t := Label.new()
-	t.text = "PAUSED"
-	t.add_theme_font_size_override("font_size", 34)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(t)
-	var resume := Button.new()
-	resume.text = "Resume"
-	resume.pressed.connect(toggle_pause)
-	vb.add_child(resume)
-	var sl := Label.new()
-	sl.text = "Mouse sensitivity"
-	vb.add_child(sl)
-	var slider := HSlider.new()
-	slider.min_value = 0.0005
-	slider.max_value = 0.008
-	slider.step = 0.0001
-	slider.value = Game.mouse_sens
-	slider.value_changed.connect(func(v: float) -> void:
-		Game.mouse_sens = v
-		Game.save_settings())
-	vb.add_child(slider)
-	var fl := Label.new()
-	fl.text = "Field of view"
-	vb.add_child(fl)
-	var fov := HSlider.new()
-	fov.min_value = 60
-	fov.max_value = 110
-	fov.step = 1
-	fov.value = Game.fov
-	fov.value_changed.connect(func(v: float) -> void:
-		Game.fov = v
-		Game.save_settings())
-	vb.add_child(fov)
-	var leave := Button.new()
-	leave.text = "Leave Match"
-	leave.pressed.connect(func() -> void: world.leave())
-	vb.add_child(leave)
+	vb.add_child(UiTheme.label("PAUSED", UiTheme.L, Color.WHITE))
+	pause_sub = UiTheme.label("", UiTheme.S, UiTheme.ORANGE)
+	vb.add_child(pause_sub)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 24
+	vb.add_child(gap)
+	pause_first = UiTheme.menu_item("RESUME", toggle_pause)
+	vb.add_child(pause_first)
+	vb.add_child(UiTheme.menu_item("OPTIONS", func() -> void: pause_options.open()))
+	vb.add_child(UiTheme.menu_item("LEAVE MATCH", func() -> void: world.leave()))
+	pause_options = OptionsWindow.create(true)
+	pause_options.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pause_options.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pause_options.grow_vertical = Control.GROW_DIRECTION_BOTH
+	pause_options.closed.connect(func() -> void:
+		if paused:
+			pause_first.grab_focus())
+	pause_panel.add_child(pause_options)
 
 func is_paused() -> bool:
 	return paused
 
 func toggle_pause() -> void:
+	# Esc in Options goes back to the pause list first
+	if paused and pause_options and pause_options.visible:
+		pause_options.close()
+		return
 	paused = not paused
 	pause_panel.visible = paused
+	if paused:
+		pause_first.grab_focus.call_deferred()
+		if world and "map_path_loaded" in world:
+			pause_sub.text = String(world.map_path_loaded).get_file().get_basename().replace("_", " ").to_upper()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
 
 func center_message(text: String, time: float) -> void:
