@@ -1,5 +1,7 @@
 ## The Locker: pick a skin for yourself or any of the bots. The selected skin stands big on the
-## left (drag to spin it); the skins are a grid of cards on the right, with category tabs. The
+## left (drag to spin it); the skins are a grid of cards on the right, with a tab per franchise and
+## size / gender filters (each card is tagged like "Large Fem"). Small and big skins can be banned
+## from random picks. You also set your nameplate here: a title under your name and its colour. The
 ## card portraits are rendered here the first time and cached in user://thumbs.
 ## "Wearing" at the top picks who you're dressing: you, or one of the bots (their name and skill
 ## are edited right there). Saved to user://settings.cfg on the way out.
@@ -8,7 +10,8 @@ extends Control
 const THUMB_SIZE := Vector2i(150, 200)
 const THUMB_VERSION := "v1"
 const MAX_SHOWN_HEIGHT := 2.0
-const CATEGORIES := ["All", "Male", "Female", "Killers & Monsters"]
+const SIZES := ["Any size", "Small", "Normal", "Large"]
+const GENDERS := ["Any gender", "Male", "Fem", "Unknown"]
 
 var preview_root: Node3D
 var preview_model: CharacterModel
@@ -22,7 +25,12 @@ var skill_opt: OptionButton
 var skill_row: Control
 var grid: GridContainer
 var cat_btns: Array = []
-var category := "All"
+var category := "All"           # franchise tab
+var size_filter := 0            # SIZES index
+var gender_filter := 0          # GENDERS index
+var plate_row: Control
+var title_edit: LineEdit
+var plate_btns: Array = []
 var cards := {}                 # path ("random" too) -> Button
 var selecting_for := -1         # -1 = you, else bot index
 var _spin := 0.0
@@ -144,13 +152,10 @@ func _build_left() -> void:
 	top.add_child(UiTheme.label("LOCKER", UiTheme.L, Color.WHITE))
 	top.add_child(UiTheme.label("PICK A SKIN FOR YOU OR YOUR BOTS", UiTheme.S, UiTheme.ORANGE))
 
-	# the selected skin's name, under the plinth
+	# the selected skin's name, under the title
 	var info := VBoxContainer.new()
-	info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	info.offset_left = 96
-	info.offset_right = 900
-	info.offset_top = -250
-	info.offset_bottom = -170
+	info.position = Vector2(96, 230)
+	info.size = Vector2(800, 80)
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(info)
 	skin_name = UiTheme.label("", UiTheme.M, Color.WHITE)
@@ -216,13 +221,53 @@ func _build_grid() -> void:
 	skill_row.add_child(skill_opt)
 	who.add_child(skill_row)
 	vb.add_child(who)
+
+	# your nameplate: a title line and its colour (shown over your head and on the scoreboard)
+	plate_row = HBoxContainer.new()
+	plate_row.add_theme_constant_override("separation", 10)
+	var tl := UiTheme.label("Title", UiTheme.S, UiTheme.TXT, false)
+	tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plate_row.add_child(tl)
+	title_edit = LineEdit.new()
+	title_edit.max_length = 20
+	title_edit.placeholder_text = "under your name"
+	title_edit.custom_minimum_size.x = 260
+	title_edit.text = Game.player_title
+	title_edit.text_changed.connect(func(t: String) -> void: Game.player_title = t.strip_edges())
+	plate_row.add_child(title_edit)
+	var pl := UiTheme.label("Plate", UiTheme.S, UiTheme.TXT, false)
+	pl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plate_row.add_child(pl)
+	for i in Game.PLATE_COLORS.size():
+		var sw := Button.new()
+		sw.custom_minimum_size = Vector2(30, 30)
+		sw.focus_mode = Control.FOCUS_NONE
+		sw.toggle_mode = true
+		var c: Color = Game.PLATE_COLORS[i]
+		sw.add_theme_stylebox_override("normal", UiTheme.frame(c, UiTheme.BEVEL_DARK, 2))
+		sw.add_theme_stylebox_override("hover", UiTheme.frame(c, UiTheme.TXT, 2))
+		sw.add_theme_stylebox_override("pressed", UiTheme.frame(c, UiTheme.ORANGE, 4))
+		sw.add_theme_stylebox_override("hover_pressed", UiTheme.frame(c, UiTheme.ORANGE, 4))
+		sw.button_pressed = i == Game.plate_color
+		sw.pressed.connect(func() -> void:
+			Game.plate_color = i
+			for j in plate_btns.size():
+				(plate_btns[j] as Button).set_pressed_no_signal(j == i))
+		plate_row.add_child(sw)
+		plate_btns.append(sw)
+	vb.add_child(plate_row)
 	vb.add_child(HSeparator.new())
 
-	# category tabs
+	# a tab per franchise (catalog "franchise"; older entries fall back to their category)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
 	var bg := ButtonGroup.new()
-	for c in CATEGORIES:
+	var franchises := ["All"]
+	for e in Game.catalog():
+		var f := Game.char_franchise(e["path"])
+		if not franchises.has(f):
+			franchises.append(f)
+	for c in franchises:
 		var b := Button.new()
 		b.text = c
 		b.toggle_mode = true
@@ -235,6 +280,39 @@ func _build_grid() -> void:
 		tabs.add_child(b)
 		cat_btns.append(b)
 	vb.add_child(tabs)
+
+	# size / gender filters, and the size bans
+	var filt := HBoxContainer.new()
+	filt.add_theme_constant_override("separation", 10)
+	var so := OptionButton.new()
+	for t in SIZES:
+		so.add_item(t)
+	so.item_selected.connect(func(i: int) -> void:
+		size_filter = i
+		_fill_grid())
+	filt.add_child(so)
+	var go := OptionButton.new()
+	for t in GENDERS:
+		go.add_item(t)
+	go.item_selected.connect(func(i: int) -> void:
+		gender_filter = i
+		_fill_grid())
+	filt.add_child(go)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filt.add_child(sp)
+	for pair in [["Allow small", "allow_small"], ["Allow big", "allow_big"]]:
+		var cb := CheckBox.new()
+		cb.text = pair[0]
+		cb.tooltip_text = "Off: random picks and bots skip these, and a banned pick is swapped at match start"
+		cb.button_pressed = Game.get(pair[1])
+		cb.focus_mode = Control.FOCUS_NONE
+		var key: String = pair[1]
+		cb.toggled.connect(func(v: bool) -> void:
+			Game.set(key, v)
+			_fill_grid())
+		filt.add_child(cb)
+	vb.add_child(filt)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -260,6 +338,7 @@ func _select_slot(i: int) -> void:
 	slot_opt.select(i + 1)
 	name_edit.text = Game.player_name if i < 0 else String(Game.bots[i].get("name", ""))
 	skill_row.visible = i >= 0
+	plate_row.visible = i < 0
 	if i >= 0:
 		skill_opt.selected = int(Game.bots[i].get("skill", -1)) + 1
 	_mark_selected()
@@ -287,16 +366,25 @@ func _fill_grid() -> void:
 	cards.clear()
 	_add_card("random", "Random", "")
 	for e in Game.catalog():
-		if category == "All" or e["category"] == category:
-			_add_card(e["path"], e["name"], e["category"])
+		var p: String = e["path"]
+		if category != "All" and Game.char_franchise(p) != category:
+			continue
+		if size_filter > 0 and Game.char_size(p) != String(SIZES[size_filter]).to_lower():
+			continue
+		if gender_filter > 0 and Game.char_tag(p).split(" ")[1] != GENDERS[gender_filter]:
+			continue
+		_add_card(p, e["name"], Game.char_tag(p))
 	_mark_selected()
 
 func _add_card(path: String, title: String, cat: String) -> void:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(THUMB_SIZE.x, THUMB_SIZE.y + 30)
-	b.text = title
+	b.custom_minimum_size = Vector2(THUMB_SIZE.x, THUMB_SIZE.y + 48)
+	var banned := path != "random" and not Game.size_allowed(path)
+	b.text = title + "\n" + ("BANNED" if banned else cat)
 	b.clip_text = true
 	b.tooltip_text = title + ("  (%s)" % cat if cat != "" else "")
+	if banned:
+		b.modulate = Color(1, 1, 1, 0.45)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	b.expand_icon = true
@@ -357,7 +445,7 @@ func _show_preview(path: String) -> void:
 	for e in Game.catalog():
 		if e["path"] == path:
 			skin_name.text = String(e["name"]).to_upper()
-			skin_cat.text = e["category"]
+			skin_cat.text = "%s  -  %s" % [Game.char_franchise(path), Game.char_tag(path)]
 	if path == preview_path:
 		return
 	preview_path = path

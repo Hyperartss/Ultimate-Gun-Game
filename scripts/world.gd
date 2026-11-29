@@ -459,17 +459,27 @@ func _strip_capture() -> void:
 		var act := StringName(OS.get_environment("GG_STRIP"))
 		if act == &"fire":
 			p.try_fire()
+		elif act == &"aim" or act == &"aimfire" or act == &"aimcycle":
+			# hold aim (and fire) like a player would
+			Input.action_press("aim")
+			if act == &"aimfire":
+				Input.action_press("fire")
 		else:
 			p.viewmodel.play_action(act)
-		_strip_len = maxf(0.2, p.viewmodel.action_length(act))
+		_strip_len = 1.0 if act in [&"aim", &"aimfire"] else maxf(0.2, p.viewmodel.action_length(act))
+		if act == &"aimcycle":
+			# aim in, hold, let go: GG_STRIP_N frames over 2.4 s, aim released at 1.2 s
+			_strip_len = 2.4
+			get_tree().create_timer(1.2).timeout.connect(func() -> void: Input.action_release("aim"))
 		_strip_i = 0
 		_strip_next = _test_t
-	if _strip_i >= 0 and _strip_i < 12 and _test_t >= _strip_next:
+	var nframes := int(OS.get_environment("GG_STRIP_N")) if OS.has_environment("GG_STRIP_N") else 12
+	if _strip_i >= 0 and _strip_i < nframes and _test_t >= _strip_next:
 		var dir := OS.get_environment("GG_STRIP_DIR") if OS.has_environment("GG_STRIP_DIR") else "/tmp/strip"
 		DirAccess.make_dir_recursive_absolute(dir)
 		get_viewport().get_texture().get_image().save_png("%s/%02d.png" % [dir, _strip_i])
 		_strip_i += 1
-		_strip_next += _strip_len / 11.0
+		_strip_next += _strip_len / float(nframes - 1)
 
 # ---------------------------------------------------------------- per frame
 
@@ -489,8 +499,10 @@ func _physics_process(delta: float) -> void:
 			_print_test_summary()
 			get_tree().quit()
 	_process_medkits_visual(delta)
+	_tick_vote(delta)
 	if not multiplayer.is_server():
 		return
+	_server_chat(delta)
 	_server_medkits(delta)
 	_regen_t -= delta
 	if _regen_t <= 0.0:
@@ -520,7 +532,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _server_start() -> void:
 	var p1 := {"name": "P1", "peer": 1, "bot": false, "dname": Game.player_name,
-		"char": Game.my_character(), "pos": pick_spawn(null)}
+		"char": Game.my_character(), "pos": pick_spawn(null), "title": Game.player_title, "plate": Game.plate_color}
 	var nbots := Game.bot_count
 	if Game.test_start_level >= 0:
 		p1["level"] = Game.test_start_level
@@ -533,13 +545,18 @@ func _server_start() -> void:
 		var b: Dictionary = Game.bots[i]
 		var skill: int = b.get("skill", -1)
 		var dname := String(b.get("name", "Bot%d" % (i + 1)))
-		# Havoc runs the original snap-aim AI (player.gd CLASSIC_BOT) and is always a pro
-		if dname == "Havoc":
-			skill = 2
+		if Game.cheater_on and dname == Game.cheater_name:
+			dname = "Spike"   # the roster's own Havoc steps aside for the cheater
 		_server_spawn({"name": "B%d" % (i + 1), "peer": 1, "bot": true, "dname": dname,
 			"char": Game.resolve_character(String(b.get("character", "random"))),
 			"skill": Game.bot_skill if skill < 0 else skill, "pos": pick_spawn(null),
 			"level": maxi(0, Game.test_start_level)})
+	# the cheater: one extra bot on the old snap-aim AI, always a pro, wearing a title
+	if Game.cheater_on and nbots > 0 and Game.test_weapon_level < 0:
+		_server_spawn({"name": "B%d" % (nbots + 1), "peer": 1, "bot": true, "dname": Game.cheater_name,
+			"char": Game.resolve_character("random"), "skill": 2, "pos": pick_spawn(null),
+			"level": maxi(0, Game.test_start_level), "classic": true, "title": Game.cheater_title, "plate": 4})
+	_start_quirk_vote()
 
 func _on_connected() -> void:
 	print("[net] connected as %d" % multiplayer.get_unique_id())
@@ -584,7 +601,7 @@ func _finish_join(path: String) -> void:
 	if not load_map(path):
 		return
 	hud.center_message("", 0.0)
-	request_join.rpc_id(1, Game.player_name, Game.my_character())
+	request_join.rpc_id(1, Game.player_name, Game.my_character(), Game.player_title, Game.plate_color)
 
 func _on_connection_failed() -> void:
 	_abort("Connection failed (%s:%d)" % [Game.join_ip, Game.port])
@@ -605,7 +622,7 @@ func _on_peer_disconnected(id: int) -> void:
 		_all(&"cl_despawn", [String(e.name)])
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_join(pname: String, character: String) -> void:
+func request_join(pname: String, character: String, ptitle: String = "", pplate: int = 0) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -623,7 +640,11 @@ func request_join(pname: String, character: String) -> void:
 	if pname == "":
 		pname = "Player%d" % (id % 1000)
 	_server_spawn({"name": "P%d" % id, "peer": id, "bot": false, "dname": pname,
-		"char": Game.resolve_character(character), "pos": pick_spawn(null)})
+		"char": Game.resolve_character(character), "pos": pick_spawn(null),
+		"title": ptitle.strip_edges().substr(0, 20), "plate": clampi(pplate, 0, Game.PLATE_COLORS.size() - 1)})
+	cl_rules.rpc_id(id, {"grenade_choice": Game.grenade_choice})
+	if vote_left > 0.0:
+		cl_vote_open.rpc_id(id, vote_options, vote_left)
 	_all(&"cl_feed", ["%s joined" % pname])
 	if Game.party_test != "":
 		print("[net] %s joined the match" % pname)
@@ -736,7 +757,7 @@ func _server_projectile(kind: String, aname: String, pos: Vector3, dir: Vector3,
 	if kind == "frag" or kind == "plasma":
 		vel += Vector3.UP * 2.5 + Vector3(a.velocity.x, 0, a.velocity.z) * 0.5
 	elif kind == "arrow":
-		vel *= lerpf(0.3, 1.0, power)
+		vel *= lerpf(0.18, 1.0, power)
 	projectiles.server_spawn(kind, aname, w, pos, vel, target, power)
 
 # ---------------------------------------------------------------- portals
@@ -1121,6 +1142,13 @@ func server_damage(tname: String, dmg: float, aname: String, melee: bool, headsh
 			_all(&"cl_alt", [String(t.name), "deflect"])
 			return
 	t.last_hurt = _clock
+	if t.is_bot and a and a != t:
+		if t.bot_quirk == "friendly" and t.bot_angry_at != a:
+			t.bot_angry_at = a
+			bot_say(t, "friendly_angry", a.display_name, 0.8)
+		if t.bot_quirk == "afk" and t.bot_afk_wake <= 0.0:
+			t.bot_afk_wake = 20.0
+			bot_say(t, "afk", "", 0.5)
 	if t.is_bot and a and a != t and (t.bot_target == null or not is_instance_valid(t.bot_target)):
 		t.bot_target = a
 		t.bot_react_t = 0.3
@@ -1175,6 +1203,9 @@ func _server_kill(t: Node, a: Node, melee: bool, headshot: bool, label: String) 
 		_all(&"cl_stats", [String(a.name), new_level, a.kills, a.deaths])
 	_all(&"cl_stats", [String(t.name), t.level, t.kills, t.deaths])
 	_all(&"cl_death", [String(t.name), String(a.name) if a else "", wname, headshot, humiliation])
+	if a and a != t:
+		_kill_talk(t, a, headshot, humiliation)
+		_track_overkill(t, a)
 	if winner:
 		_server_match_over(winner)
 	else:
@@ -1206,7 +1237,213 @@ func _server_respawn(ename: String) -> void:
 	var e := get_entity(ename)
 	if e == null or e.alive or match_over:
 		return
-	_all(&"cl_respawn", [ename, pick_spawn(e)])
+	var at := pick_spawn(e)
+	_recent_spawns.append(at)
+	if _recent_spawns.size() > 8:
+		_recent_spawns.pop_front()
+	_all(&"cl_respawn", [ename, at])
+
+# ---------------------------------------------------------------- bot chat
+
+var _chat_next := 0.0
+var _chat_idle := 25.0
+var _chat_queue: Array = []   # [when, entity name, text]
+
+## A bot says something for `event` (chance 0..1). Each bot waits a while between lines, and the
+## line goes out after a "typing" pause, one at a time, so the chat reads like people.
+func bot_say(e: Node, event: String, who: String = "", chance: float = 1.0) -> void:
+	if not multiplayer.is_server() or e == null or not is_instance_valid(e) or not e.is_bot:
+		return
+	if randf() > chance or float(e.get_meta("chat_next", 0.0)) > _clock:
+		return
+	var text := BotChat.line(event, who)
+	if text == "":
+		return
+	e.set_meta("chat_next", _clock + randf_range(8.0, 14.0))
+	_chat_queue.append([_clock + randf_range(0.7, 2.4) + text.length() * 0.05, String(e.name), text])
+
+func _server_chat(delta: float) -> void:
+	_chat_idle -= delta
+	if _chat_idle <= 0.0:
+		_chat_idle = randf_range(25.0, 50.0)
+		var bots := get_entities().filter(func(x): return x.is_bot)
+		if not bots.is_empty():
+			var b: Node = bots[randi() % bots.size()]
+			var q: String = b.bot_quirk
+			bot_say(b, q if q != "" and randf() < 0.6 and BotChat.LINES.has(q) else ("cheater" if b.bot_classic and randf() < 0.4 else "idle"))
+	if _chat_queue.is_empty() or _clock < _chat_next:
+		return
+	_chat_queue.sort_custom(func(x, y): return x[0] < y[0])
+	if float(_chat_queue[0][0]) > _clock:
+		return
+	var m: Array = _chat_queue.pop_front()
+	var e := get_entity(String(m[1]))
+	if e:
+		if Game.autotest != "":
+			print("[chat] %s: %s" % [e.display_name, m[2]])
+		_all(&"cl_chat", [e.display_name, String(m[2]), e.plate])
+		_chat_next = _clock + 1.0
+
+@rpc("authority", "call_local", "reliable")
+func cl_chat(who: String, text: String, plate: int) -> void:
+	hud.add_chat(who, text, Game.PLATE_COLORS[clampi(plate, 0, Game.PLATE_COLORS.size() - 1)])
+
+func _kill_talk(t: Node, a: Node, headshot: bool, humiliation: bool) -> void:
+	if a.is_bot:
+		if a.bot_classic:
+			bot_say(a, "cheater", "", 0.25)
+		elif a.level >= Weapons.count() - 1:
+			bot_say(a, "last_gun", "", 0.4)
+		else:
+			bot_say(a, "headshot" if headshot else "kill", "", 0.18)
+	if t.is_bot:
+		if humiliation:
+			bot_say(t, "humiliated", "", 0.75)
+		elif a.bot_classic:
+			bot_say(t, "cheater_killed", a.display_name, 0.45)
+		else:
+			bot_say(t, "death", "", 0.22)
+
+# ---------------------------------------------------------------- overkill
+
+const OVERKILL_KILLS := 3
+var _streak := {}   # "victim>killer" -> kills in a row
+var _recent_spawns: Array = []
+
+## Kill someone OVERKILL_KILLS times without them getting one back and (bots) they come for you.
+func _track_overkill(t: Node, a: Node) -> void:
+	_streak.erase("%s>%s" % [a.name, t.name])   # revenge clears the other way round
+	var k := "%s>%s" % [t.name, a.name]
+	_streak[k] = int(_streak.get(k, 0)) + 1
+	if a.is_bot and a.bot_nemesis == t:
+		a.bot_nemesis = null   # got them
+	if Game.overkill and t.is_bot and not t.bot_classic and int(_streak[k]) == OVERKILL_KILLS:
+		t.bot_nemesis = a
+		bot_say(t, "overkill", a.display_name, 1.0)
+		_all(&"cl_overkill", [t.display_name, String(a.name), a.display_name])
+
+@rpc("authority", "call_local", "reliable")
+func cl_overkill(hunter: String, target_ename: String, target_name: String) -> void:
+	if local_player and String(local_player.name) == target_ename:
+		hud.banner("OVERKILL: %s IS HUNTING YOU" % hunter.to_upper())
+	else:
+		hud.add_feed("%s is hunting %s" % [hunter, target_name], Color(1.0, 0.5, 0.3))
+
+## Somewhere people spawned lately (spawncampers wait there).
+func recent_spawn() -> Vector3:
+	if _recent_spawns.is_empty():
+		return random_patrol_point()
+	return _recent_spawns[randi() % _recent_spawns.size()]
+
+# ---------------------------------------------------------------- bot quirk vote
+
+const QUIRKS := {"newbie": "Newbies", "demote": "Demote hunters", "friendly": "Friendlies", "afk": "AFKs",
+	"bhop": "Bhoppers", "camper": "Campers", "spawncamp": "Spawncampers"}
+const VOTE_TIME := 12.0
+var vote_options: Array = []   # quirk ids, "" = normal bots
+var vote_left := 0.0
+var _votes := {}               # voter entity name -> option
+var _bot_votes: Array = []     # [time left, bot name, option]
+
+static func quirk_label(q: String) -> String:
+	return QUIRKS.get(q, "Normal bots")
+
+func _start_quirk_vote() -> void:
+	var bots := get_entities().filter(func(x): return x.is_bot and not x.bot_classic)
+	if not Game.quirk_vote or bots.is_empty() or (Game.autotest != "" and not OS.has_environment("GG_VOTE")):
+		return
+	var keys: Array = QUIRKS.keys()
+	keys.shuffle()
+	var opts: Array = [""] + keys.slice(0, 3)
+	_votes.clear()
+	_bot_votes.clear()
+	for b in bots:
+		_bot_votes.append([randf_range(1.5, VOTE_TIME - 2.0), String(b.name), randi() % opts.size()])
+	_all(&"cl_vote_open", [opts, VOTE_TIME])
+	for b in bots:
+		if randf() < 0.35:
+			bot_say(b, "start")
+
+@rpc("authority", "call_local", "reliable")
+func cl_vote_open(opts: Array, t: float) -> void:
+	vote_options = opts
+	vote_left = t
+	var labels: Array = []
+	for q in opts:
+		labels.append(quirk_label(q))
+	hud.show_vote(labels)
+
+## You pressed 1-4 during the vote.
+func cast_vote(i: int) -> void:
+	if vote_left <= 0.0 or i < 0 or i >= vote_options.size():
+		return
+	hud.vote_mine = i
+	if multiplayer.is_server():
+		_server_vote(String(local_player.name) if local_player else "P1", i)
+	else:
+		srv_vote.rpc_id(1, i)
+
+@rpc("any_peer", "call_remote", "reliable")
+func srv_vote(i: int) -> void:
+	if multiplayer.is_server():
+		_server_vote("P%d" % multiplayer.get_remote_sender_id(), i)
+
+func _server_vote(ename: String, i: int) -> void:
+	if vote_left <= 0.0 or i < 0 or i >= vote_options.size():
+		return
+	_votes[ename] = i
+	var counts: Array = []
+	counts.resize(vote_options.size())
+	counts.fill(0)
+	for k in _votes:
+		counts[_votes[k]] += 1
+	_all(&"cl_vote_tally", [counts])
+
+@rpc("authority", "call_local", "reliable")
+func cl_vote_tally(counts: Array) -> void:
+	hud.vote_counts = counts
+
+func _tick_vote(delta: float) -> void:
+	if vote_left <= 0.0:
+		return
+	vote_left -= delta
+	hud.vote_left = vote_left
+	if not multiplayer.is_server():
+		return
+	for v in _bot_votes:
+		v[0] -= delta
+		if v[0] <= 0.0 and not _votes.has(v[1]):
+			_server_vote(v[1], v[2])
+	if vote_left <= 0.0:
+		var counts: Array = []
+		counts.resize(vote_options.size())
+		counts.fill(0)
+		for k in _votes:
+			counts[_votes[k]] += 1
+		var top := 0
+		for c in counts:
+			top = maxi(top, c)
+		var best: Array = []
+		for i in counts.size():
+			if counts[i] == top:
+				best.append(i)
+		var q: String = vote_options[best[randi() % best.size()]]
+		for e in get_entities():
+			if e.is_bot and not e.bot_classic:
+				e.set_quirk(q)
+		if Game.autotest != "":
+			print("[vote] %s -> %s" % [counts, q])
+		_all(&"cl_vote_done", [q])
+		if q != "":
+			var bots := get_entities().filter(func(x): return x.is_bot and not x.bot_classic)
+			if not bots.is_empty() and BotChat.LINES.has(q):
+				bot_say(bots[randi() % bots.size()], q)
+
+@rpc("authority", "call_local", "reliable")
+func cl_vote_done(q: String) -> void:
+	vote_left = 0.0
+	hud.hide_vote()
+	hud.banner("BOTS: %s" % quirk_label(q).to_upper())
 
 func _server_match_over(winner: Node) -> void:
 	match_over = true
@@ -1223,25 +1460,86 @@ func _server_reset() -> void:
 	_all(&"cl_match_reset", [])
 	for e in get_entities():
 		_all(&"cl_respawn", [String(e.name), pick_spawn(e)])
-
-func bot_find_target(bot: Node) -> Node:
-	var best: Node = null
-	var best_d := 1e9
-	var fwd: Vector3 = -bot.global_transform.basis.z
+	# a new match: grudges forgotten, and the bots get a new vote
+	_streak.clear()
 	for e in get_entities():
-		if e == bot or not e.alive:
+		if e.is_bot:
+			e.bot_nemesis = null
+			e.bot_angry_at = null
+			e.set_quirk("")
+	_start_quirk_vote()
+
+## Who a bot can see right now: in front of it (a person's ~120 degree view, read off where its
+## head points), in the open, within 70 m. Anyone right behind it (2.5 m) is felt. Everything
+## else it has to hear first (bot_hear) and turn to look at.
+const BOT_VIEW_HALF := 62.0
+func bot_find_target(bot: Node, prefer_leader := false) -> Node:
+	var best: Node = null
+	var best_score := -1e9
+	for e in get_entities():
+		if e == bot or not e.alive or not bot_can_see(bot, e):
 			continue
-		var to: Vector3 = e.global_position - bot.global_position
-		var d := to.length()
-		if d > 70.0:
-			continue
-		if d > 8.0 and fwd.angle_to(Vector3(to.x, 0, to.z)) > deg_to_rad(80):
-			continue
-		if not has_los(bot.head.global_position, e.global_position + Vector3(0, 1.3, 0)):
-			continue
-		if d < best_d:
-			best_d = d
+		var d: float = e.global_position.distance_to(bot.global_position)
+		# nearest first; demote hunters go for whoever is furthest up the ladder
+		var score := -d + (float(e.level) * 100.0 if prefer_leader else 0.0)
+		if score > best_score:
+			best_score = score
 			best = e
+	return best
+
+func bot_can_see(bot: Node, e: Node) -> bool:
+	var fwd: Vector3 = -bot.head.global_transform.basis.z
+	fwd = Vector3(fwd.x, 0, fwd.z)
+	var to: Vector3 = e.global_position - bot.global_position
+	var d := to.length()
+	if d > 70.0:
+		return false
+	# the classic (cheater) bot keeps the old wide-awake view
+	var feel := 8.0 if bot.bot_classic else 2.5
+	var half := 80.0 if bot.bot_classic else BOT_VIEW_HALF
+	if d > feel and fwd.angle_to(Vector3(to.x, 0, to.z)) > deg_to_rad(half):
+		return false
+	return has_los(bot.head.global_position, e.global_position + Vector3(0, 1.3, 0))
+
+# ---- noise: what bots can hear. Gunshots carry far, swings and footsteps don't.
+var noises: Array = []   # [pos, radius, who, time]
+## The host's match rules as this peer knows them (solo / host: our own settings).
+var rule_grenade_choice := Game.grenade_choice
+
+@rpc("authority", "call_remote", "reliable")
+func cl_rules(r: Dictionary) -> void:
+	rule_grenade_choice = bool(r.get("grenade_choice", true))
+	if local_player:
+		local_player._pick_grenade()
+
+func noise(pos: Vector3, radius: float, who: Node) -> void:
+	if not multiplayer.is_server():
+		return
+	var now := clock()
+	for i in range(noises.size() - 1, -1, -1):
+		if now - float(noises[i][3]) > 1.0:
+			noises.remove_at(i)
+	noises.append([pos, radius, who, now])
+
+## The loudest-for-its-distance recent noise this bot can hear from someone else, as
+## {"pos", "who"}; empty if it heard nothing. Walls muffle a sound to half its reach.
+func bot_hear(bot: Node) -> Dictionary:
+	var now := clock()
+	var best := {}
+	var best_f := 1.0
+	for n in noises:
+		if now - float(n[3]) > 0.6 or n[2] == bot or not is_instance_valid(n[2]):
+			continue
+		var d: float = bot.global_position.distance_to(n[0])
+		var r: float = n[1]
+		if d > r:
+			continue
+		if d > r * 0.5 and not has_los(bot.head.global_position, (n[0] as Vector3) + Vector3(0, 1.0, 0)):
+			continue
+		var f := d / r
+		if f < best_f:
+			best_f = f
+			best = {"pos": n[0], "who": n[2]}
 	return best
 
 func has_los(from: Vector3, to: Vector3) -> bool:

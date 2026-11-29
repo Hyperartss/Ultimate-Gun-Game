@@ -11,6 +11,7 @@ extends RefCounted
 
 const AMBIENT_MIN := 0.24
 const AMBIENT_MAX := 0.4
+const AMBIENT_FLOOR := 0.62   # darkest ambient colour a map may have (luminance)
 const SUN_MIN := 0.95
 const SUN_MAX := 1.15
 const EXPOSURE := 0.78
@@ -23,6 +24,115 @@ static func apply(map: Node3D) -> void:
 	_tune_environment(env)
 	_sun(map)
 	flatten(map)
+	two_sided(map)
+	light_fixtures(map)
+
+## Map walls are one-sided as imported, so from behind (or from inside a wall's thickness) they
+## vanish and you see straight through. Draw both faces and cast shadows from both.
+static func two_sided(map: Node3D) -> void:
+	var seen := {}
+	for n in map.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as BaseMaterial3D
+			if m and not seen.has(m.get_instance_id()):
+				seen[m.get_instance_id()] = true
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+
+const LIGHT_MAX := 28            # lamps per map (the Compatibility renderer pays per light)
+const LIGHT_CELL := 4.0          # lamp faces closer than this share one light
+const LIGHT_RANGE := 9.0
+const LIGHT_ENERGY := 1.1
+
+## Half-Life lit its rooms from the light textures (the ~LIGHT fluorescent strips). Any surface
+## whose texture is mostly near-white is a lamp: it glows, and every cluster of lamp faces gets
+## a real light just in front of it, tinted like the lamp. The map's sun still does the outside.
+static func light_fixtures(map: Node3D) -> void:
+	var cells := {}    # Vector3i -> [sum pos, sum normal, faces, colour]
+	var tex_cache := {}
+	for n in map.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		for si in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(si) as BaseMaterial3D
+			if mat == null or mat.albedo_texture == null:
+				continue
+			var tid := mat.albedo_texture.get_instance_id()
+			if not tex_cache.has(tid):
+				tex_cache[tid] = _lamp_colour(mat.albedo_texture)
+			var col = tex_cache[tid]
+			if col == null:
+				continue
+			mat.emission_enabled = true
+			mat.emission = Color.WHITE
+			mat.emission_texture = mat.albedo_texture
+			mat.emission_energy_multiplier = 1.0
+			var arr := mi.mesh.surface_get_arrays(si)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			var tris := idx.size() / 3 if idx.size() > 0 else v.size() / 3
+			var xf := mi.global_transform
+			for t in tris:
+				var a := xf * v[idx[t * 3] if idx.size() > 0 else t * 3]
+				var b := xf * v[idx[t * 3 + 1] if idx.size() > 0 else t * 3 + 1]
+				var c := xf * v[idx[t * 3 + 2] if idx.size() > 0 else t * 3 + 2]
+				var nrm := (b - a).cross(c - a)
+				if nrm.length() < 1e-6:
+					continue
+				var mid := (a + b + c) / 3.0
+				var key := Vector3i((mid / LIGHT_CELL).floor())
+				if not cells.has(key):
+					cells[key] = [Vector3.ZERO, Vector3.ZERO, 0, col]
+				cells[key][0] += mid
+				cells[key][1] += nrm.normalized()
+				cells[key][2] += 1
+	var list := cells.values()
+	list.sort_custom(func(x, y): return x[2] > y[2])
+	var holder := Node3D.new()
+	holder.name = "LampLights"
+	map.add_child(holder)
+	for i in mini(list.size(), LIGHT_MAX):
+		var e: Array = list[i]
+		var pos: Vector3 = e[0] / float(e[2])
+		var nrm: Vector3 = e[1]
+		# a lamp's faces point into the room; both-sided strips cancel out, so just sit on them
+		var off := nrm.normalized() * 0.5 if nrm.length() > 0.3 * float(e[2]) else Vector3.ZERO
+		var l := OmniLight3D.new()
+		l.light_color = e[3]
+		l.light_energy = LIGHT_ENERGY
+		l.light_specular = 0.0
+		l.omni_range = LIGHT_RANGE
+		l.omni_attenuation = 1.4
+		l.shadow_enabled = false
+		holder.add_child(l)
+		l.global_position = pos + off
+
+## The lamp's light colour if the texture is a lamp (mostly near-white), else null.
+static func _lamp_colour(tex: Texture2D) -> Variant:
+	var img := tex.get_image()
+	if img == null:
+		return null
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.resize(16, 16, Image.INTERPOLATE_BILINEAR)
+	var bright := 0
+	var sum := Color(0, 0, 0)
+	for y in 16:
+		for x in 16:
+			var c := img.get_pixel(x, y)
+			if c.get_luminance() > 0.78:
+				bright += 1
+				sum += c
+	if bright < 0.2 * 256:
+		return null
+	var avg := sum / float(bright)
+	# lamps tint the room, they don't paint it: pull the colour most of the way to white
+	return Color(1, 1, 1).lerp(Color(avg.r, avg.g, avg.b), 0.35)
 
 ## The map's own WorldEnvironment if it has one, otherwise a new one.
 static func _environment(map: Node3D) -> Environment:
@@ -48,6 +158,19 @@ static func _tune_environment(env: Environment) -> void:
 	# Flat shading needs a lot of uniform ambient or everything facing away from the sun goes
 	# black; HL1 lit most of a level with ambient plus a single hard sun and no bounce light.
 	env.ambient_light_energy = clampf(env.ambient_light_energy, AMBIENT_MIN, AMBIENT_MAX)
+	# A dark sky (Snark Pit's is night grey) gives dark ambient, and indoors ambient is all there
+	# is: corridors went black. Floor it at a readable level, keeping the sky's tint.
+	var sm := env.sky.sky_material as ProceduralSkyMaterial if env.sky else null
+	var amb := env.ambient_light_color
+	if sm:
+		amb = sm.sky_horizon_color.lerp(sm.sky_top_color, 0.3)
+	if env.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR or sm:
+		var lum := maxf(amb.get_luminance(), 0.001)
+		if lum < AMBIENT_FLOOR:
+			var tint := amb / lum if amb.get_luminance() > 0.01 else Color(1, 1, 1)
+			env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			env.ambient_light_color = Color(tint.r, tint.g, tint.b).lerp(Color(1, 1, 1), 0.4) * AMBIENT_FLOOR
+			env.ambient_light_energy = AMBIENT_MAX + 0.2
 	# No filmic curve. Linear keeps each face at the brightness the light maths gave it, which is
 	# what makes the shading read flat instead of rounded.
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR

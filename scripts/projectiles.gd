@@ -250,7 +250,7 @@ func _step_generic(p: Proj, delta: float) -> bool:
 	if p.kind == "charged":
 		dmg *= lerpf(1.0, w.charged_mult, p.power)
 	elif p.kind == "arrow":
-		dmg *= lerpf(0.25, 1.0, p.power * p.power)
+		dmg *= lerpf(0.1, 1.0, p.power * p.power)
 	p.vel.y -= GRAVITY * float(k.get("grav", 0.0)) * delta
 	var next := p.pos + p.vel * delta
 	if p.kind == "bfg":
@@ -309,6 +309,23 @@ func _step_generic(p: Proj, delta: float) -> bool:
 		_bfg_burst(p)
 	return true
 
+## Flak: the shards of one shot count as one hit on a body (max one body shot's worth), so a
+## point-blank blast takes two, like the pump. Headshot shards aren't capped.
+var _volleys := {}   # "owner>target" -> [time, damage so far]
+func _volley_cap(p: Proj, e: Node, dmg: float) -> float:
+	if p.weapon.body_one_shot:
+		return dmg
+	var key := "%s>%s" % [p.owner, e.name]
+	var now: float = world.clock()
+	var v: Array = _volleys.get(key, [-10.0, 0.0])
+	if now - float(v[0]) > 0.35:
+		v = [now, 0.0]
+	var allowed := maxf(0.0, WeaponData.BODY_HIT - float(v[1]))
+	dmg = minf(dmg, allowed)
+	v[1] = float(v[1]) + dmg
+	_volleys[key] = v
+	return dmg
+
 func _hit_entity(p: Proj, e: Node, dmg: float, at: Vector3, headshot: bool = false) -> bool:
 	var k: Dictionary = KINDS.get(p.kind, {})
 	world.server_fx_impact(at, k.get("col", Color.WHITE))
@@ -316,6 +333,10 @@ func _hit_entity(p: Proj, e: Node, dmg: float, at: Vector3, headshot: bool = fal
 		p.pos = at
 		_bfg_burst(p)
 		return true
+	if p.weapon.pellets > 1 and not headshot:
+		dmg = _volley_cap(p, e, dmg)
+		if dmg <= 0.0:
+			return true
 	world.server_damage(String(e.name), dmg, p.owner, false, headshot, p.weapon.display_name)
 	if k.get("splash", false):
 		world.server_explosion(at, p.weapon.splash_damage, p.weapon.splash_radius, p.owner, p.weapon.display_name, true, k.get("col", Color.WHITE))

@@ -36,6 +36,7 @@ var models := {}              # roster key -> {"node": CharacterModel, "path": S
 var name_edit: LineEdit
 var map_label: Label
 var bots_label: Label
+var nade_label: Label
 var play_btn: Button
 var play_hint: Label
 var invite_label: Label
@@ -352,6 +353,14 @@ func _build_play(parent: VBoxContainer) -> void:
 	bots_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	setup.add_child(bots_label)
 	setup.add_child(_arrow(">", func() -> void: _step_bots(1)))
+	setup.add_child(_spacer_w(20))
+	setup.add_child(_label("Grenade", f_ui, S, TXT_DIM))
+	setup.add_child(_arrow("<", func() -> void: _step_nade(-1)))
+	nade_label = _label("", f_ui, S, Color.WHITE)
+	nade_label.custom_minimum_size.x = 96
+	nade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	setup.add_child(nade_label)
+	setup.add_child(_arrow(">", func() -> void: _step_nade(1)))
 	setup_box.add_child(setup)
 	var hint_row := HBoxContainer.new()
 	hint_row.add_child(_spacer_w(28))
@@ -887,6 +896,8 @@ func _process(delta: float) -> void:
 func _refresh_setup() -> void:
 	map_label.text = String(maps[map_i]["name"]).to_upper() if not maps.is_empty() else "-"
 	bots_label.text = str(Game.bot_count)
+	nade_label.text = Game.grenade.to_upper() if Game.grenade_choice else "RANDOM"
+	nade_label.tooltip_text = "" if Game.grenade_choice else "Grenade choice is off (Options > Match)"
 
 func _step_map(d: int) -> void:
 	if maps.is_empty():
@@ -896,6 +907,14 @@ func _step_map(d: int) -> void:
 	_refresh_setup()
 	# the backdrop follows once you stop clicking through maps
 	_backdrop_t = 0.45
+
+const NADES := ["random", "frag", "plasma"]
+func _step_nade(d: int) -> void:
+	if not Game.grenade_choice:
+		return
+	Game.grenade = NADES[wrapi(NADES.find(Game.grenade) + d, 0, NADES.size())]
+	Game.save_settings()
+	_refresh_setup()
 
 func _step_bots(d: int) -> void:
 	Game.bot_count = clampi(Game.bot_count + d, 0, 12)

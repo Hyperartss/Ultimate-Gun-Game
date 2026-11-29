@@ -25,22 +25,40 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 | LMB | Fire / attack / gravity-gun punt / blue portal. Hold to charge (Mega Buster) or draw (bow) |
 | RMB | Aim down sights / gravity-gun pick up and drop / Lancer chainsaw / orange portal / lightsaber block |
 | R | Reload |
-| V | Quick melee (a bash kill with the final weapon *demotes* the victim) |
+| V | Quick melee: a short wind-up, then the hit; each gun has its own move (a melee kill *demotes* the victim) |
 | G | Throw your grenade (any weapon, 2 carried, they regenerate) |
 | F | Flashlight on / off |
 | Tab | Scoreboard |
 | Esc | Pause (Resume, Options, Leave match) |
+| 1 - 4 | Vote in the bot quirk vote at the start of a match |
 
 Every key except Esc can be rebound in **Options → Keys** (from the main menu or the pause menu). Click a control, then press a key or mouse button; Esc cancels. **Reset to defaults** puts them all back. Binds save to `user://settings.cfg`.
 
 ## Rules
 
-**Bots** aim like people: they take a moment to notice you, turn at a limited speed, land a little off and settle in, and their hips follow their upper body round a turn. **Havoc** is the exception: a pro running the original snap-aim AI (`CLASSIC_BOT` in `scripts/player.gd`), whatever bot difficulty is set. Havoc is the 4th default bot name, so he plays whenever there are 4 or more bots (unless you've renamed him in the bot roster).
+**Bots** aim like people: they take a moment to notice you, turn at a limited speed, land a little off and settle in, and their hips follow their upper body round a turn.
+
+- **They have to see or hear you first.** A bot sees about 120 degrees in front of it (plus anyone right behind it, within 2.5 m). Anything else it has to hear. Gunshots carry about 45 m, sprinting 14 m, walking 7 m and melee swings 9 m, and walls halve that. Crouch-walking is silent. A bot that hears you turns toward the sound and walks over to check, but only roughly knows where you are. Being shot still tells it who did it (`noise` / `bot_hear` / `bot_can_see` in `world.gd`).
+- **The cheater:** an extra bot that runs the original snap-aim AI, with none of the fixes, always on Hard. He keeps the old wide view too. Turn him off, or set his name (Havoc by default) and the title under it, in **Options → Match**. The roster's own 4th bot is now called Spike.
+- **Quirk vote:** when a match starts, everyone gets 12 seconds to vote (keys 1-4) on how the bots play: Normal, or 3 picked at random from:
+  - **Newbies:** Easy skill, terrible aim, random hops.
+  - **Demote hunters:** go for the leader and rush in to knife them (a melee kill demotes).
+  - **Friendlies:** crouch-spam at you and don't shoot until someone shoots them.
+  - **AFKs:** stand there, "come back" for 20 s now and then, and wake up if you shoot them.
+  - **Bhoppers:** jump everywhere, a bit faster.
+  - **Campers:** pick a spot, crouch and hold it.
+  - **Spawncampers:** wait where people have just spawned.
+
+  Bots vote too, and ties are random. The result applies to every bot except the cheater. Turn the vote off in **Options → Match**.
+- **Chat:** bots talk in the chat box (bottom left) with premade lines that sound like players: "glhf", "ez", "lag", salt when they're demoted, "report havoc" when the cheater kills them, and lines that fit their quirk. Each bot waits a while between lines. The lines are in `scripts/bot_chat.gd`.
+- **Overkill:** kill a bot 3 times without it killing you back and it hunts you down. It roughly knows where you are and goes after you first, and you get a warning. Getting a kill back ends it. Toggle it in **Options → Match**.
+
+**Steps:** everyone walks up anything up to 0.5 m (stairs, kerbs, low ledges) without jumping, and the view eases up after the step (`_step_up` in `player.gd`).
 
 You get one kill per weapon level. Killing with the last weapon wins the match. A melee kill on another player demotes them one level ("humiliation"), as in COD.
 
 - **Grenade kills** only promote every 2nd time (`GRENADE_KILLS_TO_PROMOTE` in `scripts/world.gd`). The kill feed shows the count, e.g. "Frag Grenade (1/2)". Progress carries over between lives and resets when your level changes.
-- **Headshots for one-hit kills:** a gun can only kill from full health with a headshot. A body hit that would do 100+ is cut to 55, so it takes two (`WeaponData.body_hit`). This applies to the AWP, Golden Gun, Railgun, Elder Wand and charged Mega Buster. The Ray Gun is tuned so a direct hit plus its splash takes two to the body. Exceptions that keep one-hit body kills: the shotguns, Flak Cannon and explosives (`BODY_ONE_SHOT` in `tools/build_assets.gd`), and all melee. Projectiles can now headshot too, not just arrows.
+- **Headshots for one-hit kills:** a gun can only kill from full health with a headshot. A body hit that would do 100+ is cut to 55, so it takes two (`WeaponData.body_hit`). This applies to the AWP, Golden Gun, Railgun, Elder Wand and charged Mega Buster. The Ray Gun is tuned so a direct hit plus its splash takes two to the body. Exceptions that keep one-hit body kills: the explosives (`BODY_ONE_SHOT` in `tools/build_assets.gd`) and all melee. The **Super Shotgun** one-shots only within 7 m (`ONE_SHOT_RANGE`). The **Pump Shotgun** and **Flak Cannon** take two body shots; flak shards from one shot count as one hit. Projectiles can now headshot too, not just arrows.
 - **Hitboxes are a little generous:** a shot that passes within 14 cm of someone's body still hits (`HIT_PAD` in `scripts/world.gd`), for bullets and projectiles alike.
 - **Gravity gun:** the prop you're holding doesn't collide with you, so you can't shove yourself around with it or ride it. It stays in front of walls when you face one, and only thrown or punted props hurt people.
 
@@ -83,15 +101,25 @@ You (and your party) stand in the map picked under PLAY. Step the map with the a
 A Fortnite-style locker in the same Half-Life look: a big 3D preview of the skin on a plinth (drag to spin it) on the left, and a **Skins** window of picture cards on the right.
 
 - **Wearing**: choose who you're dressing, you or bot slots 1 to 12. Bots also get a **Name** and **Skill** (or the menu default). The first *N* bot slots are used, where *N* is the bot count.
-- **Tabs**: All, Male, Female, Killers & Monsters. The first card is **Random** (a different skin every match).
+- **Title / Plate** (when dressing yourself): a line of text under your name and its colour. Both show over your head and on the scoreboard, for everyone.
+- **Tabs**: one per franchise, plus All. The first card is **Random** (a different skin every match).
+- **Filters**: size (Small / Normal / Large) and gender (Male / Fem / Unknown). Each card is tagged like "Large Fem".
+- **Allow small / Allow big**: untick one to ban those skins. Random picks and bots skip them, banned cards are greyed out, and a banned pick is swapped for an allowed one when the match starts.
 - Card pictures are rendered the first time and cached in `user://thumbs/`. Delete that folder to re-render them.
 - **Randomize all bots** rolls a skin for every bot slot. **Save & Back** (or Esc) saves to `user://settings.cfg`. In multiplayer, everyone sees each other's skins.
 
-Characters are listed in `characters/catalog.json`. Add an entry there to add a new model. Any humanoid FBX or glTF works if you set its import to *Retarget → BoneMap = SkeletonProfileHumanoid*, as the existing ones are.
+Characters are listed in `characters/catalog.json`. Add an entry there to add a new model. Each entry has a `name`, a `path`, and optional `"franchise"` (the tab), `"gender"` (`male` / `female` / `unknown`) and `"size"` (`small` / `normal` / `large`, roughly under 1.45 m or over 1.8 m to the head). Missing ones default to the old `category`, `unknown` and `normal`. Any humanoid FBX or glTF works if you set its import to *Retarget → BoneMap = SkeletonProfileHumanoid*, as the existing ones are.
+
+## Maps
+
+Built-in maps get the game's lighting (`scripts/lighting.gd`):
+- **Lamps:** any texture that's mostly near-white is treated as a lamp, like Half-Life's ~LIGHT strips. It glows, and each cluster gets a real light (up to 28 per map).
+- **Ambient floor:** dark-sky maps get a minimum ambient brightness, so Snark Pit's indoor bits are no longer black.
+- **Two-sided walls:** walls draw both faces, so you can't see through them from behind.
 
 ## Map editor
 
-The map editor, animation editor, pause menu and scoreboard all share the menu's theme (`scripts/ui_theme.gd`: the pixel font, olive bevelled windows, orange highlights). Any new UI can call `UiTheme.apply(root)` to match.
+The map editor, animation editor, pause menu, scoreboard and in-game HUD (orange vitals, olive level card, VGUI-bevelled ladder pips) all share the menu's theme (`scripts/ui_theme.gd`: the pixel font, olive bevelled windows, orange highlights). Any new UI can call `UiTheme.apply(root)` to match.
 
 1. **New Map**, give it a name, then **Import model** and pick a `.glb`, `.gltf` or `.fbx` file. Textures sitting next to the model are copied too. You can import several models and move, rotate or scale each one. Collision is generated automatically as trimesh.
 2. **Tools** (left-click in the 3D view):
@@ -119,6 +147,10 @@ Open it from the main menu with **ANIMATION EDITOR**. Pick a weapon, then choose
   - First person offers the clips in the weapon's own view model.
   - Third person offers every clip in the animation packs (Set 1 `UAL1/…` and `UAL2/…`, plus retargeted Set 2 files). Hold and aim clips only drive the upper body, so the legs keep walking.
   - *None* means the action is keyframes only.
+- **The GUN diamond:** every weapon shows a diamond on the gun. Click and drag it to move **the gun inside the hands** (the arms stay put); Shift+drag rotates. It's also in the target list as **GUN (in the hands)**.
+  - Fiction guns (hands on IK): it moves the gun's rest pose and re-solves both hand grips, so each hand keeps its exact place.
+  - Pack guns (AR, SMG...): it grabs the gun's own root bone (`Main`).
+  - **WHOLE WEAPON** (top of the list, or **W** / **Esc**) still moves gun and arms together, which is what you want for placing the whole view on screen. In third person the two are the same thing.
 - **Rest pose**: moves, rotates or scales the weapon for every action in that view. Use it to line a weapon up in the hand or on screen.
 - **Rest pose groups**: the **REST POSE GROUP** dropdown at the top left picks which group the rest-pose fields edit - **Default** plus ADS / Reload / Melee in first person, and Aim / Reload / Melee / Throw in third person. The group follows the action you select, and a group pose is layered entry by entry over Default, so one fix (weapon offset, hand, fingers) covers every animation in that group, ADS included.
 - **Keys**: position and rotation offsets on the timeline, layered on top of the clip. They blend smoothly from key to key. An action with keys but no clip still plays, so you can animate weapons that came without animations (the needler reload, gravity gun fire, grenade throws).
@@ -158,35 +190,35 @@ Each weapon's settings are saved to `weapons/anim/<weapon>.tres` (a `WeaponAnimP
 
 Each weapon has a `WeaponData` `.tres` in `weapons/data`, with a `behavior` field and gameplay stats. All of them work like the original games:
 
-The ladder follows Corridor Digital's *Ultimate Gun Game*: real guns first, then weapons from across fiction, ending in a melee duel (lightsaber).
+The ladder follows Corridor Digital's *Ultimate Gun Game* and goes easiest first: standard guns, then the one-shot weapons, then the awkward ones (wand, physics guns, Mega Man, Fire Flower, bow), and finally the melee duel ending in the lightsaber. To change it, edit the `order` list in `tools/build_assets.gd` and rerun the builder.
 
 | # | Weapon | Source | How it works |
 |---|---|---|---|
 | 1 | Pistol | Retro pack | Semi-auto hitscan, ADS |
 | 2 | SMG | Retro pack | Full-auto hitscan, ADS |
-| 3 | Pump Shotgun | Retro pack | 9 pellets, shell-by-shell reload you can interrupt by firing |
-| 4 | Assault Rifle | Retro pack | Full-auto, ADS zoom |
-| 5 | **Zapper** | Duck Hunt | 3 shots, then reload. |
-| 6 | **AWP** | Counter-Strike | Bolt-action sniper. RMB scopes in; hip-fire is wild. |
-| 7 | **Golden Gun** | GoldenEye 007 | One bullet, one kill, then a reload. |
-| 8 | **Super Shotgun** | Doom | Double barrel, 20 pellets, 2 shots per reload. |
-| 9 | **M41A Pulse Rifle** | Aliens | 99-round full-auto with the red LED counter. |
+| 3 | Assault Rifle | Retro pack | Full-auto, ADS zoom |
+| 4 | Pump Shotgun | Retro pack | 10 pellets, shell-by-shell reload you can interrupt by firing. Two body shots. |
+| 5 | **M41A Pulse Rifle** | Aliens | 99-round full-auto with the red LED counter. |
+| 6 | **Zapper** | Duck Hunt | 3 shots, then reload. |
+| 7 | **DL-44 Blaster** | Star Wars | Fast red blaster bolts. |
+| 8 | **Ray Gun** | Call of Duty: Zombies | Green bolts that splash on impact. |
+| 9 | **Needler** | Halo | Homing needles; 7 in one target = supercombine. |
 | 10 | **Lancer** | Gears of War | Full-auto rifle. **RMB revs the chainsaw bayonet.** |
-| 11 | **Ray Gun** | Call of Duty: Zombies | Green bolts that splash on impact. |
-| 12 | **DL-44 Blaster** | Star Wars | Fast red blaster bolts. |
-| 13 | **Mega Buster** | Mega Man | Tap for lemon shots, **hold to charge** a piercing shot. |
-| 14 | **Needler** | Halo | Homing needles; 7 in one target = supercombine. |
+| 11 | **Proton Pack** | Ghostbusters | Short-range continuous stream; vents (reloads) when the pack overheats. |
+| 12 | **Flak Cannon** | Unreal Tournament | 9 shards that ricochet off walls. Two body shots. |
+| 13 | **AWP** | Counter-Strike | Bolt-action sniper. RMB scopes in; hip-fire is wild. |
+| 14 | **Golden Gun** | GoldenEye 007 | One bullet, one kill, then a reload. |
 | 15 | **Railgun** | Quake III Arena | One-shot hitscan slug, slow to cycle, perfect accuracy when zoomed. |
-| 16 | **Bow** | Minecraft | **Hold to draw, release.** Arrows drop. |
-| 17 | **Fire Flower** | Super Mario Bros. | Fireballs bounce along the floor. |
-| 18 | **Elder Wand** | Harry Potter | Avada Kedavra: slow, one-hit green curse. |
-| 19 | **Proton Pack** | Ghostbusters | Short-range continuous stream; vents (reloads) when the pack overheats. |
-| 20 | **Gravity Gun** | Half-Life 2 | RMB grabs props, LMB launches or punts. |
-| 21 | **Portal Gun** | Portal | LMB blue / RMB orange. Zap a player to pull them through; move a portal while someone is inside to cut them in half. |
-| 22 | **Flak Cannon** | Unreal Tournament | 9 shards that ricochet off walls. |
-| 23 | **Rocket Launcher** | Quake | Splash damage and knockback; rocket-jump off your own blasts. |
-| 24 | **Noisy Cricket** | Men in Black | Tiny gun, huge blast, and it throws *you* backwards every shot. |
-| 25 | **BFG 9000** | Doom | Spins up, slow ball zaps nearby players, big blast plus tracers. |
+| 16 | **Super Shotgun** | Doom | Double barrel, 20 pellets, 2 shots per reload. One-shots within 7 m. |
+| 17 | **Noisy Cricket** | Men in Black | Tiny gun, huge blast, and it throws *you* backwards every shot. |
+| 18 | **Rocket Launcher** | Quake | Splash damage and knockback; rocket-jump off your own blasts. |
+| 19 | **BFG 9000** | Doom | Spins up, slow ball zaps nearby players, big blast plus tracers. |
+| 20 | **Elder Wand** | Harry Potter | Avada Kedavra: slow, one-hit green curse. |
+| 21 | **Gravity Gun** | Half-Life 2 | RMB grabs props, LMB launches or punts. |
+| 22 | **Portal Gun** | Portal | LMB blue / RMB orange. Zap a player to pull them through; move a portal while someone is inside to cut them in half. |
+| 23 | **Mega Buster** | Mega Man | Tap for lemon shots, **hold to charge** a piercing shot. |
+| 24 | **Fire Flower** | Super Mario Bros. | Fireballs bounce along the floor. |
+| 25 | **Bow** | Minecraft | Like Minecraft: **hold to draw** (1 s for full power) and release. Taps fire weak arrows that drop short, so spamming barely hurts. |
 | 26 | **Crowbar** | Half-Life | Fast diagonal chops. |
 | 27 | **Fork** | Corridor Digital | The "forkstab": quick one-hit stabs. |
 | 28 | **Buster Sword** | Final Fantasy VII | Slow, wide one-hit sweeps with long reach. |
@@ -198,7 +230,7 @@ Explosions now push players (rockets, grenades, the BFG, the Noisy Cricket), so 
 
 ### Grenades and flashlight
 
-Grenades are no longer rungs on the ladder. Every life you get a random kind, **Frag** (bounces, fuse starts on first impact) or **Plasma** (sticks to players and walls), and throw it with **G** whatever you're holding. You carry 2 and they come back every 4 seconds. The HUD shows the kind and count above the ammo. Bots throw them too, more often as the threat rises. A grenade kill counts as a kill. Their stats are still in `weapons/data/frag_grenade.tres` / `plasma_grenade.tres` (built from the same specs, just kept out of `order`).
+Grenades are no longer rungs on the ladder. Pick yours (Random, Frag or Plasma) on the **Grenade** row under PLAY. If the host turns **Grenade choice** off (Options → Match), everyone gets a random kind. Otherwise, with Random picked, every life you get a random kind, **Frag** (bounces, fuse starts on first impact) or **Plasma** (sticks to players and walls), and throw it with **G** whatever you're holding. You carry 2 and they come back every 4 seconds. The HUD shows the kind and count above the ammo. Bots throw them too, more often as the threat rises. A grenade kill counts as a kill. Their stats are still in `weapons/data/frag_grenade.tres` / `plasma_grenade.tres` (built from the same specs, just kept out of `order`).
 
 Everyone has a **flashlight** on the head (**F**). Other players see your beam; only your own casts shadows, to keep it cheap. Some bots spawn with theirs on.
 
@@ -231,7 +263,7 @@ The Lightsaber uses the Phantom Menace hilt with the game's glowing blade. The B
 - **Game skins:** the corner readouts switch to the held weapon's own game (`scripts/game_hud.gd`):
   - Halo: shield bar, ammo ticks and motion tracker
   - Doom: status bar with the Doomguy face
-  - Minecraft: hotbar, hearts and XP bar
+  - Minecraft: hotbar (the selected slot shows your gun, rendered side-on as a pixel item), hearts and XP bar
   - Zelda: hearts and rupees
   - Mega Man: energy bars
   - Super Mario Bros.: MARIO / WORLD / TIME row
@@ -245,7 +277,7 @@ The Lightsaber uses the Phantom Menace hilt with the game's glowing blade. The B
   - Harry Potter: lightning-bolt health
   - Duck Hunt: SHOT / HIT / SCORE boxes
   - Aliens: red LED ammo counter and motion tracker
-  - Quake: big yellow numbers and a face plate
+  - Quake: big yellow numbers and a face plate showing your own character's face, bloodier as you get hurt
   - Unreal Tournament: blue health and ammo boxes, killing-spree callouts
   - Ghostbusters: pack heat gauge and PKE meter
   - Men in Black: agent readout
@@ -263,6 +295,9 @@ First-person arms use hand IK built around the elbow hinge measured from the rig
 **Your arms packs are the reference for the custom weapons' first-person animation.** Each custom weapon keeps its own view (your gloved arms, solved onto the weapon), and the builder samples the hand-made pack clips into its keyframes (`_ref_keys`, `_ref_left`, `_gun_view` in `tools/build_assets.gd`):
 - **Guns:** idle, walk, sprint, crouch, fire, reload, draw and melee follow the Retro pack gun's motion, from the pistol clips for one-handed guns and the rifle clips for long ones. Bigger guns get a scaled-up fire kick. During reloads the left hand follows the pack's left hand to the magazine and back. Pistols are now held two-handed like the pack's.
 - **Hand-set moves:** anything the packs don't have stays hand-set: charge, chainsaw, the AWP bolt, the bow draw, the flower flick, wand casts and the Mega Buster.
+- **Quick melee (V):** the fiction guns each get their own move instead of sharing the pack's rifle or pistol bash: Zapper and Golden Gun twirl, the blasters pistol-whip, rifles butt-stroke, heavy guns slam overhead, the Needler, Gravity Gun and wand jab, and the Mega Buster and Portal Gun uppercut (`GUN_MELEE` / `_melee_move` in the builder). Your own melee keys in the animation editor still win.
+- **Aiming:** the pack guns play their own aim-in/out moves (the left hand comes up onto the handguard). The hand-off into the next loop gets a 0.3 s blend, because the pack's clips end up to 31° away from where the loops start, which made the AR's arm twitch (`SEAM_BLEND` in `weapon_model.gd`). A gun whose aim pose comes from editor keys (the SMG's fix, the shotgun's aim) glides straight into it instead, unless you key `ads_in` / `ads_out` too.
+- **Shotgun aim:** the pack's shotgun aim clip slides the gun up to the face without moving the arms, so the gun left the hands. Its profile (`weapons/anim/shotgun.tres`) now keeps the hip clips while aiming and raises the whole gun and arms toward the centre. Tweak it in the animation editor (ads_idle / ads_walk / ads_fire).
 - **Melee:** idle, draw and both swings follow the right hand of the arms rig's knife clips (`knife_idle`, `knife_hit_01/02`), scaled up 1.25x for long blades and laid over each weapon's own held pose. The lunge, block and deflect are still posed.
 
 Third-person melee still uses the pose tables (`_*_poses`).

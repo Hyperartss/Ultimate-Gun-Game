@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponAnimProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_anim_profile.gd" id="1_s3ofg"]
+
+[resource]
+script = ExtResource("1_s3ofg")
+fp_pos = Vector3(0, -0.074, 0)
+fp_rot = Vector3(15, -75, 0)
+fp_grips = {
+"GripR": {
+"pos": Vector3(0.010543346, -0.0037023574, -0.073152065),
+"rot": Vector3(6.522619, 6.065361, -75.48027)
+}
+}

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_fcdh3"]
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/wand.res" id="4_votbt"]
 
-[node name="WandView" type="Node3D" unique_id=913051013 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
+[node name="WandView" type="Node3D" unique_id=1383652933 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
 script = ExtResource("1_1x0gx")
 anim_player = NodePath("Arms/AnimationPlayer")
 muzzle = NodePath("Holder/Item/Muzzle")
@@ -1833,41 +1833,17 @@ default_keys = {
 "rot": Vector3(0, 0, 0),
 "t": 0.0
 }, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.037037038140826754
+"pos": Vector3(0, 0, 0.048),
+"rot": Vector3(-5.3999996, 0, 0),
+"t": 0.07
+}, {
+"pos": Vector3(-0.016, 0.016, -0.224),
+"rot": Vector3(3.6, -5.3999996, 7.2),
+"t": 0.15
 }, {
 "pos": Vector3(0, 0, 0),
 "rot": Vector3(0, 0, 0),
-"t": 0.07407407628165351
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.11111111442248027
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.14814815256330702
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.18518519070413378
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.22222222884496054
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.2592592669857873
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.29629630512661403
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, 0),
-"t": 0.33333334
+"t": 0.38
 }],
 "sprint": [{
 "pos": Vector3(0, 0, 0),
@@ -2084,24 +2060,24 @@ default_keys = {
 [node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_fcdh3")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
 
-[node name="Holder" type="Node3D" parent="." unique_id=164738574]
+[node name="Holder" type="Node3D" parent="." unique_id=672596665]
 transform = Transform3D(0.99939084, 0.0024344656, 0.034814484, 0, 0.9975641, -0.06975647, -0.034899496, 0.06971398, 0.9969564, 0.15, -0.14, -0.42)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=1307599890]
+[node name="Item" type="Node3D" parent="Holder" unique_id=1949651283]
 
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=134912473]
+[node name="Model" type="Node3D" parent="Holder/Item" unique_id=697608260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.12)
 
-[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=668777593]
+[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=121838877]
 mesh = ExtResource("4_votbt")
 
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1404785597]
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=403395923]
 transform = Transform3D(-1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0)
 metadata/curl = 0.95
 metadata/thumb = 0.65
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=818818601]
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=1244849243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.31)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=790688244]
+[node name="LeftRest" type="Marker3D" parent="." unique_id=254236204]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

@@ -632,14 +632,14 @@ func _sync_fields() -> void:
 	key_time_row.visible = edit_key_mode and have_key
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
-	if _is_grip() and edit_key_mode:
-		edit_key_mode = false   # grips are a fix for every action: rest pose only
+	if (_is_grip() or sel_bone == GUN) and edit_key_mode:
+		edit_key_mode = false   # grips (and the gun-in-hands, which moves them) are rest pose only
 		rest_btn.button_pressed = true
 		key_btn.button_pressed = false
-	var what: String = "WEAPON" if sel_bone == "" else (GRIP_LABELS[sel_bone] if _is_grip() else "BONE " + _bone_label(sel_bone))
+	var what: String = "WEAPON" if sel_bone == "" else ("GUN (hands stay put)" if _is_gun() else (GRIP_LABELS[sel_bone] if _is_grip() else "BONE " + _bone_label(sel_bone)))
 	scale_row.visible = not edit_key_mode and sel_bone == ""
-	pos_label.text = "Position (m)" if sel_bone == "" else ("Grip move (weapon space, m)" if _is_grip() else "Bone move (parent space)")
-	rot_label.text = "Rotation (degrees)" if sel_bone == "" else ("Grip rotation (degrees)" if _is_grip() else "Bone rotation (degrees)")
+	pos_label.text = "Position (m)" if sel_bone == "" or sel_bone == GUN else ("Grip move (weapon space, m)" if _is_grip() else "Bone move (parent space)")
+	rot_label.text = "Rotation (degrees)" if sel_bone == "" or sel_bone == GUN else ("Grip rotation (degrees)" if _is_grip() else "Bone rotation (degrees)")
 	if _is_grip():
 		edit_title.text = "%s - where this hand holds the weapon\n(%s, every action)" % [what, "first person" if fp else "third person"]
 		var g := _rest_get()
@@ -683,6 +683,67 @@ func _info_text() -> String:
 	return s
 
 # =============================================================== edits
+
+# ---- the gun in the hands: moves the gun while the hands stay where they are
+
+## "#GUN": in first person on a hand-IK weapon (the fiction guns) the hands follow the gun, so
+## moving the whole weapon dragged the arms along. This target moves the gun's plain rest pose
+## and re-solves both hand grips so each hand keeps its exact place in the world.
+const GUN := "#GUN"
+
+## What the GUN diamond grabs in this view: #GUN (IK guns, first person), the gun's own root
+## bone (pack guns, first person: their arms are animated separately from the gun), or the
+## whole weapon (third person, where it's only the gun anyway).
+func _gun_target() -> String:
+	if not fp or vm == null:
+		return ""
+	if vm.ik_holder != null:
+		return GUN
+	var b := _gun_root_bone()
+	return b if b != "" else ""
+
+## The pack gun's root bone ("...Armature/Skeleton3D:Main" or its top bone).
+func _gun_root_bone() -> String:
+	var fallback := ""
+	for n in vm.bone_names():
+		if String(n).to_lower().contains("arms"):
+			continue
+		var r := _resolve_bone(n)
+		if r[0] == null or r[1] < 0:
+			continue
+		if (r[0] as Skeleton3D).get_bone_name(r[1]) == "Main":
+			return n
+		if fallback == "" and (r[0] as Skeleton3D).get_bone_parent(r[1]) < 0:
+			fallback = n
+	return fallback
+
+## Is the selected target the gun itself (drag = move like the whole weapon, Shift = rotate)?
+func _is_gun(n: String = "") -> bool:
+	var t := sel_bone if n == "" else n
+	return t == GUN or (t != "" and t == _gun_target())
+
+## Sets the gun's rest pose with the hands held still (see GUN).
+func _gun_set(pos: Vector3, rot: Vector3) -> void:
+	var before := {}
+	for g in ["GripR", "GripL"]:
+		var m := vm.grip_node(g)
+		if m:
+			before[g] = m.global_transform
+	if fp:
+		prof().fp_pos = pos
+		prof().fp_rot = rot
+	_pose()
+	var d := prof().grips(fp)
+	for g in before:
+		var m := vm.grip_node(g)
+		if m == null or m.get_parent() == null or not vm._grip_orig.has(g):
+			continue
+		var want: Transform3D = (m.get_parent() as Node3D).global_transform.affine_inverse() * (before[g] as Transform3D)
+		var orig: Transform3D = vm._grip_orig[g]
+		var rq := want.basis.orthonormalized() * orig.basis.orthonormalized().inverse()
+		var e := rq.get_euler()
+		d[g] = {"pos": want.origin - orig.origin, "rot": Vector3(rad_to_deg(e.x), rad_to_deg(e.y), rad_to_deg(e.z))}
+	_pose()
 
 # ---- hand grips: "@GripR" / "@GripL" targets move where each hand holds the weapon
 
@@ -772,6 +833,9 @@ func _rest_scale() -> float:
 	return float(d.get("scale", r[2]))
 
 func _rest_get() -> Array:
+	if sel_bone == GUN:
+		var gr := prof().rest(fp)
+		return [gr[0], gr[1]]
 	if _is_grip():
 		var g: Dictionary = prof().grips(fp).get(sel_bone.substr(1), {})
 		return [g.get("pos", Vector3.ZERO), g.get("rot", Vector3.ZERO)]
@@ -786,6 +850,9 @@ func _rest_get() -> Array:
 	return [b.get("pos", Vector3.ZERO), b.get("rot", Vector3.ZERO)]
 
 func _rest_set(pos: Vector3, rot: Vector3) -> void:
+	if sel_bone == GUN:
+		_gun_set(pos, rot)
+		return
 	if _is_grip():
 		var d := prof().grips(fp)
 		if pos.is_zero_approx() and rot.is_zero_approx():
@@ -829,12 +896,12 @@ func _ensure_key() -> Dictionary:
 
 func _target_values() -> Array:
 	## [pos, rot] currently being edited (creates a key at the playhead in key mode).
-	if edit_key_mode and not _is_grip():
+	if edit_key_mode and not _is_grip() and sel_bone != GUN:
 		return _chan_get(_ensure_key())
 	return _rest_get()
 
 func _write_values(pos: Vector3, rot: Vector3) -> void:
-	if edit_key_mode and not _is_grip():
+	if edit_key_mode and not _is_grip() and sel_bone != GUN:
 		_chan_set(_ensure_key(), pos, rot)
 	else:
 		_rest_set(pos, rot)
@@ -1222,9 +1289,21 @@ func _on_view_input(e: InputEvent) -> void:
 			_drag = 1 if mb.pressed else 0
 			if mb.pressed:
 				_set_playing(false)
+				# the gun's own handle wins over the bone dots crowding it
+				if _near_weapon_handle(mb.position):
+					var gt := _gun_target()
+					if sel_bone != gt:
+						_select_target(gt)
+						_set_status("Gun selected (the hands stay put): drag to move, Shift+drag to rotate. WHOLE WEAPON in the list moves the arms too.", Color(1, 0.75, 0.4))
+					return
 				var picked := _pick_bone(mb.position) if show_bones else ""
 				if picked != "" and picked != sel_bone:
 					_select_target(picked)
+					_drag = 0
+				elif picked == "" and sel_bone != "" and _hits_weapon(mb.position):
+					# clicking the gun itself (away from any dot) grabs the whole weapon
+					_select_target("")
+					_set_status("Whole weapon selected", Color(1, 0.75, 0.4))
 					_drag = 0
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and not fp:
 			_drag = 2 if mb.pressed else 0
@@ -1255,6 +1334,20 @@ func _on_view_input(e: InputEvent) -> void:
 			else:
 				_move_grip_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) *
 					((0.0006 if fp else 0.0015) * (1.0 if fp else orbit_dist / 2.4)))
+		elif sel_bone == GUN:
+			if mm.shift_pressed:
+				var gv := _target_values()
+				_write_values(gv[0], gv[1] + Vector3(mm.relative.y, mm.relative.x, 0) * 0.4)
+				_sync_fields()
+			else:
+				_nudge_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) * 0.0009)
+		elif _is_gun():
+			# the pack gun's root bone: drag moves the gun, Shift+drag turns it
+			if mm.shift_pressed:
+				_rotate_bone_world(Quaternion(cam.global_basis.y, mm.relative.x * 0.01) *
+					Quaternion(cam.global_basis.x, mm.relative.y * 0.01))
+			else:
+				_move_bone_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) * 0.0006)
 		elif sel_bone != "":
 			if mm.shift_pressed:
 				_move_bone_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) *
@@ -1412,10 +1505,17 @@ func _fill_targets() -> void:
 	if target_list == null:
 		return
 	target_list.clear()
-	var i := target_list.add_item("◆  WHOLE WEAPON")
+	var i := target_list.add_item("◆  WHOLE WEAPON  (gun + arms)" if fp else "◆  WHOLE WEAPON")
 	target_list.set_item_metadata(i, "")
 	if sel_bone == "":
 		target_list.select(i)
+	var gt := _gun_target()
+	if gt != "":
+		i = target_list.add_item("◆  GUN  (in the hands)")
+		target_list.set_item_metadata(i, gt)
+		target_list.set_item_custom_fg_color(i, Color(1, 0.6, 0.1))
+		if sel_bone == gt:
+			target_list.select(i)
 	for g in _grip_targets():
 		i = target_list.add_item(("✋• " if _bone_edited(g) else "✋  ") + GRIP_LABELS[g])
 		target_list.set_item_metadata(i, g)
@@ -1439,6 +1539,76 @@ func _select_target(n: String) -> void:
 	_sync_fields()
 	timeline.queue_redraw()
 
+## The weapon's own handle: a diamond at the middle of the gun's meshes, in every view and for
+## every weapon (the fiction guns have no gun bone to grab, so this is how you get at the gun).
+func _weapon_handle() -> Vector3:
+	var model: Node = vm if fp else tp_weapon
+	if model == null:
+		return Vector3.INF
+	var ab := AABB()
+	var first := true
+	var bone_sum := Vector3.ZERO
+	var bone_n := 0
+	for mi in _weapon_meshes(model):
+		var m := mi as MeshInstance3D
+		var sk := m.get_node_or_null(m.skeleton) as Skeleton3D if m.skin != null else null
+		if sk:
+			# skinned (pack guns): the mesh's box is its rest pose, so go by where the bones are
+			for i in sk.get_bone_count():
+				bone_sum += _bone_global(sk, i).origin
+				bone_n += 1
+			continue
+		var b := m.global_transform * m.get_aabb()
+		ab = b if first else ab.merge(b)
+		first = false
+	if bone_n > 0:
+		return bone_sum / float(bone_n)
+	return Vector3.INF if first else ab.get_center()
+
+func _near_weapon_handle(p: Vector2) -> bool:
+	var w := _weapon_handle()
+	if w == Vector3.INF or cam.is_position_behind(w):
+		return false
+	return cam.unproject_position(w).distance_to(p) < 16.0
+
+## The gun's meshes: not the arms rig, not a skinned arm.
+func _weapon_meshes(model: Node) -> Array:
+	var out := []
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if not m.is_visible_in_tree() or m.mesh == null:
+			continue
+		var path := String(m.get_path())
+		if path.contains("Arms") or path.contains("ArmsRig"):
+			continue
+		if m.skeleton != NodePath("") and m.skin != null:
+			var sk := m.get_node_or_null(m.skeleton)
+			if sk and String(sk.get_path()).contains("Arms"):
+				continue
+		out.append(m)
+	return out
+
+## Is the screen point over the weapon's own meshes (not the arms or the character)?
+func _hits_weapon(p: Vector2) -> bool:
+	var model: Node = vm if fp else tp_weapon
+	if model == null:
+		return false
+	for mi in _weapon_meshes(model):
+		var m := mi as MeshInstance3D
+		var ab := m.get_aabb()
+		var rect := Rect2()
+		var first := true
+		for i in 8:
+			var w: Vector3 = m.global_transform * ab.get_endpoint(i)
+			if cam.is_position_behind(w):
+				continue
+			var sp := cam.unproject_position(w)
+			rect = Rect2(sp, Vector2.ZERO) if first else rect.expand(sp)
+			first = false
+		if not first and rect.grow(4).has_point(p):
+			return true
+	return false
+
 func _pick_bone(p: Vector2) -> String:
 	var best := ""
 	var best_d := 11.0
@@ -1458,6 +1628,7 @@ func _draw_overlay() -> void:
 		return
 	if show_guides:
 		_draw_guides()
+	_draw_weapon_handle()
 	if not show_bones:
 		return
 	for n in _visible_targets():
@@ -1479,6 +1650,19 @@ func _draw_overlay() -> void:
 			overlay.draw_arc(sp, 11.0, 0, TAU, 24, Color(1, 1, 1), 1.5)
 		else:
 			overlay.draw_circle(sp, 3.5, Color(0.55, 0.85, 1, 0.9) if not _bone_edited(n) else Color(1, 0.85, 0.3))
+
+func _draw_weapon_handle() -> void:
+	var w := _weapon_handle()
+	if w == Vector3.INF or cam.is_position_behind(w):
+		return
+	var c := cam.unproject_position(w)
+	var on := sel_bone == _gun_target()
+	var r := 10.0 if on else 8.0
+	var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0), c + Vector2(0, -r)])
+	overlay.draw_colored_polygon(pts.slice(0, 4), Color(1, 0.6, 0.1) if on else Color(0, 0, 0, 0.55))
+	overlay.draw_polyline(pts, Color(1, 1, 1) if on else Color(1, 0.75, 0.4), 2.0)
+	overlay.draw_string(UiTheme.font(), c + Vector2(r + 4, 5), "GUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+		Color(1, 1, 1) if on else Color(1, 0.75, 0.4))
 
 ## Crosshair (first person: where shots go), the muzzle and its line, and the two hand grips with
 ## the way the knuckles point. Grips can be clicked like bone dots.
@@ -1555,6 +1739,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		KEY_A:
 			if not k.ctrl_pressed:
 				_set_play_all(not play_all)
+		KEY_W, KEY_ESCAPE:
+			# back to the whole weapon from a bone or grip
+			if sel_bone != "":
+				_select_target("")
 
 ## Arrow keys move the selected target in the view plane (PgUp / PgDn: toward / away), Shift = 5x.
 ## Hold Ctrl to rotate instead (1 degree a press, Shift = 5).
@@ -1576,7 +1764,7 @@ func _arrow_nudge(k: InputEventKey) -> void:
 		var dq := Quaternion(cam.global_basis.y, dx * a) * Quaternion(cam.global_basis.x, -dy * a) * Quaternion(-cam.global_basis.z, dz * a)
 		if _is_grip():
 			_rotate_grip_world(dq)
-		elif sel_bone != "":
+		elif sel_bone != "" and sel_bone != GUN:
 			_rotate_bone_world(dq)
 		else:
 			var v := _target_values()
@@ -1587,7 +1775,7 @@ func _arrow_nudge(k: InputEventKey) -> void:
 	var d := (cam.global_basis.x * dx + cam.global_basis.y * dy - cam.global_basis.z * dz) * step
 	if _is_grip():
 		_move_grip_world(d)
-	elif sel_bone != "":
+	elif sel_bone != "" and sel_bone != GUN:
 		_move_bone_world(d)
 	else:
 		_nudge_world(d)
@@ -1749,7 +1937,7 @@ func _build_ui() -> void:
 	tv.add_child(row2)
 	var help := _small("Weapon: drag = move, Shift+drag = rotate, wheel = push/pull   |   Bone: drag = rotate, Shift+drag = move, wheel = twist" +
 		"   |   Grip: drag = move, Shift+drag = rotate   |   Arrows / PgUp / PgDn nudge (Ctrl = rotate, Shift = x5)" +
-		"   |   3rd person: RMB = orbit, wheel = zoom (Ctrl+wheel = edit)   |   Space play, A all actions, K key, Ctrl+Z / Ctrl+Y, Ctrl+S save")
+		"   |   3rd person: RMB = orbit, wheel = zoom (Ctrl+wheel = edit)   |   Space play, A all actions, GUN diamond: the gun in the hands, W / Esc: whole weapon, K key, Ctrl+Z / Ctrl+Y, Ctrl+S save")
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size.x = 200

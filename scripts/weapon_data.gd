@@ -51,6 +51,8 @@ extends Resource
 ## BODY_HIT, so the body takes two. Set for shotguns and explosives, which keep one-hit kills
 ## (melee always does).
 @export var body_one_shot := false
+## body_one_shot only within this many metres (0 = any range): the super shotgun up close.
+@export var one_shot_range := 0.0
 @export var zoom_fov := 55.0
 ## HUD skin while this weapon is held (halo, doom, minecraft, zelda, megaman, mario, halflife,
 ## portal, cs, codz, goldeneye, gears, starwars, wand, cod). Empty = pick from source_game.
@@ -129,7 +131,9 @@ const ONE_SHOT_DAMAGE := 100.0
 const BODY_HIT := 55.0
 
 ## Damage of one shot's hit on one player (all its pellets together), after the headshot rule.
-func body_hit(dmg: float, headshot: bool) -> float:
-	if headshot or body_one_shot or dmg < ONE_SHOT_DAMAGE:
+func body_hit(dmg: float, headshot: bool, dist: float = 0.0) -> float:
+	if headshot or dmg < ONE_SHOT_DAMAGE:
+		return dmg
+	if body_one_shot and (one_shot_range <= 0.0 or dist <= one_shot_range):
 		return dmg
 	return BODY_HIT

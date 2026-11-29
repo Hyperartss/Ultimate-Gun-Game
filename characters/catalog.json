@@ -3,90 +3,135 @@
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer.fbx",
   "name": "Killer",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_01.fbx",
   "name": "Killer 01",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_01.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_01.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_02.fbx",
   "name": "Killer 02",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_02.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_02.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_03.fbx",
   "name": "Killer 03",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_03.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_03.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_04.fbx",
   "name": "Killer 04",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_04.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_04.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_05.fbx",
   "name": "Killer 05",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_05.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_05.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_06.fbx",
   "name": "Killer 06",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_06.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_06.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_07.fbx",
   "name": "Killer 07",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_07.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_07.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_08.fbx",
   "name": "Killer 08",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_08.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_08.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_09.fbx",
   "name": "Killer 09",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_09.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_09.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_10.fbx",
   "name": "Killer 10",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_10.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_10.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Killer_10_01.fbx",
   "name": "Killer 10 01",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_10_01.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Killer_10_01.png",
+  "franchise": "Killers & Monsters",
+  "gender": "male",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Monster_06.fbx",
   "name": "Monster 06",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Monster_06.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Monster_06.png",
+  "franchise": "Killers & Monsters",
+  "gender": "unknown",
+  "size": "normal"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Monster_07.fbx",
   "name": "Monster 07",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Monster_07.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Monster_07.png",
+  "franchise": "Killers & Monsters",
+  "gender": "unknown",
+  "size": "large"
  },
  {
   "path": "res://myassets/character/thirdperson/Models/Rig/Killer_M/Character_Monster_08.fbx",
   "name": "Monster 08",
   "category": "Killers & Monsters",
-  "texture": "res://myassets/character/thirdperson/Textures/Character_Monster_08.png"
+  "texture": "res://myassets/character/thirdperson/Textures/Character_Monster_08.png",
+  "franchise": "Killers & Monsters",
+  "gender": "unknown",
+  "size": "large"
  }
 ]

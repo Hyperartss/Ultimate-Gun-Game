@@ -244,7 +244,22 @@ func _has_clip(key: StringName) -> bool:
 	return anim_player != null and n != &"" and anim_player.has_animation(n)
 
 func has_action(key: StringName) -> bool:
+	if _skip_raw_ads(key):
+		return false
 	return _has_clip(key) or _keys.has(String(key))
+
+## Aiming in/out: the pack's aim-in/out clips carry the hands properly (the left hand comes up
+## onto the handguard), so they play, and their hand-off into the next loop gets a long blend
+## (SEAM_BLEND) because they end up to 31 degrees from where that loop starts (AR left forearm):
+## with the normal 0.2 s blend the arm whipped across. A straight hip<->ADS cross-fade instead
+## dragged the left hand through mid-air.
+## The exception is a gun whose ADS pose comes from its own keys (the SMG's fix, the shotgun's
+## built aim): the raw clip would stack on the keys and throw the gun off, so those glide
+## straight into the keyed pose, unless ads_in / ads_out are keyed too.
+const SEAM_BLEND := 0.3
+func _skip_raw_ads(key: StringName) -> bool:
+	return (key == &"ads_in" or key == &"ads_out") and not _keys.has(String(key)) \
+		and not (_keys.get("ads_idle", []) as Array).is_empty()
 
 func _speed(key: StringName) -> float:
 	return maxf(0.05, float(_speeds.get(String(key), 1.0)))
@@ -350,12 +365,18 @@ func set_base(state: StringName) -> void:
 		return
 	_base = state
 	if _busy == &"":
-		_play_base(false)
+		_play_base(false, true)
 
-func _play_base(instant: bool) -> void:
+## glide_bones: base loop to base loop (hip to ADS...). The clips cross-fade, so the bone
+## fixes fade with them instead of snapping.
+func _play_base(instant: bool, glide_bones: bool = false, blend := -1.0) -> void:
+	# hip <-> ADS straight (no aim-in clip) is the aim move itself: give it time to read as one
+	var aim_switch := glide_bones and String(_base).begins_with("ads") != String(_track).begins_with("ads")
+	var t := blend if blend >= 0.0 else (0.26 if aim_switch else blend_time)
 	if _has_clip(_base):
-		anim_player.play(_clip(_base), 0.0 if instant else blend_time, _speed(_base))
-	_start_track(_base, _speed(_base), true)
+		anim_player.play(_clip(_base), 0.0 if instant else t, _speed(_base))
+	_start_track(_base, _speed(_base), true, glide_bones)
+	_blend_dur = 0.24 if aim_switch else 0.12
 
 ## Plays a one-shot. duration > 0 stretches it to that many seconds. Returns false if missing.
 func play_action(action: StringName, duration: float = 0.0) -> bool:
@@ -381,17 +402,19 @@ func _on_finished(_anim_name: StringName) -> void:
 func _finish_action() -> void:
 	var done := _busy
 	_busy = &""
-	_play_base(false)
+	_play_base(false, false, SEAM_BLEND if done == &"ads_in" or done == &"ads_out" else -1.0)
 	action_finished.emit(done)
 
-func _start_track(action: StringName, rate: float, loop: bool) -> void:
+var _blend_dur := 0.12   # seconds the weapon-offset keys take to blend into a new action
+func _start_track(action: StringName, rate: float, loop: bool, glide_bones: bool = false) -> void:
+	_blend_dur = 0.12
 	_blend_from = _offset.duplicate()
 	# Bone offsets are attachment fixes (gun in the hands, finger grip), not motion. Start the
 	# blend from the new action's own first frame: the clip switches instantly, so an offset
 	# that exists on one action and not the next has to switch at the same moment or the gun
 	# slides out of the hands for the length of the blend (visible on every ADS in/out).
-	var keys: Array = _keys.get(String(action), [])
-	_bones_from = WeaponAnimProfile.sample_bones(keys, 0.0)
+	var keys := _keys_for(action)
+	_bones_from = _bones.duplicate() if glide_bones else WeaponAnimProfile.sample_bones(keys, 0.0)
 	_bones = _bones_from.duplicate()
 	_blend_t = 0.0 if _track != action else _blend_t
 	_track = action
@@ -424,8 +447,8 @@ func _process(delta: float) -> void:
 		_finish_action()
 	elif _track_loop and _track_len > 0.0 and _track_t > _track_len:
 		_track_t = fmod(_track_t, _track_len)
-	_blend_t = minf(1.0, _blend_t + delta / 0.12)
-	var k: Array = _keys.get(String(_track), [])
+	_blend_t = minf(1.0, _blend_t + delta / _blend_dur)
+	var k := _keys_for(_track)
 	var target: Array = WeaponAnimProfile.sample(k, _track_t)
 	var bones := WeaponAnimProfile.sample_bones(k, _track_t)
 	if _blend_t < 1.0:
@@ -440,6 +463,10 @@ func _process(delta: float) -> void:
 	_offset = target
 	_bones = bones
 	_apply_offset()
+
+## The keys an action plays.
+func _keys_for(action: StringName) -> Array:
+	return _keys.get(String(action), [])
 
 func _apply_offset() -> void:
 	_offset_node().transform = WeaponAnimProfile.compose(_orig, _rest[0], _rest[1], _rest[2], _offset[0], _offset[1])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponAnimProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_anim_profile.gd" id="1_1vg5d"]
+
+[resource]
+script = ExtResource("1_1vg5d")
+fp_pos = Vector3(0.0050990563, 0.002039874, 0)
+fp_rot = Vector3(34, 64, -34)
+fp_bone_rest = {
+"Arms/ArmsRig/Skeleton3D:hand.R": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-39.5, -38, -12.5)
+},
+"Arms/ArmsRig/Skeleton3D:palm.03.R": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-0.66951054, -0.59892434, 1.1449767)
+}
+}
+fp_grips = {
+"GripR": {
+"pos": Vector3(-0.0017295927, -0.004806608, 0.0020167828),
+"rot": Vector3(-25.617733, -16.586294, 85.501656)
+}
+}

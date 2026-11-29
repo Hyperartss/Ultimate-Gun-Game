@@ -40,7 +40,7 @@ func owns_readout() -> bool:
 
 func _process(delta: float) -> void:
 	t += delta
-	if style == "doom" and p != null and is_instance_valid(p) and p.model:
+	if (style == "doom" or style == "quake") and p != null and is_instance_valid(p) and p.model:
 		_update_face(delta)
 	elif _face_vp:
 		_face_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -197,16 +197,16 @@ func _doom() -> void:
 		_text(Vector2(cx, y + 58), cells[i][1], 46, red, HORIZONTAL_ALIGNMENT_CENTER, cw)
 		_text(Vector2(cx, y + h - 12), cells[i][0], 16, Color(0.85, 0.85, 0.8), HORIZONTAL_ALIGNMENT_CENTER, cw)
 
-func _doomguy(c: Vector2) -> void:
+func _doomguy(c: Vector2, half := 40.0) -> void:
 	var hurt := 1.0 - _hp()
 	if _face_vp and _face_char and _face_char.skeleton:
 		# your own character's face, getting bloodier as you lose health
 		var tex := _face_vp.get_texture()
-		var r := Rect2(c - Vector2(40, 40), Vector2(80, 80))
+		var r := Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0)
 		draw_texture_rect(tex, r, false, Color(1.0, 1.0 - hurt * 0.55, 1.0 - hurt * 0.6))
 		if hurt > 0.4:
 			for i in int(hurt * 6):
-				var sp := c + Vector2(sin(i * 12.9) * 26.0, cos(i * 7.3) * 26.0)
+				var sp := c + Vector2(sin(i * 12.9), cos(i * 7.3)) * half * 0.65
 				draw_circle(sp, 3.0 + hurt * 4.0, Color(0.6, 0.0, 0.0, 0.75))
 		return
 	var skin := Color(0.85, 0.6, 0.45).lerp(Color(0.75, 0.25, 0.2), hurt * 0.7)
@@ -231,10 +231,10 @@ func _minecraft() -> void:
 		draw_rect(r, Color(0.55, 0.55, 0.55), false, 3.0)
 	var sel := Rect2(x0 - 2, y - 2, slot + 4, slot + 4)
 	draw_rect(sel, Color(1, 1, 1), false, 4.0)
-	# a little pixel bow in the selected slot
-	for k in 7:
-		draw_rect(Rect2(x0 + 12 + k * 4, y + 38 - k * 4, 5, 5), Color(0.5, 0.33, 0.15))
-	draw_line(Vector2(x0 + 14, y + 40), Vector2(x0 + 40, y + 12), Color(0.9, 0.9, 0.9), 1.0)
+	# your gun in the selected slot, side on, as a chunky pixel item
+	var icon := _item_icon()
+	if icon:
+		draw_texture_rect(icon, Rect2(x0 + 4, y + 4, slot - 8, slot - 8), false)
 	# xp bar
 	draw_rect(Rect2(x0, y - 14, w, 7), Color(0.1, 0.1, 0.1, 0.8))
 	draw_rect(Rect2(x0, y - 14, w * fmod(float(p.kills) * 0.25, 1.0), 7), Color(0.5, 0.95, 0.2))
@@ -248,6 +248,95 @@ func _minecraft() -> void:
 		var f := clampf(hp - i, 0.0, 1.0)
 		if f >= 0.5:
 			_heart(Vector2(hx + 9, hy + 8), 7, Color(0.85, 0.1, 0.1) if f >= 1.0 else Color(0.85, 0.1, 0.1, 0.55))
+
+# Minecraft item icons: each weapon's world model rendered side on once, then cut down to 24 px
+# with hard edges so it reads like an inventory item instead of a photo.
+var _icons := {}
+var _icon_vp: SubViewport
+var _icon_busy := ""
+func _item_icon() -> Texture2D:
+	var w = p.weapon()
+	if w == null or w.world_model == null:
+		return null
+	var key: String = w.world_model.resource_path
+	if _icons.has(key):
+		return _icons[key]
+	if _icon_busy == "":
+		_icon_busy = key
+		_render_icon(w.world_model, key)
+	return null
+
+func _render_icon(scene: PackedScene, key: String) -> void:
+	if _icon_vp == null:
+		_icon_vp = SubViewport.new()
+		_icon_vp.size = Vector2i(192, 192)
+		_icon_vp.own_world_3d = true
+		_icon_vp.transparent_bg = true
+		add_child(_icon_vp)
+		var env := Environment.new()
+		env.background_mode = Environment.BG_CLEAR_COLOR
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.85, 0.85, 0.85)
+		var we := WorldEnvironment.new()
+		we.environment = env
+		_icon_vp.add_child(we)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-35, 60, 0)
+		_icon_vp.add_child(sun)
+		var cam := Camera3D.new()
+		cam.name = "Cam"
+		cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_icon_vp.add_child(cam)
+		cam.current = true
+	var m := scene.instantiate() as Node3D
+	_icon_vp.add_child(m)
+	# Minecraft holds items pointing up-right: muzzle (-Z) to the top right of the slot
+	m.rotation_degrees = Vector3(0, 0, 0)
+	var ab := AABB()
+	var first := true
+	for mi in m.find_children("*", "VisualInstance3D", true, false):
+		var b: AABB = (mi as VisualInstance3D).global_transform * (mi as VisualInstance3D).get_aabb()
+		ab = b if first else ab.merge(b)
+		first = false
+	var cam: Camera3D = _icon_vp.get_node("Cam")
+	var c := ab.get_center()
+	var span := maxf(ab.size.z, ab.size.y) * 1.12 + 0.01
+	cam.size = span
+	# from the gun's right side, rolled 40 degrees so the barrel climbs to the right
+	cam.global_transform = Transform3D(Basis(Vector3(1, 0, 0), deg_to_rad(-40)) * Basis.looking_at(Vector3(-1, 0, 0), Vector3.UP), c + Basis(Vector3(1, 0, 0), deg_to_rad(-40)) * Vector3(4, 0, 0))
+	_icon_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := _icon_vp.get_texture().get_image()
+	m.queue_free()
+	# crop square around what was drawn, so thin guns (the bow) fill the slot too
+	var used := img.get_used_rect()
+	if used.size.x > 2 and used.size.y > 2:
+		var side := maxi(used.size.x, used.size.y) + 6
+		var cx := used.get_center()
+		var sq := Image.create(side, side, false, img.get_format())
+		sq.blit_rect(img, Rect2i(cx - Vector2i(side, side) / 2, Vector2i(side, side)), Vector2i.ZERO)
+		img = sq
+	img.resize(24, 24, Image.INTERPOLATE_BILINEAR)
+	# hard alpha edges and a dark outline, like an item sprite
+	for yy in 24:
+		for xx in 24:
+			var px := img.get_pixel(xx, yy)
+			img.set_pixel(xx, yy, Color(px.r, px.g, px.b, 1.0 if px.a > 0.45 else 0.0))
+	var out := img.duplicate()
+	for yy in 24:
+		for xx in 24:
+			if img.get_pixel(xx, yy).a > 0.0:
+				continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q: Vector2i = Vector2i(xx, yy) + d
+				if q.x >= 0 and q.y >= 0 and q.x < 24 and q.y < 24 and img.get_pixel(q.x, q.y).a > 0.0:
+					out.set_pixel(xx, yy, Color(0.1, 0.1, 0.1, 1.0))
+					break
+	out.resize(96, 96, Image.INTERPOLATE_NEAREST)  # stays blocky however it's scaled
+	var tex := ImageTexture.create_from_image(out)
+	_icons[key] = tex
+	_icon_busy = ""
 
 func _heart(c: Vector2, r: float, col: Color) -> void:
 	draw_circle(c + Vector2(-r * 0.5, -r * 0.2), r * 0.55, col)
@@ -485,11 +574,11 @@ func _quake() -> void:
 	var yel := Color(1.0, 0.8, 0.2)
 	var red := Color(1.0, 0.2, 0.15)
 	_text(Vector2(40, y), str(ceili(p.health)), 64, yel if p.health > 25 else red)
-	# a little face plate next to health
-	draw_rect(Rect2(170, y - 58, 52, 58), Color(0.55, 0.45, 0.3))
-	draw_rect(Rect2(178, y - 44, 12, 8), Color(0.1, 0.1, 0.1))
-	draw_rect(Rect2(202, y - 44, 12, 8), Color(0.1, 0.1, 0.1))
-	draw_rect(Rect2(186, y - 18, 20, 5), Color(0.5, 0.1, 0.1).lerp(red, 1.0 - _hp()))
+	# face plate next to health: your own character, bloodier as you get hurt
+	var plate := Rect2(166, y - 66, 66, 66)
+	draw_rect(plate, Color(0.33, 0.27, 0.18))
+	_doomguy(plate.get_center(), 30.0)
+	draw_rect(plate, Color(0.6, 0.5, 0.3), false, 3.0)
 	_text(Vector2(size.x - 640, y), _ammo(), 64, yel, HORIZONTAL_ALIGNMENT_RIGHT, 300)
 
 # ---------------------------------------------------------------- Unreal Tournament

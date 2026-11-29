@@ -4,3 +4,25 @@
 
 [resource]
 script = ExtResource("1_1esni")
+fp_clips = {
+"ads_fire": "fire",
+"ads_idle": "idle",
+"ads_walk": "walk"
+}
+fp_keys = {
+"ads_fire": [{
+"pos": Vector3(-0.035, 0.02, 0.01),
+"rot": Vector3(1, -2, 0),
+"t": 0.0
+}],
+"ads_idle": [{
+"pos": Vector3(-0.035, 0.02, 0.01),
+"rot": Vector3(1, -2, 0),
+"t": 0.0
+}],
+"ads_walk": [{
+"pos": Vector3(-0.035, 0.02, 0.01),
+"rot": Vector3(1, -2, 0),
+"t": 0.0
+}]
+}

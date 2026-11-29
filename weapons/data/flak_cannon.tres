@@ -21,7 +21,6 @@ pellets = 9
 magazine = 10
 reload_time = 2.2
 recoil = 3.0
-body_one_shot = true
 can_aim = false
 projectile_speed = 45.0
 projectile_kind = "flak"

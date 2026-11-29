@@ -34,6 +34,8 @@ func _ready() -> void:
 	tabs.custom_minimum_size = Vector2(0, 430)
 	vb.add_child(tabs)
 	tabs.add_child(_game_tab())
+	if not in_match:
+		tabs.add_child(_match_tab())
 	tabs.add_child(_audio_tab())
 	tabs.add_child(_keys_tab())
 	var ok := Button.new()
@@ -132,6 +134,42 @@ func _game_tab() -> Control:
 			Game.port = int(t)
 			Game.save_settings())
 	p.add_child(_row("Port", port))
+	return p
+
+func _check(text: String, on: bool, cb: Callable) -> CheckBox:
+	var c := CheckBox.new()
+	c.text = text
+	c.button_pressed = on
+	c.toggled.connect(func(v: bool) -> void:
+		cb.call(v)
+		Game.save_settings())
+	return c
+
+func _edit(text: String, max_len: int, cb: Callable) -> LineEdit:
+	var e := LineEdit.new()
+	e.text = text
+	e.max_length = max_len
+	e.text_changed.connect(func(t: String) -> void:
+		cb.call(t)
+		Game.save_settings())
+	return e
+
+## Match rules. When you host (or play solo) yours apply to everyone.
+func _match_tab() -> Control:
+	var p := _page("Match")
+	_section(p, "Bots")
+	p.add_child(_row("Quirk vote", _check("Vote on how the bots play when a match starts", Game.quirk_vote,
+		func(v: bool) -> void: Game.quirk_vote = v)))
+	var cheat := _check("Add a cheater bot (the old snap-aim AI)", Game.cheater_on, func(v: bool) -> void: Game.cheater_on = v)
+	p.add_child(_row("Cheater", cheat))
+	p.add_child(_row("Cheater's name", _edit(Game.cheater_name, 16, func(t: String) -> void:
+		Game.cheater_name = t.strip_edges() if t.strip_edges() != "" else "Havoc")))
+	p.add_child(_row("Cheater's title", _edit(Game.cheater_title, 20, func(t: String) -> void: Game.cheater_title = t.strip_edges())))
+	_section(p, "Rules")
+	p.add_child(_row("Grenade choice", _check("Players pick their grenade (off: random for everyone)", Game.grenade_choice,
+		func(v: bool) -> void: Game.grenade_choice = v)))
+	p.add_child(_row("Overkill", _check("Kill someone 3 times in a row and they hunt you down", Game.overkill,
+		func(v: bool) -> void: Game.overkill = v)))
 	return p
 
 func _audio_tab() -> Control:

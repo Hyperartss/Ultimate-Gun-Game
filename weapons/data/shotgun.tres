@@ -21,7 +21,6 @@ magazine = 7
 shell_reload = true
 max_range = 45.0
 recoil = 4.5
-body_one_shot = true
 zoom_fov = 65.0
 fire_sound = ExtResource("1_6ldti")
 reload_sound = ExtResource("2_ww5xw")

@@ -58,21 +58,26 @@ class LadderStrip extends Control:
 		var font := get_theme_default_font()
 		for i in count:
 			var r := Rect2(x0 + i * (pip + gap), 10, pip, pip)
-			var col := Color(0.12, 0.13, 0.16, 0.8)
+			var col := Color(UiTheme.BG_DARK, 0.85)
 			if i < current:
-				col = Color(1.0, 0.72, 0.18, 0.95)
+				col = UiTheme.ORANGE
 			elif i == current:
 				var g := 1.0 + sin(pulse * 6.0) * 0.1
 				r = r.grow(5.0 * g)
-				col = Color(1, 1, 1, 0.95)
+				col = UiTheme.TXT
 			draw_rect(Rect2(r.position + Vector2(2, 2), r.size), Color(0, 0, 0, 0.5))
 			draw_rect(r, col)
+			# VGUI bevel: light top-left edge, dark bottom-right
+			draw_line(r.position, r.position + Vector2(r.size.x, 0), UiTheme.BEVEL_LIGHT, 1.0)
+			draw_line(r.position, r.position + Vector2(0, r.size.y), UiTheme.BEVEL_LIGHT, 1.0)
+			draw_line(r.end, r.end - Vector2(r.size.x, 0), UiTheme.BEVEL_DARK, 1.0)
+			draw_line(r.end, r.end - Vector2(0, r.size.y), UiTheme.BEVEL_DARK, 1.0)
 			if i == count - 1:
 				draw_rect(r.grow(1), Color(1.0, 0.3, 0.2), false, 2.0)
 			if i == current:
 				var t := str(i + 1)
-				var ts := font.get_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, 18)
-				draw_string(font, r.position + Vector2((r.size.x - ts.x) * 0.5, r.size.y * 0.5 + 6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.05, 0.05, 0.08))
+				var ts := font.get_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, -1, 16)
+				draw_string(font, r.position + Vector2((r.size.x - ts.x) * 0.5, r.size.y * 0.5 + 6), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.BG_DARK)
 			if i == leader and leader != current:
 				draw_rect(Rect2(r.position + Vector2(0, r.size.y + 3), Vector2(r.size.x, 3)), Color(1, 0.35, 0.3))
 
@@ -165,8 +170,10 @@ func _ready() -> void:
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# the menus' Half-Life look: the pixel font everywhere (sizes snap to its 16 px grid)
 	var th := Theme.new()
-	th.default_font_size = 22
+	th.default_font = UiTheme.font()
+	th.default_font_size = UiTheme.S
 	root.theme = th
 	add_child(root)
 
@@ -182,14 +189,14 @@ func _ready() -> void:
 	root.add_child(crosshair)
 
 	# bottom-left: health
-	hp_label = _label(26, HORIZONTAL_ALIGNMENT_LEFT)
+	hp_label = _label(26, HORIZONTAL_ALIGNMENT_LEFT, UiTheme.ORANGE)
 	_place(hp_label, Control.PRESET_BOTTOM_LEFT, Vector2(32, -96), Vector2(300, 34))
 	hp_bg = ColorRect.new()
-	hp_bg.color = Color(0, 0, 0, 0.55)
+	hp_bg.color = Color(UiTheme.BG_DARK, 0.75)
 	_place(hp_bg, Control.PRESET_BOTTOM_LEFT, Vector2(32, -58), Vector2(260, 16))
 	root.add_child(hp_bg)
 	hp_fill = ColorRect.new()
-	hp_fill.color = Color(0.3, 0.9, 0.35)
+	hp_fill.color = UiTheme.ORANGE
 	_place(hp_fill, Control.PRESET_BOTTOM_LEFT, Vector2(34, -56), Vector2(256, 12))
 	root.add_child(hp_fill)
 
@@ -200,14 +207,14 @@ func _ready() -> void:
 	game_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(game_hud)
 	# top centre, under the ladder strip: which gun you're on and where it's from (Corridor style)
-	level_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER, Color(1, 0.8, 0.3))
+	level_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.ORANGE)
 	_place(level_label, Control.PRESET_CENTER_TOP, Vector2(-400, 58), Vector2(800, 24))
-	weapon_label = _label(30, HORIZONTAL_ALIGNMENT_CENTER)
+	weapon_label = _label(30, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.TXT)
 	_place(weapon_label, Control.PRESET_CENTER_TOP, Vector2(-400, 80), Vector2(800, 38))
-	next_label = _label(16, HORIZONTAL_ALIGNMENT_CENTER, Color(0.75, 0.75, 0.8))
+	next_label = _label(16, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.TXT_DIM)
 	_place(next_label, Control.PRESET_CENTER_TOP, Vector2(-400, 140), Vector2(800, 22))
 	# bottom-right: plain ammo readout (only for weapons whose game skin doesn't draw its own)
-	ammo_label = _label(44, HORIZONTAL_ALIGNMENT_RIGHT)
+	ammo_label = _label(44, HORIZONTAL_ALIGNMENT_RIGHT, UiTheme.ORANGE)
 	_place(ammo_label, Control.PRESET_BOTTOM_RIGHT, Vector2(-560, -96), Vector2(530, 56))
 	# offhand grenade (G) + flashlight (F)
 	nade_label = _label(20, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -215,7 +222,7 @@ func _ready() -> void:
 	extra_label = _label(18, HORIZONTAL_ALIGNMENT_CENTER, Color(0.6, 0.85, 1.0))
 	_place(extra_label, Control.PRESET_CENTER_BOTTOM, Vector2(-500, -150), Vector2(1000, 26))
 
-	leader_label = _label(20, HORIZONTAL_ALIGNMENT_LEFT, Color(0.85, 0.85, 0.9))
+	leader_label = _label(20, HORIZONTAL_ALIGNMENT_LEFT, UiTheme.TXT)
 	_place(leader_label, Control.PRESET_TOP_LEFT, Vector2(28, 20), Vector2(700, 30))
 
 	feed = VBoxContainer.new()
@@ -227,14 +234,14 @@ func _ready() -> void:
 
 	center_label = _label(44, HORIZONTAL_ALIGNMENT_CENTER, Color(1, 0.9, 0.85))
 	_place(center_label, Control.PRESET_CENTER, Vector2(-700, -200), Vector2(1400, 120))
-	banner_label = _label(28, HORIZONTAL_ALIGNMENT_CENTER, Color(1, 0.85, 0.2))
+	banner_label = _label(28, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.ORANGE)
 	_place(banner_label, Control.PRESET_CENTER, Vector2(-500, 90), Vector2(1000, 40))
 
 	ladder = LadderStrip.new()
 	ladder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(ladder, Control.PRESET_CENTER_TOP, Vector2(-600, 6), Vector2(1200, 50))
 	root.add_child(ladder)
-	source_label = _label(16, HORIZONTAL_ALIGNMENT_CENTER, Color(0.65, 0.8, 1.0))
+	source_label = _label(16, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.TXT_DIM)
 	_place(source_label, Control.PRESET_CENTER_TOP, Vector2(-400, 116), Vector2(800, 22))
 	scope = ScopeOverlay.new()
 	scope.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -255,17 +262,19 @@ func _build_card() -> void:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place(card, Control.PRESET_CENTER, Vector2(-450, 110), Vector2(900, 150))
 	root.add_child(card)
-	var bar := ColorRect.new()
-	bar.color = Color(0.03, 0.03, 0.05, 0.78)
+	# a Steam-era olive window with an orange title strip (the menus' look)
+	var bar := Panel.new()
+	bar.add_theme_stylebox_override("panel", UiTheme.bevel(Color(UiTheme.BG, 0.92), false))
 	bar.position = Vector2(0, 10)
 	bar.size = Vector2(900, 128)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(bar)
 	var stripe := ColorRect.new()
-	stripe.color = Color(1.0, 0.65, 0.15)
-	stripe.position = Vector2(0, 10)
-	stripe.size = Vector2(900, 4)
+	stripe.color = UiTheme.ORANGE
+	stripe.position = Vector2(3, 13)
+	stripe.size = Vector2(894, 3)
 	card.add_child(stripe)
-	card_level = _label(20, HORIZONTAL_ALIGNMENT_CENTER, Color(1.0, 0.72, 0.25))
+	card_level = _label(20, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.ORANGE)
 	card_level.reparent(card)
 	card_level.position = Vector2(0, 20)
 	card_level.size = Vector2(900, 28)
@@ -273,7 +282,7 @@ func _build_card() -> void:
 	card_title.reparent(card)
 	card_title.position = Vector2(0, 44)
 	card_title.size = Vector2(900, 64)
-	card_game = _label(20, HORIZONTAL_ALIGNMENT_CENTER, Color(0.6, 0.8, 1.0))
+	card_game = _label(20, HORIZONTAL_ALIGNMENT_CENTER, UiTheme.TXT_DIM)
 	card_game.reparent(card)
 	card_game.position = Vector2(0, 106)
 	card_game.size = Vector2(900, 28)
@@ -297,10 +306,13 @@ func show_unlock(w: WeaponData, level: int, demoted: bool) -> void:
 func _label(size: int, align := HORIZONTAL_ALIGNMENT_LEFT, col := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.horizontal_alignment = align
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", UiTheme.snap_size(size))
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 6)
+	# a hard drop shadow keeps pixel letters crisp (an outline smears them)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 0)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(l)
 	return l
@@ -320,6 +332,92 @@ func _panel_style() -> StyleBoxFlat:
 	sb.set_corner_radius_all(6)
 	sb.set_content_margin_all(18)
 	return sb
+
+# ---------------------------------------------------------------- bot quirk vote + chat
+
+var vote_box: PanelContainer
+var vote_rows: Array = []
+var vote_title: Label
+var vote_labels: Array = []
+var vote_counts: Array = []
+var vote_left := 0.0
+var vote_mine := -1
+var chat_box: VBoxContainer
+
+func show_vote(labels: Array) -> void:
+	if vote_box:
+		vote_box.queue_free()
+	vote_labels = labels
+	vote_counts = []
+	vote_mine = -1
+	vote_box = UiTheme.window()
+	_place(vote_box, Control.PRESET_CENTER_LEFT, Vector2(28, -150), Vector2(330, 0))
+	root.add_child(vote_box)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 4)
+	vote_box.add_child(vb)
+	vote_title = UiTheme.label("VOTE: HOW DO THE BOTS PLAY?", UiTheme.S, UiTheme.ORANGE, false)
+	vb.add_child(vote_title)
+	vote_rows.clear()
+	for i in labels.size():
+		var l := UiTheme.label("", UiTheme.S, UiTheme.TXT, false)
+		vb.add_child(l)
+		vote_rows.append(l)
+	vb.add_child(UiTheme.label("Press 1-%d to vote" % labels.size(), UiTheme.S, UiTheme.TXT_DIM, false))
+	UiTheme.apply(vote_box)
+	_refresh_vote()
+
+func hide_vote() -> void:
+	if vote_box:
+		vote_box.queue_free()
+	vote_box = null
+
+func _refresh_vote() -> void:
+	if vote_box == null:
+		return
+	vote_title.text = "VOTE: HOW DO THE BOTS PLAY?  %ds" % ceili(maxf(vote_left, 0.0))
+	for i in vote_rows.size():
+		var n: int = vote_counts[i] if i < vote_counts.size() else 0
+		var l: Label = vote_rows[i]
+		l.text = "%s %d  %s  %s" % [">" if i == vote_mine else " ", i + 1, vote_labels[i], "|".repeat(n)]
+		l.add_theme_color_override("font_color", UiTheme.ORANGE if i == vote_mine else UiTheme.TXT)
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if vote_box == null or not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	var k := (e as InputEventKey).keycode
+	if k >= KEY_1 and k <= KEY_9:
+		var i := int(k - KEY_1)
+		if i < vote_labels.size():
+			world.cast_vote(i)
+			get_viewport().set_input_as_handled()
+
+## Chat lines, bottom left above health: "name: text", fading after a while.
+func add_chat(who: String, text: String, col: Color) -> void:
+	if chat_box == null:
+		chat_box = VBoxContainer.new()
+		chat_box.alignment = BoxContainer.ALIGNMENT_END
+		chat_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place(chat_box, Control.PRESET_BOTTOM_LEFT, Vector2(32, -330), Vector2(620, 220))
+		root.add_child(chat_box)
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = false
+	r.autowrap_mode = TextServer.AUTOWRAP_OFF
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.add_theme_font_override("normal_font", UiTheme.font())
+	r.add_theme_font_size_override("normal_font_size", UiTheme.S)
+	r.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	r.add_theme_constant_override("shadow_offset_x", 2)
+	r.add_theme_constant_override("shadow_offset_y", 2)
+	r.text = "[color=#%s]%s:[/color] %s" % [col.to_html(false), who.replace("[", "("), text.replace("[", "(")]
+	chat_box.add_child(r)
+	while chat_box.get_child_count() > 6:
+		var old := chat_box.get_child(0)
+		chat_box.remove_child(old)
+		old.queue_free()
+	get_tree().create_timer(10.0).timeout.connect(_expire_feed.bind(r.get_instance_id()))
 
 func _build_board() -> void:
 	board = UiTheme.window()
@@ -423,10 +521,11 @@ func add_feed(text: String, col := Color(0.88, 0.88, 0.92)) -> void:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.add_theme_font_size_override("font_size", 19)
+	l.add_theme_font_size_override("font_size", UiTheme.S)
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 2)
 	feed.add_child(l)
 	while feed.get_child_count() > 7:
 		var old := feed.get_child(0)
@@ -454,6 +553,7 @@ func add_kill(killer: String, victim: String, wname: String, headshot: bool, hum
 	add_feed(text, col)
 
 func _process(delta: float) -> void:
+	_refresh_vote()
 	center_t -= delta
 	center_label.visible = center_t > 0.0
 	banner_t -= delta
@@ -478,7 +578,7 @@ func _process(delta: float) -> void:
 		var n := Weapons.count()
 		hp_label.text = "HP  %d" % ceili(p.health)
 		hp_fill.size.x = 256.0 * clampf(p.health / 100.0, 0.0, 1.0)
-		hp_fill.color = Color(0.3, 0.9, 0.35) if p.health > 40 else Color(0.95, 0.3, 0.2)
+		hp_fill.color = UiTheme.ORANGE if p.health > 40 else Color(0.95, 0.3, 0.2)
 		low_hp = clampf((50.0 - p.health) / 50.0, 0.0, 1.0) * 0.25 if p.alive else 0.0
 		weapon_label.text = w.display_name.to_upper()
 		source_label.text = w.source_game.to_upper()
@@ -592,7 +692,7 @@ func _refresh_board() -> void:
 	list.sort_custom(func(a, b) -> bool: return a.level > b.level or (a.level == b.level and a.kills > b.kills))
 	for e in list:
 		var col := Color(1, 0.9, 0.5) if e == world.local_player else Color(0.9, 0.9, 0.95)
-		_cell(e.display_name + ("  [BOT]" if e.is_bot else ""), col)
+		_cell(e.display_name + (" <%s>" % e.title if e.title != "" else "") + ("  [BOT]" if e.is_bot else ""), col)
 		_cell(str(e.level + 1), col)
 		_cell(str(e.kills), col)
 		_cell(str(e.deaths), col)
@@ -601,6 +701,6 @@ func _refresh_board() -> void:
 func _cell(text: String, col: Color) -> void:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_font_size_override("font_size", UiTheme.S)
 	l.add_theme_color_override("font_color", col)
 	board_grid.add_child(l)

@@ -21,6 +21,13 @@ const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.25
 const MELEE_RANGE := 2.3
 const BASH_DAMAGE := 100.0
+const NOISE_SHOT := 45.0     # how far bots hear things (m)
+const NOISE_SWING := 9.0
+const NOISE_SPRINT := 14.0
+const NOISE_WALK := 7.0      # crouch-walking is silent
+const QUICK_MELEE_CD := 1.15      # seconds between quick melees (bots wait 1.5x)
+const QUICK_MELEE_WINDUP := 0.22  # press to hit
+const QUICK_MELEE_ANIM := 0.6     # the swing never plays faster than this
 const VIEWMODEL_FOV := 58.7
 const GRENADE_MAX := 2
 const GRENADE_REGEN := 4.0
@@ -64,6 +71,16 @@ var reload_phase := &""      # shell reload: start | step | end
 var fire_cd := 0.0
 var melee_cd := 0.0
 var melee_anim := 0.0
+var _bash_t := -1.0          # quick melee wind-up: the hit lands when this runs out
+var bot_close_t := 0.0
+var bot_crouch_left := 0.0   # seconds left in a crouch-peek
+var bot_heard := Vector3.INF # where a bot heard something it hasn't seen yet
+var bot_nemesis: Node = null # overkill: who this bot is out to get
+var bot_angry_at: Node = null # friendlies fight back against whoever shot them
+var bot_afk_wake := 0.0      # an AFK bot is "back at the keyboard" while this runs
+var bot_camp := Vector3.INF  # camper / spawncamper's spot
+var bot_camp_t := 0.0
+var bot_heard_t := 0.0       # how long a bot has been in bash range
 var ads := false
 var ads_blend := 0.0
 var recoil := 0.0
@@ -130,7 +147,9 @@ var _vis_vel := Vector3.ZERO
 var bot_skill := 1
 ## The original (pre-humanised) bot AI: snaps on, no reaction lag or settling. Only "Havoc".
 var bot_classic := false
-const CLASSIC_BOT := "Havoc"
+var title := ""      # shown under the name on the nameplate and scoreboard
+var plate := 0       # nameplate colour (Game.PLATE_COLORS)
+var bot_quirk := ""  # newbie | demote | friendly | afk | bhop | camper | spawncamp (vote result)
 var bot_target: Node = null
 var bot_think_t := 0.0
 var bot_react_t := 0.0
@@ -204,7 +223,11 @@ func setup(data: Dictionary) -> void:
 	alive = bool(data.get("alive", true))
 	health = float(data.get("health", MAX_HEALTH))
 	bot_skill = int(data.get("skill", 1))
-	bot_classic = is_bot and display_name == CLASSIC_BOT
+	# the cheater bot runs the original snap-aim AI (none of the later fixes)
+	bot_classic = is_bot and bool(data.get("classic", false))
+	bot_quirk = String(data.get("quirk", ""))
+	title = String(data.get("title", ""))
+	plate = int(data.get("plate", 0))
 	position = data["pos"]
 	net_pos = data["pos"]
 	rotation.y = float(data.get("yaw", 0.0))
@@ -213,7 +236,8 @@ func setup(data: Dictionary) -> void:
 func to_data() -> Dictionary:
 	return {"name": String(name), "peer": peer_id, "bot": is_bot, "dname": display_name, "char": character,
 		"level": level, "kills": kills, "deaths": deaths, "alive": alive, "health": health,
-		"skill": bot_skill, "pos": global_position, "yaw": rotation.y}
+		"skill": bot_skill, "pos": global_position, "yaw": rotation.y, "classic": bot_classic,
+		"quirk": bot_quirk, "title": title, "plate": plate}
 
 func is_local_human() -> bool:
 	return not is_bot and peer_id == multiplayer.get_unique_id()
@@ -247,7 +271,7 @@ func _ready() -> void:
 	else:
 		camera.queue_free()
 		camera = null
-		name_tag.text = display_name
+		_refresh_name_tag()
 	if not (is_bot and multiplayer.is_server()):
 		nav.queue_free()
 		nav = null
@@ -255,9 +279,29 @@ func _ready() -> void:
 	_build_flashlight()
 	if is_local_human() and OS.get_environment("GG_FLASH") != "":
 		set_flashlight(true)   # dev: screenshots with the light on
-	grenade_kind = "plasma" if randf() < 0.5 else "frag"
+	_pick_grenade()
 	if not alive:
 		_set_visible_alive(false)
+
+## The vote's result lands on every bot (bar the cheater).
+func set_quirk(q: String) -> void:
+	bot_quirk = q
+	bot_camp = Vector3.INF
+	bot_afk_wake = 0.0
+	if not has_meta("base_skill"):
+		set_meta("base_skill", bot_skill)
+	bot_skill = 0 if q == "newbie" else int(get_meta("base_skill"))
+
+## Your chosen grenade if the host allows picks, otherwise a random one each life.
+func _pick_grenade() -> void:
+	if is_local_human() and world and world.rule_grenade_choice and Game.grenade in ["frag", "plasma"]:
+		grenade_kind = Game.grenade
+	else:
+		grenade_kind = "plasma" if randf() < 0.5 else "frag"
+
+func _refresh_name_tag() -> void:
+	name_tag.text = display_name + ("\n" + title if title != "" else "")
+	name_tag.modulate = Game.PLATE_COLORS[clampi(plate, 0, Game.PLATE_COLORS.size() - 1)]
 
 func _build_flashlight() -> void:
 	flashlight = SpotLight3D.new()
@@ -495,6 +539,8 @@ func _footsteps(delta: float, vel: Vector3, grounded: bool) -> void:
 	if _step_dist >= stride:
 		_step_dist = 0.0
 		var me := is_local_human()
+		if not crouching:
+			world.noise(global_position, NOISE_SPRINT if sprinting else NOISE_WALK, self)
 		var db := (-20.0 if crouching else -9.0) + (-3.0 if me else 0.0)
 		Sfx.step(world, world.step_surface, global_position, me, db)
 
@@ -502,6 +548,10 @@ func _tick_weapon(delta: float) -> void:
 	fire_cd -= delta
 	melee_cd -= delta
 	melee_anim -= delta
+	if _bash_t > 0.0:
+		_bash_t -= delta
+		if _bash_t <= 0.0 and alive:
+			_melee_hit(MELEE_RANGE, BASH_DAMAGE, true)
 	recoil = move_toward(recoil, 0.0, delta * 12.0)
 	shake = move_toward(shake, 0.0, delta * 1.5)
 	var w := weapon()
@@ -556,10 +606,57 @@ func _move(dir: Vector3, speed: float, jump: bool, delta: float) -> void:
 	velocity.z = lerpf(velocity.z, target.z, minf(1.0, accel * delta))
 	var vy := velocity.y
 	var was_air := not is_on_floor()
+	var want_h := Vector3(velocity.x, 0.0, velocity.z) * delta
+	var pre := global_position
 	move_and_slide()
+	# blocked (the capsule's round bottom meets a stair lip as a slope, not a wall, so go by
+	# how much of the move actually happened)
+	if not was_air and want_h.length() > 0.0005:
+		var got := Vector3(global_position.x - pre.x, 0, global_position.z - pre.z)
+		if got.dot(want_h.normalized()) < want_h.length() * 0.6:
+			_step_up(want_h, pre)
 	# fall damage (Portal flings kill: see world.request_fall)
 	if was_air and is_on_floor() and alive and -vy > FALL_SAFE_SPEED:
 		world.request_fall(String(name), (-vy - FALL_SAFE_SPEED) * FALL_DAMAGE_PER_MS)
+
+## Stairs: walked into something knee high with floor on top, so climb it like Half-Life does
+## (lift, slide over, settle down) instead of stopping dead. The view eases up after it.
+const STEP_HEIGHT := 0.5
+func _step_up(want_h: Vector3, pre: Vector3) -> void:
+	var xf := global_transform
+	# the bit of the move the wall swallowed
+	var moved := Vector3(global_position.x - pre.x, 0, global_position.z - pre.z)
+	var rest := want_h - moved
+	if rest.length() < 0.002:
+		rest = want_h
+	rest = rest.normalized() * maxf(rest.length(), 0.06)
+	var col := KinematicCollision3D.new()
+	var up := STEP_HEIGHT
+	if test_move(xf, Vector3(0, up, 0), col):
+		up = col.get_travel().y - 0.01
+		if up < 0.15:
+			return
+	var t := xf.translated(Vector3(0, up, 0))
+	if test_move(t, rest):
+		return
+	t = t.translated(rest)
+	if not test_move(t, Vector3(0, -up - 0.05, 0), col):
+		return
+	t = t.translated(col.get_travel())
+	if col.get_normal().y < 0.7:
+		# the round bottom sits on the stair's edge: what matters is flat floor under the feet
+		var q := PhysicsRayQueryParameters3D.create(t.origin + Vector3(0, 0.1, 0) + rest.normalized() * 0.1,
+			t.origin + Vector3(0, -0.3, 0) + rest.normalized() * 0.1, 1 | 4, [get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+			return
+	var rise := t.origin.y - xf.origin.y
+	if rise < 0.03:
+		return
+	global_transform = t
+	velocity.y = 0.0
+	head.position.y -= rise  # eases back to eye height
+	apply_floor_snap()
 
 # ---------------------------------------------------------------- local human
 
@@ -689,7 +786,7 @@ func _update_view(delta: float) -> void:
 		pos += Vector3(0.04, -0.12, 0.05) * k
 		rot += Vector3(-0.35, 0.0, -0.25) * k
 	if melee_anim > 0.0 and not viewmodel.has_action(&"melee"):
-		var m := melee_anim / 0.3
+		var m := clampf(melee_anim / (QUICK_MELEE_ANIM * 0.8), 0.0, 1.0)
 		pos += Vector3(-0.05, 0.0, -0.15 * m)
 	viewmodel_pivot.position = viewmodel_pivot.position.lerp(pos, minf(1.0, delta * 18.0))
 	viewmodel_pivot.rotation = viewmodel_pivot.rotation.lerp(rot, minf(1.0, delta * 14.0))
@@ -873,7 +970,9 @@ func fire_hitscan(extra_spread: float = 0.0) -> void:
 	if world.has_peers():
 		_net_send(&"net_fire", [ends])
 	for tname in hits:
-		world.request_damage(String(tname), w.body_hit(hits[tname], heads.has(tname)), String(name), false, heads.has(tname))
+		var te: Node = world.get_entity(String(tname))
+		var tdist: float = te.global_position.distance_to(global_position) if te else 0.0
+		world.request_damage(String(tname), w.body_hit(hits[tname], heads.has(tname), tdist), String(name), false, heads.has(tname))
 	for pi in prop_hits:
 		world.request_prop_hit(pi, prop_hits[pi], -b.z, String(name))
 
@@ -1271,6 +1370,9 @@ func melee_attack() -> void:
 	if blocking:
 		return
 	fire_cd = 1.0 / w.fire_rate
+	if is_bot:
+		# bots swung melee weapons at the weapon's full rate every time; people don't
+		fire_cd *= randf_range(1.3, 1.8)
 	if w.lunge_range > 0.0 and battery >= w.battery_per_lunge:
 		var t := _lock_target(w.lunge_range, 14.0)
 		if t and t.global_position.distance_to(global_position) > w.melee_range * 0.8:
@@ -1318,14 +1420,14 @@ func try_melee() -> void:
 	if w.is_melee():
 		melee_attack()
 		return
-	melee_cd = 0.9
-	melee_anim = 0.3
+	# a proper swing: wind up, connect, recover (it used to hit the instant V went down)
+	melee_cd = QUICK_MELEE_CD * (1.5 if is_bot else 1.0)
 	if reload_t > 0.0:
 		_cancel_reload()
 	play_melee_fx(is_local_human(), false)
 	if world.has_peers():
 		_net_send(&"net_melee", [false])
-	_melee_hit(MELEE_RANGE, BASH_DAMAGE, true)
+	_bash_t = QUICK_MELEE_WINDUP
 
 func _melee_hit(reach: float, dmg: float, melee: bool) -> void:
 	var origin := head.global_position
@@ -1362,6 +1464,7 @@ func play_fire_fx(ends: PackedVector3Array, first_person: bool) -> void:
 	if world == null:
 		return
 	var w := weapon()
+	world.noise(global_position, NOISE_SHOT, self)
 	var mp := _muzzle_world()
 	if w.show_tracer:
 		for e in ends:
@@ -1403,7 +1506,9 @@ func play_reload_fx(first_person: bool, phase: StringName, duration: float) -> v
 		Sfx.play(world, "reload", head.global_position, 1.0, true, -6.0)
 
 func play_melee_fx(first_person: bool, weapon_attack: bool) -> void:
-	melee_anim = 0.3
+	if world:
+		world.noise(global_position, NOISE_SWING, self)
+	melee_anim = 0.3 if weapon_attack else QUICK_MELEE_ANIM * 0.8
 	var w := weapon()
 	if first_person and viewmodel:
 		if weapon_attack and w.is_melee():
@@ -1413,7 +1518,7 @@ func play_melee_fx(first_person: bool, weapon_attack: bool) -> void:
 			else:
 				viewmodel.play_action(&"swing_alt" if swing_alt else &"swing")
 		else:
-			viewmodel.play_action(&"melee")
+			viewmodel.play_action(&"melee", maxf(QUICK_MELEE_ANIM, viewmodel.action_length(&"melee")))
 	_tp_action(StringName(w.tp_attack_action) if (weapon_attack and w.is_melee()) else &"punch")
 	Sfx.play(world, "swing", head.global_position, 0.8 if w.is_melee() else 1.3, first_person)
 
@@ -1498,7 +1603,7 @@ func respawn_at(pos: Vector3) -> void:
 	reload_phase = &""
 	fire_cd = 0.3
 	grenades = GRENADE_MAX
-	grenade_kind = "plasma" if randf() < 0.5 else "frag"
+	_pick_grenade()
 	bot_nade_t = randf_range(3.0, 8.0)
 	if is_bot and multiplayer.is_server() and not flashlight_on and randf() < 0.4:
 		world.request_alt(String(name), "flash_on")
@@ -1590,12 +1695,25 @@ func _bot_physics(delta: float) -> void:
 		_move(Vector3.ZERO, 0.0, false, delta)
 		return
 	var w := weapon()
+	if bot_quirk == "afk":
+		bot_afk_wake -= delta
+		if bot_afk_wake < -randf_range(60.0, 100.0):
+			bot_afk_wake = 20.0   # back for a bit, then off again
+		if bot_afk_wake <= 0.0:
+			# away from keyboard: standing there, the view drifting a little
+			crouching = false
+			sprinting = false
+			bot_target = null
+			_move(Vector3.ZERO, 0.0, false, delta)
+			return
 	bot_pause_t -= delta
 	bot_aim_t += delta
 	bot_think_t -= delta
 	if bot_think_t <= 0.0:
 		bot_think_t = 0.2
-		var t: Node = world.bot_find_target(self)
+		var t: Node = world.bot_find_target(self, bot_quirk == "demote")
+		if bot_nemesis != null and is_instance_valid(bot_nemesis) and bot_nemesis.alive and world.bot_can_see(self, bot_nemesis):
+			t = bot_nemesis
 		if t != null and t != bot_target and bot_classic:
 			bot_target = t
 			bot_notice_t = 0.0
@@ -1604,6 +1722,7 @@ func _bot_physics(delta: float) -> void:
 			bot_aim_err = Vector3.ZERO
 		elif t != null and t != bot_target:
 			bot_target = t
+			bot_heard = Vector3.INF
 			# time to notice, then to start shooting once the crosshair is near
 			bot_notice_t = maxf(0.06, _sk([0.42, 0.28, 0.16])) + randf() * 0.18
 			bot_react_t = bot_notice_t + maxf(0.05, _sk([0.35, 0.22, 0.1])) + randf() * 0.15
@@ -1615,6 +1734,15 @@ func _bot_physics(delta: float) -> void:
 			bot_aim_err = Vector3(randf_range(-1, 1), randf_range(-0.4, 0.6), randf_range(-1, 1)).normalized() * minf(miss, 3.0)
 			bot_last_seen = t.global_position
 			bot_lost_t = 0.0
+		elif t == null and bot_target == null and not bot_classic:
+			# nobody in view: listen. A shot or footsteps turn the bot toward them; it walks over
+			# to look, but it only knows roughly where (more roughly the further it was)
+			var h: Dictionary = world.bot_hear(self)
+			if not h.is_empty():
+				var d: float = global_position.distance_to(h["pos"])
+				var fuzz := minf(d * 0.12, 4.0)
+				bot_heard = (h["pos"] as Vector3) + Vector3(randf_range(-fuzz, fuzz), 0, randf_range(-fuzz, fuzz))
+				bot_heard_t = randf_range(3.0, 5.0)
 		elif t == null and bot_target != null:
 			if not is_instance_valid(bot_target) or not bot_target.alive or bot_lost_t > 4.0 \
 					or (bot_classic and global_position.distance_to(bot_target.global_position) > 35.0):
@@ -1649,6 +1777,8 @@ func _bot_physics(delta: float) -> void:
 		# Not an aimbot: the aim point wanders off by a skill-sized amount, and the wander grows
 		# with range, so close fights stay lethal while long shots miss like a human's would.
 		var slop: float = maxf(0.12, _sk(BOT_AIM_SLOP)) * clampf(dist / 10.0, 1.0, 2.2)
+		if bot_quirk == "newbie":
+			slop *= 1.9
 		aim += Vector3(sin(bot_aim_t * 2.3) * 0.7, sin(bot_aim_t * 1.7) * 0.35, cos(bot_aim_t * 2.9) * 0.7) * slop
 		var to := aim - head.global_position
 		var extra := 0.0
@@ -1680,15 +1810,47 @@ func _bot_physics(delta: float) -> void:
 			move_dir = -flat * 0.7 + side * bot_strafe
 		else:
 			move_dir = side * bot_strafe * 0.8
+		# quirks change how the fight is played
+		var hold_fire := false
+		match bot_quirk:
+			"demote":
+				# rush in for the knife: a melee kill demotes them
+				if not w.is_melee():
+					move_dir = _nav_dir(bot_target.global_position)
+					speed = SPRINT_SPEED
+					sprinting = true
+					hold_fire = dist < 18.0
+					if sees and dist < 1.7:
+						try_melee()
+			"friendly":
+				if bot_target != bot_angry_at:
+					hold_fire = true
+					move_dir = flat * (1.0 if dist > 3.5 else 0.0)
+					crouching = fmod(bot_aim_t, 0.5) < 0.25   # the universal "friendly" signal
+			"camper":
+				# hold the spot; don't chase
+				if bot_camp != Vector3.INF and global_position.distance_to(bot_camp) < 3.0:
+					move_dir = Vector3.ZERO
+					crouching = true
+			"bhop":
+				if move_dir.length() > 0.2:
+					jump = true
+					speed = SPRINT_SPEED * 1.15
+			"newbie":
+				if randf() < delta * 0.5:
+					jump = true
 		# fights get the odd crouch-peek and hop
+		# (the crouch used to be a negative timer that only ever counted further down, so a bot
+		# that lost sight mid-peek stayed crouched until it saw someone again)
 		bot_crouch_t -= delta
+		bot_crouch_left -= delta
 		if sees and bot_crouch_t <= 0.0 and not bot_classic:
 			bot_crouch_t = randf_range(2.0, 6.0)
 			if randf() < 0.3 and not w.is_melee():
-				bot_crouch_t = -randf_range(0.4, 1.0)
+				bot_crouch_left = randf_range(0.4, 1.0)
 			elif randf() < 0.15 * float(bot_skill):
 				jump = true
-		if bot_crouch_t < 0.0:
+		if bot_crouch_left > 0.0 and sees:
 			crouching = true
 			speed = CROUCH_SPEED
 		bot_react_t -= delta
@@ -1698,7 +1860,7 @@ func _bot_physics(delta: float) -> void:
 		if sees and bot_nade_t <= 0.0 and grenades > 0 and dist > 6.0 and dist < 14.0 and bot_react_t <= 0.0:
 			throw_grenade()
 			bot_nade_t = randf_range(5.0, 12.0) / (1.0 + world.heat)
-		if sees and bot_react_t <= 0.0 and bot_pause_t <= 0.0 and aim_dir.angle_to(to) < deg_to_rad(12):
+		if sees and not hold_fire and bot_react_t <= 0.0 and bot_pause_t <= 0.0 and aim_dir.angle_to(to) < deg_to_rad(12):
 			match w.behavior:
 				"melee":
 					if dist < w.melee_range + 0.3 or (w.lunge_range > 0.0 and dist < w.lunge_range):
@@ -1721,8 +1883,12 @@ func _bot_physics(delta: float) -> void:
 					if w.alt_attack == "chainsaw" and dist < 2.4:
 						start_saw()
 					elif dist < 1.6:
-						try_melee()
+						bot_close_t += delta
+						if bot_close_t > _sk([0.75, 0.5, 0.3]):
+							try_melee()
+							bot_close_t = 0.0
 					else:
+						bot_close_t = 0.0
 						# snipers scope in for the shot
 						ads = w.scoped and dist > 5.0
 						# far shots are sprayed wider, and every burst ends in a pause
@@ -1738,6 +1904,19 @@ func _bot_physics(delta: float) -> void:
 		if bot_goal_t <= 0.0 or global_position.distance_to(bot_goal) < 2.0:
 			bot_goal = world.random_patrol_point()
 			bot_goal_t = 15.0
+		match bot_quirk:
+			"camper", "spawncamp":
+				bot_camp_t -= delta
+				if bot_camp == Vector3.INF or bot_camp_t <= 0.0:
+					bot_camp = world.recent_spawn() if bot_quirk == "spawncamp" else world.random_patrol_point()
+					bot_camp_t = randf_range(25.0, 45.0)
+				bot_goal = bot_camp
+				bot_goal_t = 1.0
+		# overkill: hunting whoever kept killing it (it knows roughly where they are)
+		if bot_nemesis != null and is_instance_valid(bot_nemesis) and bot_nemesis.alive:
+			if bot_goal_t <= 0.0 or randf() < delta * 0.3:
+				bot_goal = bot_nemesis.global_position + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
+				bot_goal_t = 4.0
 		# hurt and nobody around: go grab a medkit
 		if health < 60.0:
 			var mk: Vector3 = world.nearest_medkit(global_position, 35.0)
@@ -1745,11 +1924,27 @@ func _bot_physics(delta: float) -> void:
 				bot_goal = mk
 				bot_goal_t = 6.0
 		move_dir = _nav_dir(bot_goal)
+		if (bot_quirk == "camper" or bot_quirk == "spawncamp") and global_position.distance_to(bot_camp) < 2.0:
+			move_dir = Vector3.ZERO
+			crouching = bot_quirk == "camper"
+		if bot_quirk == "bhop" and move_dir.length() > 0.2:
+			jump = true
+			speed = SPRINT_SPEED * 1.15
+		bot_heard_t -= delta
+		if bot_heard != Vector3.INF and bot_heard_t > 0.0:
+			# heard something: face it, and go check it out
+			var to_h := bot_heard - global_position
+			if to_h.length() > 3.0:
+				move_dir = _nav_dir(bot_heard)
+			if not bot_classic:
+				_aim_human(bot_heard + Vector3(0, 1.3, 0), delta, turn * 0.8, 0.0, 0.8)
+		elif bot_heard != Vector3.INF:
+			bot_heard = Vector3.INF
 		if bot_classic:
 			if move_dir.length() > 0.1:
 				rotation.y = lerp_angle(rotation.y, atan2(-move_dir.x, -move_dir.z), minf(1.0, delta * 5.0))
 			head.rotation.x = lerpf(head.rotation.x, 0.0, minf(1.0, delta * 3.0))
-		else:
+		elif bot_heard == Vector3.INF:
 			_bot_look_around(delta, move_dir, turn)
 		if w.uses_ammo() and ammo < w.magazine:
 			start_reload()

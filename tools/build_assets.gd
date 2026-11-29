@@ -323,7 +323,10 @@ func _ik_view(it: Dictionary, n: String, anchor: Vector3, aim: Vector3, keys: Di
 
 ## Weapons that may still kill with one body hit (WeaponData.body_one_shot): shotguns up close
 ## and explosives. Every other gun needs a headshot for that, and two to the body.
-const BODY_ONE_SHOT := ["shotgun", "super_shotgun", "flak_cannon", "rocket_launcher", "bfg", "noisy_cricket"]
+## Weapons whose body shots can kill outright (everything else needs a headshot for that).
+## The pump and the flak cannon take two; the super shotgun only one-shots up close.
+const BODY_ONE_SHOT := ["super_shotgun", "rocket_launcher", "bfg", "noisy_cricket"]
+const ONE_SHOT_RANGE := {"super_shotgun": 7.0}
 
 ## Doom / Quake guns sit dead centre at the bottom of the screen, like in those games.
 const CENTER_ANCHOR := Vector3(0.0, -0.3, -0.42)
@@ -493,7 +496,54 @@ func _gun_view(it: Dictionary, n: String, anchor: Vector3, aim: Vector3, ref: St
 	if ref == "pistol" and not it.has("left") and not keep_own.has("reload"):
 		# the pack holds pistols two-handed: support hand cupped under the grip, like its idle
 		it = it.merged({"left": {"pos": Vector3(-0.03, -0.025, 0.01), "palm": Vector3(1, 0, 0), "thumb": _tilt_thumb(15), "curl": 0.8}})
-	return _ik_view(it, n, anchor, aim, _gun_keys(ref, own, keep_own, fire_mul), 0.06, left)
+	var keys := _gun_keys(ref, own, keep_own, fire_mul)
+	if GUN_MELEE.has(n) and not keep_own.has("melee"):
+		var m: Array = GUN_MELEE[n]
+		keys["melee"] = _melee_move(m[0], m[1])
+	return _ik_view(it, n, anchor, aim, keys, 0.06, left)
+
+## Quick melee (V) per gun: each fiction gun hits with its own move instead of sharing the
+## pack's one rifle/pistol bash. [move, size]
+const GUN_MELEE := {
+	"ZapperView": ["twirl", 1.0], "GoldenGunView": ["twirl", 0.9], "NoisyCricketView": ["whip", 0.7],
+	"RayGunView": ["hook", 0.9], "BusterView": ["uppercut", 1.1], "NeedlerView": ["jab", 1.0],
+	"AWPView": ["butt", 1.1], "RailgunView": ["butt", 1.0], "PulseRifleView": ["butt", 0.95], "LancerView": ["butt", 1.15],
+	"SuperShotgunView": ["bash", 0.9], "FlakCannonView": ["bash", 1.0], "RocketLauncherView": ["bash", 1.15],
+	"BFGView": ["bash", 1.25], "ProtonPackView": ["hook", 1.1], "GravityGunView": ["jab", 1.2],
+	"PortalGunView": ["uppercut", 0.9], "WandView": ["jab", 0.8], "DL44View": ["whip", 1.0],
+}
+
+## Melee moves as weapon offsets: [t, pos, rot_deg]; `size` scales the reach and the swing.
+static func _melee_move(kind: String, size: float) -> Array:
+	var z := Vector3.ZERO
+	var rows: Array = []
+	match kind:
+		"whip":      # pistol-whip: cock back right, backhand across to the left
+			rows = [[0.0, z, z], [0.08, Vector3(0.10, 0.02, -0.04), Vector3(0, -30, -45)],
+				[0.18, Vector3(-0.13, -0.02, -0.22), Vector3(5, 45, 60)], [0.42, z, z]]
+		"hook":      # the other way: wind left, hook in from the right
+			rows = [[0.0, z, z], [0.08, Vector3(-0.08, 0.03, 0.0), Vector3(0, 30, 35)],
+				[0.18, Vector3(0.10, -0.01, -0.2), Vector3(0, -40, -55)], [0.44, z, z]]
+		"butt":      # rifle butt-stroke: stock swung up and forward
+			rows = [[0.0, z, z], [0.1, Vector3(0.05, -0.08, 0.06), Vector3(-25, -20, 10)],
+				[0.2, Vector3(-0.06, 0.08, -0.22), Vector3(35, 40, -15)], [0.46, z, z]]
+		"bash":      # heavy: raise it, slam it down and forward
+			rows = [[0.0, z, z], [0.14, Vector3(0.0, 0.14, 0.05), Vector3(-45, 0, 8)],
+				[0.24, Vector3(-0.02, -0.06, -0.22), Vector3(35, 8, -4)], [0.52, z, z]]
+		"jab":       # straight thrust, muzzle first
+			rows = [[0.0, z, z], [0.07, Vector3(0.0, 0.0, 0.06), Vector3(-6, 0, 0)],
+				[0.15, Vector3(-0.02, 0.02, -0.28), Vector3(4, -6, 8)], [0.38, z, z]]
+		"uppercut":  # low to high
+			rows = [[0.0, z, z], [0.09, Vector3(0.04, -0.12, 0.02), Vector3(25, 10, -10)],
+				[0.19, Vector3(-0.04, 0.1, -0.2), Vector3(-40, -10, 20)], [0.44, z, z]]
+		"twirl":     # spin it round the trigger finger, then crack them with the grip
+			rows = [[0.0, z, z], [0.1, Vector3(0.0, 0.03, -0.06), Vector3(0, 0, -180)],
+				[0.2, Vector3(-0.05, 0.0, -0.22), Vector3(15, 25, -340)], [0.3, Vector3(-0.02, 0.0, -0.1), Vector3(5, 10, -360)], [0.46, z, Vector3(0, 0, -360)]]
+	for r in rows:
+		r[1] = (r[1] as Vector3) * size
+		if kind != "twirl":
+			r[2] = (r[2] as Vector3) * lerpf(1.0, size, 0.5)
+	return _k(rows)
 
 ## Melee keys: the knife clips' hand motion (exaggerated for long blades) over the weapon's own
 ## idle pose; lunge / block / deflect stay hand-set.
@@ -768,7 +818,8 @@ func _items() -> Dictionary:
 			"thumb": Vector3(0, 0.13, -0.2), "muzzle": Vector3(0, 0.14, -0.39)},
 		"needler_fp": {"path": PROPS + "needler_fp.glb", "rot": Vector3(0, 180, 0), "grip": Vector3(0, -0.11, -0.14), "scale": 0.62,
 			"thumb": Vector3(0, 0.13, -0.2), "muzzle": Vector3(0, 0.14, -0.39)},
-		"gravity_gun": {"path": PROPS + "gravity_gun.glb", "grip": Vector3(0, -0.075, 0.1), "thumb": _tilt_thumb(15),
+		# the model is upside down: rolled 180 about the barrel, so its grip point flips too
+		"gravity_gun": {"path": PROPS + "gravity_gun.glb", "rot": Vector3(0, 0, 180), "grip": Vector3(0, 0.075, 0.1), "thumb": _tilt_thumb(15),
 			"left": {"pos": Vector3(0, -0.005, -0.19), "palm": fore, "thumb": Vector3(0, 0, -1)},
 			"muzzle": Vector3(0, 0.075, -0.4)},
 		"crowbar": {"path": PROPS + "crowbar.glb", "scale": 0.62, "grip": Vector3(0, -0.045, 0.32), "thumb": Vector3(0, 0, -1),
@@ -1225,7 +1276,7 @@ func _weapons() -> void:
 				"projectile_speed": 26.0, "homing": 3.5, "supercombine_count": 7, "supercombine_damage": 150.0, "show_tracer": false,
 				"tracer_color": Color(1.0, 0.35, 0.9), "bot_range": 18.0, "fallback_sound": "laser", "sound_pitch": 1.9}},
 		{"id": "gravity_gun", "name": "Gravity Gun", "game": "Half-Life 2", "behavior": "gravity", "style": "heavy",
-			"view": func(): return _gun_view(I["gravity_gun"].merged({"scale": 0.8}), "GravityGunView", Vector3(0.1, -0.17, -0.40), Vector3(1, 3, 0), "rifle"),
+			"view": func(): return _gun_view(I["gravity_gun"].merged({"scale": 0.8}), "GravityGunView", Vector3(0.12, -0.24, -0.44), Vector3(1, 3, 0), "rifle"),
 			"world": func(): return _canon_world(I["gravity_gun"], "GravityGunWorld"),
 			"stats": {"damage": 0.0, "fire_rate": 2.0, "can_aim": false, "magazine": 0, "show_tracer": false, "tracer_color": Color(1.0, 0.6, 0.15),
 				"bot_range": 15.0, "fallback_sound": "heavy", "sound_pitch": 1.6}},
@@ -1338,8 +1389,9 @@ func _weapons() -> void:
 		{"id": "bow", "name": "Bow", "game": "Minecraft", "behavior": "charge", "style": "pistol",
 			"view": func(): return _gun_view(I["bow"].merged({"scale": 0.7}), "BowView", Vector3(0.12, -0.17, -0.48), Vector3(0, 2, -18), "pistol", _keys_bow(), ["fire", "reload", "melee"]),
 			"world": func(): return _canon_world(I["bow"], "BowWorld"),
-			"stats": {"damage": 95.0, "fire_rate": 1.6, "magazine": 0, "can_aim": false, "projectile_kind": "arrow", "projectile_speed": 48.0,
-				"charge_time": 0.9, "min_charge": 0.2, "headshot_mult": 1.5, "recoil": 0.6, "show_tracer": false,
+			# Minecraft bow: a full draw takes a second; taps fire feeble arrows that drop short
+			"stats": {"damage": 95.0, "fire_rate": 4.0, "magazine": 0, "can_aim": false, "projectile_kind": "arrow", "projectile_speed": 48.0,
+				"charge_time": 1.0, "min_charge": 0.05, "headshot_mult": 1.5, "recoil": 0.6, "show_tracer": false,
 				"bot_range": 22.0, "fallback_sound": "bow", "sound_pitch": 1.0}},
 		{"id": "fire_flower", "name": "Fire Flower", "game": "Super Mario Bros.", "behavior": "projectile", "hold": "throwable", "style": "throwable", "tp": "throw",
 			"view": func(): return _gun_view(I["flower"].merged({"scale": 0.6}), "FireFlowerView", Vector3(0.17, -0.2, -0.42), Vector3(-5, 0, 0), "pistol", _keys_flower(), ["fire", "reload"]),
@@ -1368,10 +1420,13 @@ func _weapons() -> void:
 			"stats": {"damage": 200.0, "fire_rate": 1.8, "can_aim": false, "magazine": 0, "melee_range": 2.6, "alt_attack": "block",
 				"show_tracer": false, "tracer_color": Color(0.4, 1.0, 0.45), "bot_range": 1.5, "fallback_sound": "saber", "sound_pitch": 1.0}},
 	]
-	# gun game order: real guns -> fiction -> the melee finale (Corridor's lightsaber duel)
-	var order := ["pistol", "smg", "shotgun", "assault_rifle", "zapper", "awp", "golden_gun", "super_shotgun", "pulse_rifle",
-		"lancer", "ray_gun", "dl44", "mega_buster", "needler", "railgun", "bow", "fire_flower", "wand", "proton_pack",
-		"gravity_gun", "portal_gun", "flak_cannon", "rocket_launcher", "noisy_cricket", "bfg",
+	# gun game order, easiest first: standard guns -> one-shot weapons -> the awkward ones
+	# (spells, physics guns, Mega Man, Mario, the bow) -> the melee finale (Corridor's lightsaber duel)
+	var order := [
+		"pistol", "smg", "assault_rifle", "shotgun", "pulse_rifle", "zapper", "dl44", "ray_gun", "needler",
+		"lancer", "proton_pack", "flak_cannon",
+		"awp", "golden_gun", "railgun", "super_shotgun", "noisy_cricket", "rocket_launcher", "bfg",
+		"wand", "gravity_gun", "portal_gun", "mega_buster", "fire_flower", "bow",
 		"crowbar", "fork", "buster_sword", "master_sword", "energy_sword", "lightsaber"]
 	# grenades aren't a rung: everyone carries one random kind on G (Player.GRENADE_DATA)
 	var offhand := ["frag_grenade", "plasma_grenade"]
@@ -1401,6 +1456,7 @@ func _weapons() -> void:
 		for k in s["stats"]:
 			d.set(k, s["stats"][k])
 		d.body_one_shot = s["id"] in BODY_ONE_SHOT
+		d.one_shot_range = ONE_SHOT_RANGE.get(s["id"], 0.0)
 		if WEAPON_SOUNDS.has(s["id"]):
 			var snd: Array = WEAPON_SOUNDS[s["id"]]
 			if snd[0] != "":

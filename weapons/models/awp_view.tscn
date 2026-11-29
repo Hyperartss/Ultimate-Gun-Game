@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://myassets/character/firstperson/arms_rig.glb" id="3_tku15"]
 [ext_resource type="ArrayMesh" path="res://weapons/models/src/awp.res" id="4_swrdn"]
 
-[node name="AWPView" type="Node3D" unique_id=2008252537 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
+[node name="AWPView" type="Node3D" unique_id=241095595 node_paths=PackedStringArray("anim_player", "muzzle", "throwable_item", "ik_holder", "ik_left_rest")]
 script = ExtResource("1_wlufe")
 anim_player = NodePath("Arms/AnimationPlayer")
 muzzle = NodePath("Holder/Item/Muzzle")
@@ -1249,48 +1249,20 @@ default_keys = {
 }],
 "melee": [{
 "pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
+"rot": Vector3(0, 0, 0),
 "t": 0.0
 }, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.04166666567325592
+"pos": Vector3(0.055000003, -0.088, 0.066),
+"rot": Vector3(-26.249998, -21, 10.5),
+"t": 0.1
+}, {
+"pos": Vector3(-0.066, 0.088, -0.242),
+"rot": Vector3(36.75, 42, -15.749999),
+"t": 0.2
 }, {
 "pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.08333333134651184
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.12499999701976776
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.1666666626930237
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.20833333
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.24999999403953552
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.29166665971279143
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.3333333253860474
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.37499999105930326
-}, {
-"pos": Vector3(0, 0, 0),
-"rot": Vector3(0, 0, -4.2688688e-07),
-"t": 0.41666666
+"rot": Vector3(0, 0, 0),
+"t": 0.46
 }],
 "reload": [{
 "pos": Vector3(0, 0, 0),
@@ -2183,29 +2155,29 @@ left_keys = {
 [node name="Arms" parent="." unique_id=403835564 instance=ExtResource("3_tku15")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.873, -0.01)
 
-[node name="Holder" type="Node3D" parent="." unique_id=901943861]
+[node name="Holder" type="Node3D" parent="." unique_id=79755919]
 transform = Transform3D(0.9975641, 0.0060796766, 0.06949103, 0, 0.9961947, -0.08715574, -0.06975647, 0.08694343, 0.9937681, 0.18, -0.33, -0.5)
 
-[node name="Item" type="Node3D" parent="Holder" unique_id=1531520752]
+[node name="Item" type="Node3D" parent="Holder" unique_id=92140023]
 
-[node name="Model" type="Node3D" parent="Holder/Item" unique_id=2014157017]
+[node name="Model" type="Node3D" parent="Holder/Item" unique_id=2021406380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.37)
 
-[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=280584411]
+[node name="Mesh" type="MeshInstance3D" parent="Holder/Item/Model" unique_id=1372602602]
 mesh = ExtResource("4_swrdn")
 
-[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=1123716657]
+[node name="GripR" type="Marker3D" parent="Holder/Item" unique_id=267874351]
 transform = Transform3D(-1, 0, 0, 0, -0.95105654, 0.309017, 0, 0.309017, 0.95105654, 0, 0, 0)
 metadata/curl = 0.9
 metadata/thumb = 0.65
 
-[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=1423649603]
+[node name="GripL" type="Marker3D" parent="Holder/Item" unique_id=1298007952]
 transform = Transform3D(0, 0, -1, 1, 0, 0, 0, -1, 0, 0, 0.03, -0.39)
 metadata/curl = 0.75
 metadata/thumb = 0.5
 
-[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=310917758]
+[node name="Muzzle" type="Marker3D" parent="Holder/Item" unique_id=2048227070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, -0.99)
 
-[node name="LeftRest" type="Marker3D" parent="." unique_id=454341785]
+[node name="LeftRest" type="Marker3D" parent="." unique_id=1137056057]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.26, -0.85, 0.05)

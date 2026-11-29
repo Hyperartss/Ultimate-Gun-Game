@@ -8,7 +8,7 @@ const BUILTIN_MAPS_DIR := "res://scenes/maps"
 const CUSTOM_MAPS_DIR := "user://maps"
 const RECEIVED_MAPS_DIR := "user://maps_received"
 const CATALOG_PATH := "res://characters/catalog.json"
-const BOT_NAMES := ["Viper", "Rook", "Nomad", "Havoc", "Jinx", "Wraith", "Sarge", "Dusty", "Ember", "Tank", "Gizmo", "Blitz"]
+const BOT_NAMES := ["Viper", "Rook", "Nomad", "Spike", "Jinx", "Wraith", "Sarge", "Dusty", "Ember", "Tank", "Gizmo", "Blitz"]
 
 var mode := "solo"          # "solo", "host", "join"
 ## Animation Editor "Test in game": start on this weapon level (-1 = normal) and return here.
@@ -27,6 +27,21 @@ var player_name := "Player"
 var character := "random"   # catalog path or "random"
 ## Bot roster: [{name, character ("random" or path), skill (-1 = use bot_skill)}]
 var bots: Array = []
+# match rules (the host's apply to everyone)
+var quirk_vote := true        # vote on a bot quirk when a match starts
+var cheater_on := true        # an extra bot running the old snap-aim AI
+var cheater_name := "Havoc"
+var cheater_title := "CHEATER"
+var grenade_choice := true    # players may pick their grenade (off: everyone gets a random one)
+var grenade := "random"       # your pick: random | frag | plasma
+var overkill := true          # kill someone enough times and they come after you
+var allow_small := true       # characters the locker / random picks may use
+var allow_big := true
+# your nameplate: a title under your name and its colour
+var player_title := ""
+var plate_color := 0
+const PLATE_COLORS := [Color(1, 1, 1), Color(1.0, 0.66, 0.13), Color(0.45, 0.85, 1.0), Color(0.5, 1.0, 0.45),
+	Color(1.0, 0.4, 0.4), Color(0.85, 0.55, 1.0), Color(1.0, 0.9, 0.35), Color(1.0, 0.55, 0.8)]
 var mouse_sens := 0.0025
 var fov := 80.0
 ## Audio out. On Linux ALSA the default device is often an HDMI output while the speakers sit on
@@ -93,6 +108,17 @@ func load_settings() -> void:
 		audio_db = cf.get_value("audio", "volume_db", audio_db)
 		music_db = cf.get_value("audio", "music_db", music_db)
 		binds = cf.get_value("keys", "binds", {})
+		quirk_vote = cf.get_value("rules", "quirk_vote", quirk_vote)
+		cheater_on = cf.get_value("rules", "cheater_on", cheater_on)
+		cheater_name = cf.get_value("rules", "cheater_name", cheater_name)
+		cheater_title = cf.get_value("rules", "cheater_title", cheater_title)
+		grenade_choice = cf.get_value("rules", "grenade_choice", grenade_choice)
+		overkill = cf.get_value("rules", "overkill", overkill)
+		allow_small = cf.get_value("rules", "allow_small", allow_small)
+		allow_big = cf.get_value("rules", "allow_big", allow_big)
+		grenade = cf.get_value("player", "grenade", grenade)
+		player_title = cf.get_value("player", "title", player_title)
+		plate_color = cf.get_value("player", "plate_color", plate_color)
 	ensure_bot_roster(12)
 	apply_binds()
 
@@ -113,6 +139,17 @@ func save_settings() -> void:
 	cf.set_value("audio", "volume_db", audio_db)
 	cf.set_value("audio", "music_db", music_db)
 	cf.set_value("keys", "binds", binds)
+	cf.set_value("rules", "quirk_vote", quirk_vote)
+	cf.set_value("rules", "cheater_on", cheater_on)
+	cf.set_value("rules", "cheater_name", cheater_name)
+	cf.set_value("rules", "cheater_title", cheater_title)
+	cf.set_value("rules", "grenade_choice", grenade_choice)
+	cf.set_value("rules", "overkill", overkill)
+	cf.set_value("rules", "allow_small", allow_small)
+	cf.set_value("rules", "allow_big", allow_big)
+	cf.set_value("player", "grenade", grenade)
+	cf.set_value("player", "title", player_title)
+	cf.set_value("player", "plate_color", plate_color)
 	cf.save(SETTINGS_PATH)
 
 # ---------------------------------------------------------------- music
@@ -192,8 +229,38 @@ func catalog() -> Array:
 	return _catalog
 
 func random_character() -> String:
-	var c := catalog().filter(func(e): return not bad_characters.has(e["path"]))
+	var c := catalog().filter(func(e): return not bad_characters.has(e["path"]) and size_allowed(e["path"]))
+	if c.is_empty():
+		c = catalog().filter(func(e): return not bad_characters.has(e["path"]))
 	return c[randi() % c.size()]["path"] if not c.is_empty() else ""
+
+## Catalog fields with defaults: franchise (else the old category), gender male | female |
+## unknown, size small | normal | large.
+func char_entry(path: String) -> Dictionary:
+	for e in catalog():
+		if e["path"] == path:
+			return e
+	return {}
+
+func char_size(path: String) -> String:
+	return String(char_entry(path).get("size", "normal"))
+
+func char_gender(path: String) -> String:
+	return String(char_entry(path).get("gender", "unknown"))
+
+func char_franchise(path: String) -> String:
+	var e := char_entry(path)
+	return String(e.get("franchise", e.get("category", "Other")))
+
+## "Large Fem", "Normal Male", "Small Unknown"...
+func char_tag(path: String) -> String:
+	return "%s %s" % [char_size(path).capitalize(), {"male": "Male", "female": "Fem"}.get(char_gender(path), "Unknown")]
+
+## Small / big skins can be banned (locker): random picks skip them, and a banned pick of yours
+## is swapped for an allowed one when the match starts.
+func size_allowed(path: String) -> bool:
+	var s := char_size(path)
+	return not ((s == "small" and not allow_small) or (s == "large" and not allow_big))
 
 ## Your character for this session: a "random" pick stays the same until you change it (so the
 ## menu and your party see one character, not a new one every refresh).
@@ -208,7 +275,9 @@ func my_character() -> String:
 	return _session_pick
 
 func resolve_character(c: String) -> String:
-	return random_character() if c == "" or c == "random" or not ResourceLoader.exists(c) else c
+	if c == "" or c == "random" or not ResourceLoader.exists(c) or not size_allowed(c):
+		return random_character()
+	return c
 
 func character_name(path: String) -> String:
 	for e in catalog():
