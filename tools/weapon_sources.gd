@@ -38,7 +38,7 @@ static func all() -> Dictionary:
 		"bow": {"src": N + "minecraft-bow/source/Bow.fbx", "rot": Vector3(0, -90, 45), "height": 0.62, "tex": N + "minecraft-bow/textures/Bow.png", "two_sided": true},
 		"noisy_cricket": {"src": N + "noisy-cricket/source/model.dae", "dir": Vector3(-1, 0, 0), "length": 0.11,
 			"tex": N + "noisy-cricket/textures/initialShadingGroup_albedo.jpeg", "emit": N + "noisy-cricket/textures/initialShadingGroup_emissive.jpeg"},
-		"railgun": {"src": N + "rail-gun/source/rail gun.fbx", "tex": N + "rail-gun/textures/internal_ground_ao_texture.jpeg", "color": Color(0.3, 0.33, 0.4), "max_tris": 4000, "length": 0.9},
+		"railgun": {"src": N + "PlayStation - Quake II - Weapons - Rail Gun/RailGun.obj", "rot": Vector3(0, 180, 0), "length": 0.95},
 		"ray_gun": {"src": N + "ray-gun/source/RaY Gun.fbx", "dir": Vector3(0, 0, 1), "length": 0.3,
 			"tex": {"plasma": N + "ray-gun/textures/RaY_Gun_plasma_in_the_middle_BaseColor.png", "glass": N + "ray-gun/textures/RaY_Gun_glass_BaseColor.png",
 				"energy": N + "ray-gun/textures/RaY_Gun_energy_meter_BaseColor.png", "*": N + "ray-gun/textures/RaY_Gun_ray_gun_BaseColor.png"},

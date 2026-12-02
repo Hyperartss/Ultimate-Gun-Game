@@ -65,7 +65,7 @@ static func light_fixtures(map: Node3D) -> void:
 			if not tex_cache.has(tid):
 				tex_cache[tid] = _lamp_colour(mat.albedo_texture)
 			var col = tex_cache[tid]
-			if col == null:
+			if col == null or not _is_lamp(mi, si, mat):
 				continue
 			mat.emission_enabled = true
 			mat.emission = Color.WHITE
@@ -110,6 +110,23 @@ static func light_fixtures(map: Node3D) -> void:
 		l.shadow_enabled = false
 		holder.add_child(l)
 		l.global_position = pos + off
+
+## Bright isn't enough (Dust2's sand, Beaver Creek's bridge and water are bright too and would
+## glow as white planes): a lamp is named like one ("light", "lamp"), or is a small fixture
+## (a few faces, none facing up: lights hang on ceilings and walls, not floors).
+static func _is_lamp(mi: MeshInstance3D, si: int, mat: BaseMaterial3D) -> bool:
+	var names := (mat.resource_name + " " + mat.albedo_texture.resource_path.get_file() + " " + mat.albedo_texture.resource_name).to_lower()
+	if "light" in names or "lamp" in names:
+		return true
+	var nr = mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_NORMAL]
+	if nr == null:
+		return false
+	var faces := 0
+	for v in nr:
+		faces += 1
+		if (mi.global_transform.basis * v).normalized().y > 0.7:
+			return false
+	return faces <= 72   # vertices: about two dozen faces
 
 ## The lamp's light colour if the texture is a lamp (mostly near-white), else null.
 static func _lamp_colour(tex: Texture2D) -> Variant:
@@ -194,6 +211,9 @@ static func _tune_environment(env: Environment) -> void:
 		env.fog_sun_scatter = 0.0
 		env.fog_aerial_perspective = 0.0
 
+const SUN_SHADOW_ATLAS := 8192
+const SUN_SHADOW_RANGE := 70.0
+
 ## The map's sun, with crisp shadows that follow the player far enough to matter.
 static func _sun(map: Node3D) -> DirectionalLight3D:
 	var sun := map.get_node_or_null("Sun") as DirectionalLight3D
@@ -210,7 +230,14 @@ static func _sun(map: Node3D) -> DirectionalLight3D:
 	sun.shadow_enabled = true
 	sun.light_specular = 0.0
 	sun.light_energy = clampf(sun.light_energy, SUN_MIN, SUN_MAX)
-	sun.directional_shadow_max_distance = maxf(sun.directional_shadow_max_distance, 110.0)
+	# Thin lines of sunlight leak in where walls meet floors (a shadow texel straddles the join and
+	# reads as lit). A finer shadow map, four cascades spent on what's close, and small offsets
+	# make those slivers thinner than a pixel; beyond SUN_SHADOW_RANGE shadows are a few pixels.
+	RenderingServer.directional_shadow_atlas_set_size(SUN_SHADOW_ATLAS, true)
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = SUN_SHADOW_RANGE
+	sun.shadow_bias = 0.02
+	sun.shadow_normal_bias = 0.3
 	# Sharp shadow edge, no soft penumbra: the hard terminator is half of the HL1 look.
 	sun.light_angular_distance = 0.0
 	sun.shadow_blur = 1.0

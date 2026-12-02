@@ -1,16 +1,20 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_x636y"]
-[ext_resource type="PackedScene" path="res://weapons/models/lightsaber_view.tscn" id="2_apnuh"]
-[ext_resource type="PackedScene" path="res://weapons/models/lightsaber_world.tscn" id="3_x8gk1"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_bmc7t"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/lightsbaeractivate.wav" id="2_d2lkq"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/lightsaberloop.wav" id="3_roes6"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/lighsabermiss.wav" id="4_54qae"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/lightsaberblock.wav" id="5_5qa8c"]
+[ext_resource type="PackedScene" path="res://weapons/models/lightsaber_view.tscn" id="6_mc2v7"]
+[ext_resource type="PackedScene" path="res://weapons/models/lightsaber_world.tscn" id="7_6ylrx"]
 
 [resource]
-script = ExtResource("1_x636y")
+script = ExtResource("1_bmc7t")
 display_name = "Lightsaber"
 behavior = "melee"
 alt_attack = "block"
-view_model = ExtResource("2_apnuh")
-world_model = ExtResource("3_x8gk1")
+view_model = ExtResource("6_mc2v7")
+world_model = ExtResource("7_6ylrx")
 hold_pose = "melee"
 hold_style = "melee"
 source_game = "Star Wars"
@@ -21,6 +25,18 @@ magazine = 0
 can_aim = false
 melee_range = 2.6
 fallback_sound = "saber"
+sounds = {
+"block": ExtResource("5_5qa8c"),
+"draw": ExtResource("2_d2lkq"),
+"loop": ExtResource("3_roes6"),
+"miss": ExtResource("4_54qae")
+}
+sound_db = {
+"block": -2.4,
+"draw": 2.2,
+"loop": -3.6,
+"miss": -6.9
+}
 tracer_color = Color(0.4, 1, 0.45, 1)
 show_tracer = false
 bot_range = 1.5

@@ -344,6 +344,64 @@ const WEAPON_SOUNDS := {
 	"rocket_launcher": ["", "pump", 1.0],
 }
 
+## The user's own weapon sounds (myassets/sounds), by weapon and moment. "fire" / "reload" replace
+## the stock ones above; every other moment goes into WeaponData.sounds (see weapon_data.gd for
+## what each one is). Numbers are marks in seconds (the Proton Pack's beam loop).
+const SND := "res://myassets/sounds/"
+const SOUNDS := {
+	"awp": {"fire": "awpshoot.wav", "reload": "awp_reload.wav", "bolt": "awp_loadchamber.wav"},
+	"bfg": {"fire": "BFG-shoot.wav", "explode": "BFG explode.wav"},
+	"bow": {"fire": "bowshoot.ogg", "impact": "bowhit.ogg"},
+	"crowbar": {"miss": "crowbar_miss.wav", "hit": "crowbar_hitperson.wav", "hit_object": "browbar_hitobject.wav"},
+	"buster_sword": {"miss": "busterswordhit.wav"},   # a slash: plays on every swing
+	"dl44": {"fire": "dl44shoot.WAV"},
+	"energy_sword": {"hit": "ENERGYSWORDhit.wav", "miss": "energyswordmiss.wav", "loop": "energyswordloop.wav"},
+	"flak_cannon": {"fire": "FlakCannon_shoot.ogg", "reload": "FlakCannon_reload.ogg"},
+	"gravity_gun": {"grab": "gavitygun_pickup.wav", "hold_loop": "gavitygun_hold_loop.wav", "drop": "gravitygun_drop.wav",
+		"launch": "gravitygun_launch.wav", "dry": "gravitygun_missproporgrabnothing.wav"},
+	"golden_gun": {"fire": "goldengunshoot.wav", "reload": "goldengunreload.wav"},
+	"lancer": {"fire": "lancer_shoot.ogg", "saw": "lancer_chainsawrev.ogg"},
+	"lightsaber": {"draw": "lightsbaeractivate.wav", "loop": "lightsaberloop.wav", "miss": "lighsabermiss.wav", "block": "lightsaberblock.wav"},
+	"fire_flower": {"fire": "mario_fireball.wav"},
+	"master_sword": {"miss": "master swordhit.wav", "beam": "master swordflashprojectile.wav"},   # every swing
+	"mega_buster": {"fire": "MegaBuster_shoot.wav", "fire_big": "megabuster_shootlarge.wav", "charge_low": "megabuster_chargelow.wav",
+		"charge_high": "megabuster_chargehigh.wav", "charge_full": "megabuster_fullcharge.wav"},
+	"needler": {"fire": "needler_shoot.wav", "reload": "needle_reload.wav", "explode": "needler_explode.wav"},
+	"portal_gun": {"fire_blue": "portalgun_shoot_blue.wav", "fire_orange": "portalgun_shoot_orange.wav", "open_blue": "portal_openblue.wav",
+		"open_orange": "portal_openorange.wav", "close": "portal_close.wav", "portal_loop": "portal_ambient_loop.wav"},
+	"proton_pack": {"fire_loop": "proton-pack-shoot with ending.mp3", "beam_from": 1.3, "beam_to": 9.0, "beam_end": 10.3,
+		"reload": "proton-pack-reload.mp3"},
+	"railgun": {"fire": "railgunshoot.wav", "loop": "railgun_hum.wav"},
+	"ray_gun": {"fire": "raygunshoot.mp3", "reload": "raygunreload.mp3"},
+	"rocket_launcher": {"fire": "rocketlaunchershoot.WAV", "reload": "rocketlauncherreload.wav"},
+	"super_shotgun": {"fire": "supershotgun_shoot.wav", "reload_open": "supershotgun open.wav", "reload_load": "supershotgun load.wav",
+		"reload_close": "supershotgun close.wav"},
+	"wand": {"fire": "wandshoot.ogg", "impact": "wand_hit.ogg"},
+	"zapper": {"fire": "zappershoot.wav"},
+}
+
+## How loud each of those files is, evened out: dB added when it plays (measured with ffmpeg:
+## gunshots to about -13 dB mean, other one-shots -16, hums -20; boosts stop 3 dB past the peak).
+const SOUND_DB := {
+	"BFG explode.wav": 0.4, "BFG-shoot.wav": -0.2, "ENERGYSWORDhit.wav": -2.8, "FlakCannon_reload.ogg": -8.4,
+	"FlakCannon_shoot.ogg": -2.0, "MegaBuster_shoot.wav": 11.9, "awp_loadchamber.wav": 6.4, "awp_reload.wav": 5.2,
+	"awpshoot.wav": -6.6, "bowhit.ogg": 3.0, "bowshoot.ogg": 3.1, "browbar_hitobject.wav": -6.1,
+	"busterswordhit.wav": 11.2, "crowbar_hitperson.wav": -7.6, "crowbar_miss.wav": 6.8, "dl44shoot.WAV": 3.2,
+	"energyswordloop.wav": 12.0, "energyswordmiss.wav": 11.0, "gavitygun_hold_loop.wav": -4.3, "gavitygun_pickup.wav": 1.3,
+	"goldengunreload.wav": 7.9, "goldengunshoot.wav": 2.2, "gravitygun_drop.wav": 0.8, "gravitygun_launch.wav": -0.8,
+	"gravitygun_missproporgrabnothing.wav": -5.5, "lancer_chainsawrev.ogg": -4.5, "lancer_shoot.ogg": -2.4,
+	"lighsabermiss.wav": -6.9, "lightsaberblock.wav": -2.4, "lightsaberloop.wav": -3.6, "lightsbaeractivate.wav": 2.2,
+	"mario_fireball.wav": 9.4, "master swordflashprojectile.wav": 12.0, "master swordhit.wav": 10.2,
+	"megabuster_chargehigh.wav": 7.1, "megabuster_chargelow.wav": 9.6, "megabuster_fullcharge.wav": 4.7,
+	"megabuster_shootlarge.wav": 9.1, "needle_reload.wav": 3.7, "needler_explode.wav": 8.3, "needler_shoot.wav": 4.5,
+	"portal_ambient_loop.wav": -5.3, "portal_close.wav": 4.6, "portal_openblue.wav": 5.9, "portal_openorange.wav": 2.4,
+	"portalgun_shoot_blue.wav": 3.0, "portalgun_shoot_orange.wav": 3.0, "proton-pack-reload.mp3": -5.5,
+	"proton-pack-shoot with ending.mp3": 3.7, "railgun_hum.wav": -5.3, "railgunshoot.wav": -2.6, "raygunreload.mp3": 3.5,
+	"raygunshoot.mp3": 3.0, "rocketlauncherreload.wav": -0.7, "rocketlaunchershoot.WAV": -6.4,
+	"supershotgun close.wav": 2.0, "supershotgun load.wav": 3.1, "supershotgun open.wav": 3.9,
+	"supershotgun_shoot.wav": -5.4, "wand_hit.ogg": 9.5, "wandshoot.ogg": 5.3, "zappershoot.wav": 10.0
+}
+
 const REF_PACK := {
 	"pistol": {"src": FP + "fp_pistol.glb", "bone": "Main", "point": Vector3.ZERO, "scale": 0.01, "rot_y": 90.0, "idle": "idle"},
 	"rifle": {"src": FP + "fp_rifle.glb", "bone": "Main", "point": Vector3.ZERO, "scale": 0.01, "rot_y": 90.0, "idle": "idle"},
@@ -1211,7 +1269,7 @@ func _fiction_items() -> Dictionary:
 		"rocket_launcher": {"src": "rocket_launcher", "build": _src.bind("rocket_launcher"), "grip": Vector3(0, -0.08, 0.15), "thumb": _tilt_thumb(10),
 			"left": {"pos": Vector3(0, 0.06, -0.32), "palm": Vector3(1, 0, 0), "thumb": _tilt_thumb(5), "curl": 0.85}, "muzzle": Vector3(0, 0.14, -0.55)},
 		"railgun": {"src": "railgun", "build": _src.bind("railgun"), "grip": Vector3(0, -0.1, 0.1), "thumb": _tilt_thumb(15),
-			"left": {"pos": Vector3(0, 0.03, -0.35), "palm": fore, "thumb": Vector3(0, 0, -1)}, "muzzle": Vector3(0, 0.06, -0.54)},
+			"left": {"pos": Vector3(0, 0.03, -0.35), "palm": fore, "thumb": Vector3(0, 0, -1)}, "muzzle": Vector3(0, 0.08, -0.5)},
 		"flak_cannon": {"src": "flak_cannon", "build": _src.bind("flak_cannon"), "grip": Vector3(0, -0.085, 0.025), "thumb": _tilt_thumb(15),
 			"left": {"pos": Vector3(0, 0.11, -0.2), "palm": Vector3(1, 0, 0), "thumb": _tilt_thumb(5), "curl": 0.85}, "muzzle": Vector3(0, 0.145, -0.3)},
 		"noisy_cricket": {"src": "noisy_cricket", "build": _src.bind("noisy_cricket"), "grip": Vector3(0, -0.015, 0.025), "thumb": _tilt_thumb(15), "curl": 0.95, "muzzle": Vector3(0, 0.038, -0.075)},
@@ -1272,8 +1330,8 @@ func _weapons() -> void:
 		{"id": "needler", "name": "Needler", "game": "Halo", "behavior": "needler", "style": "pistol",
 			"view": func(): return _gun_view(I["needler_fp"], "NeedlerView", Vector3(0.14, -0.15, -0.40), Vector3(2, 4, 0), "pistol"),
 			"world": func(): return _canon_world(I["needler"], "NeedlerWorld"),
-			"stats": {"damage": 9.0, "fire_rate": 8.6, "automatic": true, "spread": 2.0, "magazine": 19, "reload_time": 2.4, "recoil": 0.3, "can_aim": false,
-				"projectile_speed": 26.0, "homing": 3.5, "supercombine_count": 7, "supercombine_damage": 150.0, "show_tracer": false,
+			"stats": {"damage": 11.0, "fire_rate": 8.6, "automatic": true, "spread": 2.0, "magazine": 19, "reload_time": 2.4, "recoil": 0.3, "can_aim": false,
+				"projectile_speed": 34.0, "homing": 6.0, "supercombine_count": 6, "supercombine_damage": 150.0, "show_tracer": false,
 				"tracer_color": Color(1.0, 0.35, 0.9), "bot_range": 18.0, "fallback_sound": "laser", "sound_pitch": 1.9}},
 		{"id": "gravity_gun", "name": "Gravity Gun", "game": "Half-Life 2", "behavior": "gravity", "style": "heavy",
 			"view": func(): return _gun_view(I["gravity_gun"].merged({"scale": 0.8}), "GravityGunView", Vector3(0.12, -0.24, -0.44), Vector3(1, 3, 0), "rifle"),
@@ -1315,11 +1373,13 @@ func _weapons() -> void:
 			"world": func(): return _canon_world(I["pulse_rifle"], "PulseRifleWorld"),
 			"stats": {"damage": 19.0, "fire_rate": 14.0, "automatic": true, "spread": 2.4, "magazine": 99, "reload_time": 2.0, "recoil": 0.5, "can_aim": false,
 				"bot_range": 16.0, "fallback_sound": "shot", "sound_pitch": 1.25, "tracer_color": Color(1.0, 0.85, 0.5)}},
-		{"id": "railgun", "name": "Railgun", "game": "Quake III Arena", "behavior": "gun", "style": "rifle",
-			"view": func(): return _gun_view(I["railgun"].merged({"scale": 0.8}), "RailgunView", Vector3(0.0, -0.31, -0.72), Vector3(2, 0, 0), "rifle", {}, [], 1.8),
+		# Quake II (PlayStation) model: centred like the other Quake guns, low enough that the stock stays out of view
+		{"id": "railgun", "name": "Railgun", "game": "Quake II", "behavior": "gun", "style": "rifle",
+			"view": func(): return _gun_view(I["railgun"], "RailgunView", Vector3(0.0, -0.42, -0.62), Vector3.ZERO, "rifle", {}, [], 1.8),
 			"world": func(): return _canon_world(I["railgun"], "RailgunWorld"),
 			"stats": {"damage": 100.0, "fire_rate": 0.65, "spread": 0.0, "magazine": 10, "reload_time": 2.0, "recoil": 2.0, "zoom_fov": 30.0,
-				"ads_spread_mult": 0.0, "bot_range": 35.0, "fallback_sound": "rail", "sound_pitch": 1.0, "tracer_color": Color(0.3, 1.0, 0.5)}},
+				"ads_spread_mult": 0.0, "bot_range": 35.0, "fallback_sound": "rail", "sound_pitch": 1.0, "tracer_color": Color(0.3, 1.0, 0.5),
+				"rail_trail": true}},
 		{"id": "rocket_launcher", "name": "Rocket Launcher", "game": "Quake", "behavior": "projectile", "style": "heavy",
 			"view": func(): return _gun_view(I["rocket_launcher"], "RocketLauncherView", CENTER_ANCHOR, Vector3.ZERO, "rifle", {}, [], 1.8),
 			"world": func(): return _canon_world(I["rocket_launcher"], "RocketLauncherWorld"),
@@ -1465,6 +1525,26 @@ func _weapons() -> void:
 				d.reload_sound = load("res://audio/game/%s.ogg" % snd[1])
 			if snd.size() > 2:
 				d.sound_pitch = snd[2]
+		d.sounds = {}
+		d.sound_db = {}
+		if SOUNDS.has(s["id"]):
+			for ev in SOUNDS[s["id"]]:
+				var sv: Variant = SOUNDS[s["id"]][ev]
+				if not sv is String:
+					d.sounds[ev] = sv
+					continue
+				var st: AudioStream = load(SND + String(sv))
+				assert(st != null, "missing sound " + String(sv))
+				if SOUND_DB.has(sv):
+					d.sound_db[ev] = SOUND_DB[sv]
+				match ev:
+					"fire":
+						d.fire_sound = st
+						d.sound_pitch = 1.0   # recorded for this gun: play it as it is
+					"reload":
+						d.reload_sound = st
+					_:
+						d.sounds[ev] = st
 		var data_path := "res://weapons/data/%s.tres" % s["id"]
 		_save(d, data_path)
 		if order.has(s["id"]):

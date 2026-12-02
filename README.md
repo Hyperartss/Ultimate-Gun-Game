@@ -25,12 +25,11 @@ The PS1 resolution and stretch effect is gone. The game now renders at native re
 | LMB | Fire / attack / gravity-gun punt / blue portal. Hold to charge (Mega Buster) or draw (bow) |
 | RMB | Aim down sights / gravity-gun pick up and drop / Lancer chainsaw / orange portal / lightsaber block |
 | R | Reload |
-| V | Quick melee: a short wind-up, then the hit; each gun has its own move (a melee kill *demotes* the victim) |
+| V | Quick melee with a gun: a short wind-up, then the hit; each gun has its own move (a melee kill *demotes* the victim). Does nothing with a melee weapon out (swing those with LMB). |
 | G | Throw your grenade (any weapon, 2 carried, they regenerate) |
 | F | Flashlight on / off |
 | Tab | Scoreboard |
 | Esc | Pause (Resume, Options, Leave match) |
-| 1 - 4 | Vote in the bot quirk vote at the start of a match |
 
 Every key except Esc can be rebound in **Options → Keys** (from the main menu or the pause menu). Click a control, then press a key or mouse button; Esc cancels. **Reset to defaults** puts them all back. Binds save to `user://settings.cfg`.
 
@@ -39,21 +38,17 @@ Every key except Esc can be rebound in **Options → Keys** (from the main menu 
 **Bots** aim like people: they take a moment to notice you, turn at a limited speed, land a little off and settle in, and their hips follow their upper body round a turn.
 
 - **They have to see or hear you first.** A bot sees about 120 degrees in front of it (plus anyone right behind it, within 2.5 m). Anything else it has to hear. Gunshots carry about 45 m, sprinting 14 m, walking 7 m and melee swings 9 m, and walls halve that. Crouch-walking is silent. A bot that hears you turns toward the sound and walks over to check, but only roughly knows where you are. Being shot still tells it who did it (`noise` / `bot_hear` / `bot_can_see` in `world.gd`).
-- **The cheater:** an extra bot that runs the original snap-aim AI, with none of the fixes, always on Hard. He keeps the old wide view too. Turn him off, or set his name (Havoc by default) and the title under it, in **Options → Match**. The roster's own 4th bot is now called Spike.
-- **Quirk vote:** when a match starts, everyone gets 12 seconds to vote (keys 1-4) on how the bots play: Normal, or 3 picked at random from:
-  - **Newbies:** Easy skill, terrible aim, random hops.
-  - **Demote hunters:** go for the leader and rush in to knife them (a melee kill demotes).
-  - **Friendlies:** crouch-spam at you and don't shoot until someone shoots them.
-  - **AFKs:** stand there, "come back" for 20 s now and then, and wake up if you shoot them.
-  - **Bhoppers:** jump everywhere, a bit faster.
-  - **Campers:** pick a spot, crouch and hold it.
-  - **Spawncampers:** wait where people have just spawned.
-
-  Bots vote too, and ties are random. The result applies to every bot except the cheater. Turn the vote off in **Options → Match**.
-- **Chat:** bots talk in the chat box (bottom left) with premade lines that sound like players: "glhf", "ez", "lag", salt when they're demoted, "report havoc" when the cheater kills them, and lines that fit their quirk. Each bot waits a while between lines. The lines are in `scripts/bot_chat.gd`.
+- **The cheater:** an extra bot that runs the original snap-aim AI, with none of the fixes, always on Hard. He keeps the old wide view too. Turn him off in the pre-game (or in **Options → Match**, which also sets his name, Havoc by default, and his title). With him off, no bot plays under his name: a roster bot called Havoc (the old 4th default) is now Spike.
+- **Pre-game screen:** before every round (and again after each match) nobody is in the map yet; everyone gets a Halo-style pre-game screen:
+  - **Bot quirks:** tick any number of Newbies, Demote hunters, Friendlies, AFKs, Bhoppers, Campers and Spawncampers (hover one to see what it does). A quirk is on if at least half the players ticked it. The bots are spread across the winning quirks; if nothing is ticked, they are all normal bots. The cheater always plays as himself. Each bot's quirk shows on the scoreboard (Tab).
+  - **Match rules (the host sets these, everyone sees them):** grenade choice, allow small models, allow big models, the cheater bot, overkill. They start from your Options → Match settings and are saved back there.
+  - **Your grenade:** Random, Frag or Plasma, if the host allows picks.
+  - **Starting:** the round starts when everyone is ready, the host presses **START NOW**, or the 45 s timer runs out. Everyone then spawns with those rules: banned model sizes are swapped out, and the cheater is added or left out.
+  - Turn the whole screen off in Options → Match ("Pre-game screen"); rounds then start straight away with your saved rules and normal bots. The automated tests skip it unless `GG_VOTE=1` is set.
+- **Chat:** bots talk in a Half-Life / CS 1.6 style chat on the left, about two thirds down the screen, clear of every HUD style. It shows "Name : text", with the name in the player's colour and `*DEAD*` in front if they're dead; five lines, each fading after 10 s. The premade lines sound like players, and each bot gets a temper for the round. About one in four is a **rager**: trash talk on kills, excuses on deaths, rage after 3+ deaths in a row, lines aimed at whoever keeps killing them. About one in five is **nice** ("ns", "gg"; friendly-quirk bots always are). The rest are **neutral**, like most of a real lobby: "rip", "ugh", "got him", "classic", salty now and then. Everyone says "report havoc" when the cheater gets them, and lines for their quirk. A bot that says it's stepping away ("brb", "afk", "dinner"...) really goes AFK for 25-60 s, then says it's back. Each bot waits a while between lines. The lines are in `scripts/bot_chat.gd`.
 - **Overkill:** kill a bot 3 times without it killing you back and it hunts you down. It roughly knows where you are and goes after you first, and you get a warning. Getting a kill back ends it. Toggle it in **Options → Match**.
 
-**Steps:** everyone walks up anything up to 0.5 m (stairs, kerbs, low ledges) without jumping, and the view eases up after the step (`_step_up` in `player.gd`).
+**Steps:** everyone walks up anything up to 0.5 m (stairs, kerbs, low ledges) without jumping or slowing down: each frame looks ahead for a step and goes up it before the lip can stop you (`_step_ahead` in `player.gd`). The body is a flat-bottomed cylinder (swapped in for the scene's capsule at spawn), so it stands square on each step instead of rocking on the edges, and the view rises smoothly, so a flight of stairs feels like one steady climb. `tests/stairtest.tscn` walks a flight and prints the pace. Bots walk stairs the same way; they only hop a single ledge too tall to walk up (0.5–0.8 m), never a flight of steps (`_bot_should_hop`; `tests/botstairs.tscn`).
 
 You get one kill per weapon level. Killing with the last weapon wins the match. A melee kill on another player demotes them one level ("humiliation"), as in COD.
 
@@ -67,6 +62,7 @@ You get one kill per weapon level. Killing with the last weapon wins the match. 
 ### Audio
 `audio/game/` holds the in-game sounds and `audio/music/` the music. Both were cut and converted (mono / 32 kHz ogg) from the packs in `audio/weapons`, `audio/people`, `audio/ui` and `audio/ambiences`. Those raw packs stay out of exports.
 - Weapon fire and reload sounds: `WEAPON_SOUNDS` in `tools/build_assets.gd`. Weapons not listed there keep their synth sound.
+- **Your weapon sounds** (`myassets/sounds`) are assigned in `SOUNDS` in `tools/build_assets.gd`, by weapon and moment, and win over the stock ones. Besides fire and reload there are melee swings, hits and object hits (crowbar, swords), hums while a weapon is out (lightsaber, energy sword, railgun), the lightsaber's switch-on and block, arrow and wand impacts, BFG and Needler explosions, the AWP bolt, the Super Shotgun's open / load / close reload, the Mega Buster's charge loop, full charge and big shot, the Master Sword beam, the gravity gun's grab / hold / drop / launch / nothing-there, and the portal gun's blue and orange shots, openings, fizzles and hum. The Proton Pack's beam plays as one held sound: it loops while the trigger is down and powers down when you let go. `dl44shoot.WAV` (and `portal_ambient_loop.wav`) carry sampler loop data that made Godot play the DL-44 shot as silence, so its import has loop detection off (`edit/loop_mode=1`). Your files were recorded at very different levels, so `SOUND_DB` evens them out: a dB fix per file (gunshots to about -13 dB average, other one-shots -16, hums -20). The Buster Sword and Master Sword sounds play on every swing. To add or change one, edit `SOUNDS` (and give a new file a `SOUND_DB` entry) and rebuild (`--script tools/build_assets.gd`). `lancer_chainsawloop.ogg` isn't used: the chainsaw is a single short cut, and the rev covers it.
 - Any `Sfx.play("kind")` uses `audio/game/<kind>.ogg` when that file exists.
 - Footsteps play for every player. The surface is set per map in `MAP_STEPS` (`scripts/world.gd`).
 - Map music: `MAP_MUSIC` in `scripts/game.gd`. Its volume is the Music slider in the menu.
@@ -110,10 +106,21 @@ A Fortnite-style locker in the same Half-Life look: a big 3D preview of the skin
 
 Characters are listed in `characters/catalog.json`. Add an entry there to add a new model. Each entry has a `name`, a `path`, and optional `"franchise"` (the tab), `"gender"` (`male` / `female` / `unknown`) and `"size"` (`small` / `normal` / `large`, roughly under 1.45 m or over 1.8 m to the head). Missing ones default to the old `category`, `unknown` and `normal`. Any humanoid FBX or glTF works if you set its import to *Retarget → BoneMap = SkeletonProfileHumanoid*, as the existing ones are.
 
+## Gore
+
+**Options → Game → Gore**: Off, Blood, or Full (the default). It only changes what *you* see, so friends can each pick their own; it's in the pause menu's Options too. Everything is low-poly with hard pixel edges, to match the PSX look (`scripts/gore.gd`).
+
+- **Blood (both levels):** every hit sprays square droplets out of the far side of the wound, with a little back toward the shooter. Splats land on the wall or floor behind and drip below, and every kill leaves a pool under the body. The map keeps the last 90 splats and is cleaned when a new match starts.
+- **Head pops (Full):** a headshot doing 90+ damage (AWP, railgun, golden gun...) removes the head. The neck fountains, and a bit of skull goes flying.
+- **Gibs (Full):** explosions (rockets, grenades, the BFG, barrels...), being telefragged or cut in half by a portal, and any single hit of 150+ damage (super shotgun point blank, Elder Wand...) burst the body into ten meat-and-bone chunks. A rocket or Noisy Cricket shot that kills with a **direct hit** counts as the blast too (`server_blast_hit`; the list is `EXPLOSIVE` in `projectiles.gd`). The chunks bounce off the map, a few trailing blood, splat where they land, then shrink away after about 9 s. At most 40 are around at once; the oldest go first.
+- **No hitching:** the splat textures, materials and a pool of spray emitters are made when the match loads, and each gore material is drawn once, tiny, in front of the camera on the first frames so its shader compiles then and not mid-fight. All the pellets of a shotgun blast that hit one body make one spray, sized by their total. `tests/gorebench.tscn` fires real rockets at bots and prints frame times.
+- Falls don't bleed. The server decides what happened (`_gore_kind` in `world.gd`) and every player draws it at their own setting.
+
 ## Maps
 
 Built-in maps get the game's lighting (`scripts/lighting.gd`):
-- **Lamps:** any texture that's mostly near-white is treated as a lamp, like Half-Life's ~LIGHT strips. It glows, and each cluster gets a real light (up to 28 per map).
+- **Sun shadows:** thin lines of sunlight used to leak in where walls meet floors (a shadow texel straddling the join reads as lit). The sun now uses an 8192 shadow map, four cascades and small shadow offsets, with shadows drawn out to 70 m, which cuts those slivers about 13x (`_sun` in `lighting.gd`).
+- **Lamps:** a mostly near-white texture is a lamp, like Half-Life's ~LIGHT strips, if it's named like one ("light", "lamp") or is a small fixture that never faces up. Being bright isn't enough: Dust2's sand and Beaver Creek's bridge and water are bright too and used to glow as white planes. A lamp glows, and each cluster gets a real light (up to 28 per map).
 - **Ambient floor:** dark-sky maps get a minimum ambient brightness, so Snark Pit's indoor bits are no longer black.
 - **Two-sided walls:** walls draw both faces, so you can't see through them from behind.
 
@@ -202,13 +209,13 @@ The ladder follows Corridor Digital's *Ultimate Gun Game* and goes easiest first
 | 6 | **Zapper** | Duck Hunt | 3 shots, then reload. |
 | 7 | **DL-44 Blaster** | Star Wars | Fast red blaster bolts. |
 | 8 | **Ray Gun** | Call of Duty: Zombies | Green bolts that splash on impact. |
-| 9 | **Needler** | Halo | Homing needles; 7 in one target = supercombine. |
+| 9 | **Needler** | Halo | Fast homing needles (11 damage); 6 in one target = supercombine (150). |
 | 10 | **Lancer** | Gears of War | Full-auto rifle. **RMB revs the chainsaw bayonet.** |
 | 11 | **Proton Pack** | Ghostbusters | Short-range continuous stream; vents (reloads) when the pack overheats. |
 | 12 | **Flak Cannon** | Unreal Tournament | 9 shards that ricochet off walls. Two body shots. |
 | 13 | **AWP** | Counter-Strike | Bolt-action sniper. RMB scopes in; hip-fire is wild. |
 | 14 | **Golden Gun** | GoldenEye 007 | One bullet, one kill, then a reload. |
-| 15 | **Railgun** | Quake III Arena | One-shot hitscan slug, slow to cycle, perfect accuracy when zoomed. |
+| 15 | **Railgun** | Quake II | One-shot hitscan slug, slow to cycle, perfect accuracy when zoomed. |
 | 16 | **Super Shotgun** | Doom | Double barrel, 20 pellets, 2 shots per reload. One-shots within 7 m. |
 | 17 | **Noisy Cricket** | Men in Black | Tiny gun, huge blast, and it throws *you* backwards every shot. |
 | 18 | **Rocket Launcher** | Quake | Splash damage and knockback; rocket-jump off your own blasts. |
@@ -230,7 +237,7 @@ Explosions now push players (rockets, grenades, the BFG, the Noisy Cricket), so 
 
 ### Grenades and flashlight
 
-Grenades are no longer rungs on the ladder. Pick yours (Random, Frag or Plasma) on the **Grenade** row under PLAY. If the host turns **Grenade choice** off (Options → Match), everyone gets a random kind. Otherwise, with Random picked, every life you get a random kind, **Frag** (bounces, fuse starts on first impact) or **Plasma** (sticks to players and walls), and throw it with **G** whatever you're holding. You carry 2 and they come back every 4 seconds. The HUD shows the kind and count above the ammo. Bots throw them too, more often as the threat rises. A grenade kill counts as a kill. Their stats are still in `weapons/data/frag_grenade.tres` / `plasma_grenade.tres` (built from the same specs, just kept out of `order`).
+Grenades are no longer rungs on the ladder. Pick yours (Random, Frag or Plasma) on the pre-game screen. If the host turns **Grenade choice** off (Options → Match), everyone gets a random kind. Otherwise, with Random picked, every life you get a random kind, **Frag** (bounces, fuse starts on first impact) or **Plasma** (sticks to players and walls), and throw it with **G** whatever you're holding. You carry 2 and they come back every 4 seconds. The HUD shows the kind and count above the ammo. Bots throw them too, more often as the threat rises. A grenade kill counts as a kill. Their stats are still in `weapons/data/frag_grenade.tres` / `plasma_grenade.tres` (built from the same specs, just kept out of `order`).
 
 Everyone has a **flashlight** on the head (**F**). Other players see your beam; only your own casts shadows, to keep it cheap. Some bots spawn with theirs on.
 
@@ -252,7 +259,7 @@ The models in `myassets/weapons/new` replace the procedural placeholders. `tools
 
 The bakes are cached. Delete a `.res` (or call `WeaponSources.mesh(id, true)`) to redo one after changing its entry. Grip points and left-hand and muzzle positions are in `_fiction_items()` in `tools/build_assets.gd`. `tests/srcview.tscn -- --items --ids=awp,bfg` renders side, top and back views with the grip (yellow), left hand (green) and muzzle (cyan) marked.
 
-The DL-44 uses `blaster_pistol_w.obj` (the world model, with its `inworld` texture). The Railgun is the 580k-triangle `rail gun.fbx`, cut to about 3,000 triangles. Its only texture is an ambient-occlusion map, so that's used tinted gunmetal.
+The DL-44 uses `blaster_pistol_w.obj` (the world model, with its `inworld` texture). Each Railgun shot leaves a Quake-style trail, a glowing green beam with a white core that hangs for about 0.8 s, and gets a bigger muzzle flash (`rail_trail`, `fx_rail`). The Railgun is the PlayStation Quake II model (`RailGun.obj`, 126 triangles, its own six textures), turned 180° so the barrel faces forward and centred in first person like the other Quake guns.
 
 The Lightsaber uses the Phantom Menace hilt with the game's glowing blade. The Bow carries the Minecraft arrow. The Proton Pack uses only the wand, cut out of the full pack. The Fire Flower `.dae` would not import in Godot because of how Brawlbox writes it, so it was converted to `I_fireflower.obj`.
 

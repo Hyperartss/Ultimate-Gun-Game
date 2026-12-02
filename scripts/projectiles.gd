@@ -15,6 +15,8 @@ const SUPERCOMBINE_WINDOW := 2.5
 ## Generic shots. speed: x projectile_speed | grav: x GRAVITY | life: seconds | radius: hit radius
 ## (0 = ray only) | mult: x weapon damage | pierce: keeps going through players | bounce: floor
 ## bounces before it dies | col: glow colour | size: visual size
+## Projectiles that explode: a direct-hit kill gibs like a blast kill (the Ray Gun's little splash isn't one).
+const EXPLOSIVE := ["rocket", "cricket"]
 const KINDS := {
 	"buster": {"speed": 1.0, "grav": 0.0, "life": 1.1, "radius": 0.0, "mult": 1.0, "col": Color(1.0, 0.95, 0.35), "size": 0.09},
 	"charged": {"speed": 1.15, "grav": 0.0, "life": 1.4, "radius": 0.35, "mult": 1.0, "pierce": true, "col": Color(0.4, 0.9, 1.0), "size": 0.3},
@@ -302,6 +304,7 @@ func _step_generic(p: Proj, delta: float) -> bool:
 		p.vel.y = 5.5
 		return false
 	world.server_fx_impact(hp, k.get("col", Color.WHITE))
+	_impact_sound(p, hp)
 	if k.get("splash", false):
 		world.server_explosion(hp + n * 0.2, p.weapon.splash_damage, p.weapon.splash_radius, p.owner, p.weapon.display_name, true, k.get("col", Color.WHITE))
 	if p.kind == "bfg":
@@ -312,6 +315,11 @@ func _step_generic(p: Proj, delta: float) -> bool:
 ## Flak: the shards of one shot count as one hit on a body (max one body shot's worth), so a
 ## point-blank blast takes two, like the pump. Headshot shards aren't capped.
 var _volleys := {}   # "owner>target" -> [time, damage so far]
+## Arrows thunk, wand bolts crackle where they land (weapons with an "impact" sound).
+func _impact_sound(p: Proj, at: Vector3) -> void:
+	if p.weapon and p.weapon.snd("impact"):
+		world.weapon_sound(at, p.weapon.display_name, "impact", -2.0)
+
 func _volley_cap(p: Proj, e: Node, dmg: float) -> float:
 	if p.weapon.body_one_shot:
 		return dmg
@@ -329,6 +337,7 @@ func _volley_cap(p: Proj, e: Node, dmg: float) -> float:
 func _hit_entity(p: Proj, e: Node, dmg: float, at: Vector3, headshot: bool = false) -> bool:
 	var k: Dictionary = KINDS.get(p.kind, {})
 	world.server_fx_impact(at, k.get("col", Color.WHITE))
+	_impact_sound(p, at)
 	if p.kind == "bfg":
 		p.pos = at
 		_bfg_burst(p)
@@ -337,7 +346,10 @@ func _hit_entity(p: Proj, e: Node, dmg: float, at: Vector3, headshot: bool = fal
 		dmg = _volley_cap(p, e, dmg)
 		if dmg <= 0.0:
 			return true
-	world.server_damage(String(e.name), dmg, p.owner, false, headshot, p.weapon.display_name)
+	if p.kind in EXPLOSIVE:
+		world.server_blast_hit(String(e.name), dmg, p.owner, at, p.weapon.display_name)
+	else:
+		world.server_damage(String(e.name), dmg, p.owner, false, headshot, p.weapon.display_name)
 	if k.get("splash", false):
 		world.server_explosion(at, p.weapon.splash_damage, p.weapon.splash_radius, p.owner, p.weapon.display_name, true, k.get("col", Color.WHITE))
 	if k.get("pierce", false):
@@ -434,6 +446,7 @@ func _step_needle(p: Proj, delta: float) -> bool:
 		if rec[0] >= p.weapon.supercombine_count:
 			_needle_hits.erase(tn)
 			world.server_explosion(c.global_position + Vector3(0, 1.0, 0), p.weapon.supercombine_damage, 2.2, p.owner, "Needler (Supercombine)", false)
+			world.weapon_sound(c.global_position + Vector3(0, 1.0, 0), p.weapon.display_name, "explode", 2.0)
 		else:
 			world.server_damage(tn, p.weapon.damage, p.owner, false, false, p.weapon.display_name)
 	elif world.props and world.props.index_of(c) >= 0:

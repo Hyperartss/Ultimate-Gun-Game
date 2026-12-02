@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bmhg50o7sqblh"
+path="res://.godot/imported/BFG explode.wav-94932d8fdee015c2545c20969e0eea79.sample"
+
+[deps]
+
+source_file="res://myassets/sounds/BFG explode.wav"
+dest_files=["res://.godot/imported/BFG explode.wav-94932d8fdee015c2545c20969e0eea79.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

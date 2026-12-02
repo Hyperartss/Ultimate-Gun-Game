@@ -1,15 +1,18 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_qo62r"]
-[ext_resource type="PackedScene" path="res://weapons/models/crowbar_view.tscn" id="2_8yjjj"]
-[ext_resource type="PackedScene" path="res://weapons/models/crowbar_world.tscn" id="3_5uhyw"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_ge4nk"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/crowbar_miss.wav" id="2_bwkke"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/crowbar_hitperson.wav" id="3_iu8g3"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/browbar_hitobject.wav" id="4_04n8y"]
+[ext_resource type="PackedScene" path="res://weapons/models/crowbar_view.tscn" id="5_5tjjp"]
+[ext_resource type="PackedScene" path="res://weapons/models/crowbar_world.tscn" id="6_n64sr"]
 
 [resource]
-script = ExtResource("1_qo62r")
+script = ExtResource("1_ge4nk")
 display_name = "Crowbar"
 behavior = "melee"
-view_model = ExtResource("2_8yjjj")
-world_model = ExtResource("3_5uhyw")
+view_model = ExtResource("5_5tjjp")
+world_model = ExtResource("6_n64sr")
 hold_pose = "melee"
 hold_style = "melee"
 source_game = "Half-Life"
@@ -21,5 +24,15 @@ can_aim = false
 melee_range = 2.6
 lunge_range = 4.2
 fallback_sound = "swing"
+sounds = {
+"hit": ExtResource("3_iu8g3"),
+"hit_object": ExtResource("4_04n8y"),
+"miss": ExtResource("2_bwkke")
+}
+sound_db = {
+"hit": -7.6,
+"hit_object": -6.1,
+"miss": 6.8
+}
 show_tracer = false
 bot_range = 2.0

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="AudioStream" path="res://audio/game/shot_22.ogg" id="1_mgvc7"]
-[ext_resource type="AudioStream" path="res://audio/game/reload_break.ogg" id="2_kvp6i"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/goldengunshoot.wav" id="1_mgvc7"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/goldengunreload.wav" id="2_kvp6i"]
 [ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_eh4qb"]
 [ext_resource type="PackedScene" path="res://weapons/models/golden_gun_view.tscn" id="4_fjmnd"]
 [ext_resource type="PackedScene" path="res://weapons/models/golden_gun_world.tscn" id="5_py3bs"]
@@ -22,6 +22,9 @@ recoil = 2.5
 zoom_fov = 50.0
 fire_sound = ExtResource("1_mgvc7")
 reload_sound = ExtResource("2_kvp6i")
-sound_pitch = 0.9
+sound_db = {
+"fire": 2.2,
+"reload": 7.9
+}
 tracer_color = Color(1, 0.85, 0.3, 1)
 bot_range = 20.0

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="AudioStream" path="res://audio/game/scifi_shot1.ogg" id="1_up6kw"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/dl44shoot.WAV" id="1_up6kw"]
 [ext_resource type="AudioStream" path="res://audio/game/charging_handle.ogg" id="2_cmwp1"]
 [ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_ps7nn"]
 [ext_resource type="PackedScene" path="res://weapons/models/dl44_view.tscn" id="4_58jv8"]
@@ -24,6 +24,8 @@ projectile_kind = "bolt"
 fire_sound = ExtResource("1_up6kw")
 reload_sound = ExtResource("2_cmwp1")
 fallback_sound = "laser"
-sound_pitch = 1.1
+sound_db = {
+"fire": 3.2
+}
 show_tracer = false
 bot_range = 20.0

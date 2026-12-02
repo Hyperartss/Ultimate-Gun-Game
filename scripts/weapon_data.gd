@@ -111,10 +111,37 @@ extends Resource
 @export var reload_sound: AudioStream
 @export_enum("shot", "heavy", "laser", "rail", "boom", "swing", "saw", "buster", "charge", "fireball", "bow", "portal", "bfg", "saber") var fallback_sound: String = "shot"
 @export var sound_pitch := 1.0
+## Every other moment that has its own sound (filled from SOUNDS in tools/build_assets.gd):
+##   melee: miss (the swing), hit (someone), hit_object (a prop or wall)
+##   held:  loop (hum while it's out), draw (when you get it)
+##   projectiles: impact (it lands), explode (its blast)
+##   charge (Mega Buster): charge_low / charge_high (looped while charging), charge_full, fire_big
+##   bolt (after each shot) | reload_open / reload_load / reload_close (break-action reload)
+##   portal gun: fire_blue / fire_orange, open_blue / open_orange, close, portal_loop
+##   gravity gun: grab, hold_loop, drop, launch, dry (nothing to grab or punt)
+##   saw (Lancer) | block (lightsaber deflect)
+##   fire_loop: a held beam (Proton Pack): starts at 0, loops beam_from..beam_to while the trigger
+##   is down, jumps to beam_end (the power-down) when it's let go
+@export var sounds := {}
+## Volume fix per moment in dB ("fire", "reload" and the keys above), so files recorded loud or
+## quiet all sit at about the same level (SOUND_DB in tools/build_assets.gd).
+@export var sound_db := {}
+
+## The volume fix for `event`.
+func db(event: String) -> float:
+	return float(sound_db.get(event, 0.0))
+
+## The sound for `event`, or null.
+func snd(event: String) -> AudioStream:
+	var s: Variant = sounds.get(event)
+	return s if s is AudioStream else null
 
 @export_group("FX")
 @export var tracer_color := Color(1.0, 0.85, 0.5)
 @export var show_tracer := true
+## Railgun: each shot leaves a thick glowing trail that hangs and fades (instead of a quick tracer),
+## with a bigger, longer muzzle flash.
+@export var rail_trail := false
 @export var thick_tracer := false
 
 @export_group("AI")

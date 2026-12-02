@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_a0rlb"]
-[ext_resource type="PackedScene" path="res://weapons/models/bow_view.tscn" id="2_1i8ql"]
-[ext_resource type="PackedScene" path="res://weapons/models/bow_world.tscn" id="3_lb35b"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/bowshoot.ogg" id="1_lb35b"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_6ov4l"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/bowhit.ogg" id="3_mvr0w"]
+[ext_resource type="PackedScene" path="res://weapons/models/bow_view.tscn" id="4_7toxw"]
+[ext_resource type="PackedScene" path="res://weapons/models/bow_world.tscn" id="5_6bii3"]
 
 [resource]
-script = ExtResource("1_a0rlb")
+script = ExtResource("2_6ov4l")
 display_name = "Bow"
 behavior = "charge"
-view_model = ExtResource("2_1i8ql")
-world_model = ExtResource("3_lb35b")
+view_model = ExtResource("4_7toxw")
+world_model = ExtResource("5_6bii3")
 hold_style = "pistol"
 source_game = "Minecraft"
 damage = 95.0
@@ -20,6 +22,14 @@ can_aim = false
 projectile_speed = 48.0
 projectile_kind = "arrow"
 min_charge = 0.05
+fire_sound = ExtResource("1_lb35b")
 fallback_sound = "bow"
+sounds = {
+"impact": ExtResource("3_mvr0w")
+}
+sound_db = {
+"fire": 3.1,
+"impact": 3.0
+}
 show_tracer = false
 bot_range = 22.0

@@ -50,6 +50,18 @@ static func play_stream(parent: Node, stream: AudioStream, pos: Vector3, pitch: 
 		a3.global_position = pos
 		a3.play()
 
+## A sound that repeats until the node goes (hums, the gravity gun's hold, portals).
+static func loop_player(parent: Node, volume_db: float, unit := 4.0, max_dist := 40.0) -> AudioStreamPlayer3D:
+	var a := AudioStreamPlayer3D.new()
+	a.volume_db = volume_db
+	a.unit_size = unit
+	a.max_distance = max_dist
+	a.finished.connect(func() -> void:
+		if a.stream:
+			a.play())
+	parent.add_child(a)
+	return a
+
 ## A recorded sound by file name (no fallback); null when missing.
 static func file(kind: String) -> AudioStream:
 	var path := AUDIO_DIR + kind + ".ogg"

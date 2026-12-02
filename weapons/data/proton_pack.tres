@@ -1,14 +1,16 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_cp3h8"]
-[ext_resource type="PackedScene" path="res://weapons/models/proton_pack_view.tscn" id="2_eoaat"]
-[ext_resource type="PackedScene" path="res://weapons/models/proton_pack_world.tscn" id="3_w0xrc"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/proton-pack-reload.mp3" id="1_w0xrc"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_21cou"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/proton-pack-shoot with ending.mp3" id="3_2rbmw"]
+[ext_resource type="PackedScene" path="res://weapons/models/proton_pack_view.tscn" id="4_vwleq"]
+[ext_resource type="PackedScene" path="res://weapons/models/proton_pack_world.tscn" id="5_58crt"]
 
 [resource]
-script = ExtResource("1_cp3h8")
+script = ExtResource("2_21cou")
 display_name = "Proton Pack"
-view_model = ExtResource("2_eoaat")
-world_model = ExtResource("3_w0xrc")
+view_model = ExtResource("4_vwleq")
+world_model = ExtResource("5_58crt")
 hold_style = "heavy"
 source_game = "Ghostbusters"
 damage = 7.0
@@ -20,7 +22,18 @@ reload_time = 3.0
 max_range = 22.0
 recoil = 0.1
 can_aim = false
+reload_sound = ExtResource("1_w0xrc")
 fallback_sound = "laser"
 sound_pitch = 0.5
+sounds = {
+"beam_end": 10.3,
+"beam_from": 1.3,
+"beam_to": 9.0,
+"fire_loop": ExtResource("3_2rbmw")
+}
+sound_db = {
+"fire_loop": 3.7,
+"reload": -5.5
+}
 tracer_color = Color(1, 0.55, 0.15, 1)
 bot_range = 16.0

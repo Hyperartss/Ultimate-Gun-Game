@@ -335,70 +335,200 @@ func _panel_style() -> StyleBoxFlat:
 
 # ---------------------------------------------------------------- bot quirk vote + chat
 
-var vote_box: PanelContainer
-var vote_rows: Array = []
-var vote_title: Label
-var vote_labels: Array = []
-var vote_counts: Array = []
-var vote_left := 0.0
-var vote_mine := -1
 var chat_box: VBoxContainer
 
-func show_vote(labels: Array) -> void:
-	if vote_box:
-		vote_box.queue_free()
-	vote_labels = labels
-	vote_counts = []
-	vote_mine = -1
-	vote_box = UiTheme.window()
-	_place(vote_box, Control.PRESET_CENTER_LEFT, Vector2(28, -150), Vector2(330, 0))
-	root.add_child(vote_box)
+# ---------------------------------------------------------------- pre-game screen
+
+var pregame: Control
+var pg_timer: Label
+var pg_quirk_rows := {}     # quirk id -> [CheckBox, count Label]
+var pg_rule_boxes := {}     # rule key -> CheckBox
+var pg_nade: OptionButton
+var pg_ready_btn: Button
+var pg_ready_lbl: Label
+var pg_host := false
+var _pg_quiet := false
+
+const RULE_LABELS := {
+	"grenade_choice": ["Grenade choice", "Players pick their grenade (off: random for everyone)"],
+	"allow_small": ["Allow small models", "Off: small skins are swapped for others this round"],
+	"allow_big": ["Allow big models", "Off: big skins are swapped for others this round"],
+	"cheater_on": ["Cheater bot", "An extra bot on the old snap-aim AI"],
+	"overkill": ["Overkill", "Kill a bot 3 times in a row and it hunts you"]}
+
+func is_pregame() -> bool:
+	return pregame != null
+
+func show_pregame(st: Dictionary, host: bool) -> void:
+	hide_pregame()
+	pg_host = host
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pregame = Control.new()
+	pregame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(pregame)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pregame.add_child(dim)
+	var win := UiTheme.window()
+	win.set_anchors_preset(Control.PRESET_CENTER)
+	win.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	win.grow_vertical = Control.GROW_DIRECTION_BOTH
+	win.custom_minimum_size = Vector2(980, 0)
+	pregame.add_child(win)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 4)
-	vote_box.add_child(vb)
-	vote_title = UiTheme.label("VOTE: HOW DO THE BOTS PLAY?", UiTheme.S, UiTheme.ORANGE, false)
-	vb.add_child(vote_title)
-	vote_rows.clear()
-	for i in labels.size():
-		var l := UiTheme.label("", UiTheme.S, UiTheme.TXT, false)
-		vb.add_child(l)
-		vote_rows.append(l)
-	vb.add_child(UiTheme.label("Press 1-%d to vote" % labels.size(), UiTheme.S, UiTheme.TXT_DIM, false))
-	UiTheme.apply(vote_box)
-	_refresh_vote()
+	vb.add_theme_constant_override("separation", 10)
+	win.add_child(vb)
+	var top := HBoxContainer.new()
+	var title := UiTheme.label("PRE-GAME", UiTheme.M, UiTheme.ORANGE, false)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	pg_timer = UiTheme.label("", UiTheme.M, UiTheme.TXT, false)
+	top.add_child(pg_timer)
+	vb.add_child(top)
+	vb.add_child(HSeparator.new())
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 30)
+	vb.add_child(cols)
 
-func hide_vote() -> void:
-	if vote_box:
-		vote_box.queue_free()
-	vote_box = null
+	# left: the quirk vote
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(UiTheme.label("BOT QUIRKS", UiTheme.S, UiTheme.ORANGE, false))
+	left.add_child(UiTheme.label("Tick any: on if half the players tick it.", UiTheme.S, UiTheme.TXT_DIM, false))
+	left.add_child(UiTheme.label("None ticked: normal bots.", UiTheme.S, UiTheme.TXT_DIM, false))
+	pg_quirk_rows.clear()
+	for q in world.QUIRKS:
+		var row := HBoxContainer.new()
+		var cb := CheckBox.new()
+		cb.text = world.QUIRKS[q]
+		cb.tooltip_text = world.QUIRK_HELP.get(q, "")
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.toggled.connect(func(_v: bool) -> void: _pg_send_votes())
+		row.add_child(cb)
+		var n := UiTheme.label("", UiTheme.S, UiTheme.TXT_DIM, false)
+		n.custom_minimum_size.x = 70
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(n)
+		left.add_child(row)
+		pg_quirk_rows[q] = [cb, n]
+	cols.add_child(left)
 
-func _refresh_vote() -> void:
-	if vote_box == null:
+	# right: rules (the host sets them) and your grenade
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_child(UiTheme.label("MATCH RULES" + ("" if host else "  (set by the host)"), UiTheme.S, UiTheme.ORANGE, false))
+	pg_rule_boxes.clear()
+	for k in world.RULE_KEYS:
+		var cb := CheckBox.new()
+		cb.text = RULE_LABELS[k][0]
+		cb.tooltip_text = RULE_LABELS[k][1]
+		cb.disabled = not host
+		var key: String = k
+		cb.toggled.connect(func(v: bool) -> void:
+			if not _pg_quiet:
+				world.pg_rule(key, v))
+		right.add_child(cb)
+		pg_rule_boxes[k] = cb
+	right.add_child(HSeparator.new())
+	var nrow := HBoxContainer.new()
+	var nl := UiTheme.label("Your grenade", UiTheme.S, UiTheme.TXT, false)
+	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nrow.add_child(nl)
+	pg_nade = OptionButton.new()
+	for t in ["Random", "Frag", "Plasma"]:
+		pg_nade.add_item(t)
+	pg_nade.selected = maxi(0, ["random", "frag", "plasma"].find(Game.grenade))
+	pg_nade.item_selected.connect(func(i: int) -> void:
+		Game.grenade = ["random", "frag", "plasma"][i]
+		Game.save_settings())
+	nrow.add_child(pg_nade)
+	right.add_child(nrow)
+	cols.add_child(right)
+
+	vb.add_child(HSeparator.new())
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 16)
+	pg_ready_lbl = UiTheme.label("", UiTheme.S, UiTheme.TXT_DIM, false)
+	pg_ready_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pg_ready_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bottom.add_child(pg_ready_lbl)
+	pg_ready_btn = Button.new()
+	pg_ready_btn.text = "READY"
+	pg_ready_btn.toggle_mode = true
+	pg_ready_btn.custom_minimum_size = Vector2(160, 40)
+	pg_ready_btn.toggled.connect(func(v: bool) -> void:
+		pg_ready_btn.text = "READY!" if v else "READY"
+		world.pg_set_ready(v))
+	bottom.add_child(pg_ready_btn)
+	if host:
+		var go := Button.new()
+		go.text = "START NOW"
+		go.custom_minimum_size = Vector2(180, 40)
+		go.pressed.connect(func() -> void: world.pg_start())
+		bottom.add_child(go)
+	vb.add_child(bottom)
+	UiTheme.apply(pregame)
+	update_pregame(st)
+
+func _pg_send_votes() -> void:
+	if _pg_quiet:
 		return
-	vote_title.text = "VOTE: HOW DO THE BOTS PLAY?  %ds" % ceili(maxf(vote_left, 0.0))
-	for i in vote_rows.size():
-		var n: int = vote_counts[i] if i < vote_counts.size() else 0
-		var l: Label = vote_rows[i]
-		l.text = "%s %d  %s  %s" % [">" if i == vote_mine else " ", i + 1, vote_labels[i], "|".repeat(n)]
-		l.add_theme_color_override("font_color", UiTheme.ORANGE if i == vote_mine else UiTheme.TXT)
+	var ids: Array = []
+	for q in pg_quirk_rows:
+		if (pg_quirk_rows[q][0] as CheckBox).button_pressed:
+			ids.append(q)
+	world.pg_vote(ids)
 
-func _unhandled_key_input(e: InputEvent) -> void:
-	if vote_box == null or not (e is InputEventKey) or not e.pressed or e.echo:
+func update_pregame(st: Dictionary) -> void:
+	if pregame == null:
 		return
-	var k := (e as InputEventKey).keycode
-	if k >= KEY_1 and k <= KEY_9:
-		var i := int(k - KEY_1)
-		if i < vote_labels.size():
-			world.cast_vote(i)
-			get_viewport().set_input_as_handled()
+	_pg_quiet = true
+	var players: int = st.get("players", 1)
+	for q in pg_quirk_rows:
+		var n: int = st["counts"].get(q, 0)
+		var on := n > 0 and n * 2 >= players
+		var l: Label = pg_quirk_rows[q][1]
+		l.text = "%d/%d" % [n, players]
+		l.add_theme_color_override("font_color", UiTheme.ORANGE if on else UiTheme.TXT_DIM)
+	for k in pg_rule_boxes:
+		(pg_rule_boxes[k] as CheckBox).set_pressed_no_signal(bool(st["rules"].get(k, false)))
+	(pg_rule_boxes["cheater_on"] as CheckBox).text = "Cheater bot (%s)" % st.get("cheater", "Havoc")
+	pg_nade.disabled = not bool(st["rules"].get("grenade_choice", true))
+	pg_ready_lbl.text = "%d / %d ready" % [st.get("ready", 0), players]
+	_pg_quiet = false
+	pregame_tick(float(st.get("left", 0.0)))
 
-## Chat lines, bottom left above health: "name: text", fading after a while.
-func add_chat(who: String, text: String, col: Color) -> void:
+func pregame_tick(left: float) -> void:
+	if pg_timer:
+		pg_timer.text = "STARTS IN %d" % ceili(maxf(left, 0.0))
+
+func hide_pregame() -> void:
+	if pregame:
+		pregame.queue_free()
+	pregame = null
+	pg_timer = null
+	if not is_paused():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+## Chat the way Half-Life / CS 1.6 did it: left side, about two thirds down the screen (above
+## every HUD style, not on top of the vitals), no box, "Name : text" with the name in the
+## player's colour and the text in a light tan, *DEAD* in front if they're dead. Five lines at
+## most; each fades out after 10 seconds.
+const CHAT_TEXT := Color(1.0, 0.9, 0.7)
+func add_chat(who: String, text: String, col: Color, dead := false) -> void:
 	if chat_box == null:
 		chat_box = VBoxContainer.new()
 		chat_box.alignment = BoxContainer.ALIGNMENT_END
 		chat_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_place(chat_box, Control.PRESET_BOTTOM_LEFT, Vector2(32, -330), Vector2(620, 220))
+		chat_box.add_theme_constant_override("separation", 2)
+		chat_box.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		chat_box.anchor_top = 0.5
+		chat_box.anchor_bottom = 0.72
+		chat_box.offset_left = 24
+		chat_box.offset_right = 760
+		chat_box.offset_top = 0
+		chat_box.offset_bottom = 0
 		root.add_child(chat_box)
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
@@ -411,9 +541,10 @@ func add_chat(who: String, text: String, col: Color) -> void:
 	r.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	r.add_theme_constant_override("shadow_offset_x", 2)
 	r.add_theme_constant_override("shadow_offset_y", 2)
-	r.text = "[color=#%s]%s:[/color] %s" % [col.to_html(false), who.replace("[", "("), text.replace("[", "(")]
+	r.text = "%s[color=#%s]%s[/color] : [color=#%s]%s[/color]" % ["[color=#c8c8c8]*DEAD* [/color]" if dead else "",
+		col.to_html(false), who.replace("[", "("), CHAT_TEXT.to_html(false), text.replace("[", "(")]
 	chat_box.add_child(r)
-	while chat_box.get_child_count() > 6:
+	while chat_box.get_child_count() > 5:
 		var old := chat_box.get_child(0)
 		chat_box.remove_child(old)
 		old.queue_free()
@@ -495,7 +626,7 @@ func toggle_pause() -> void:
 		pause_first.grab_focus.call_deferred()
 		if world and "map_path_loaded" in world:
 			pause_sub.text = String(world.map_path_loaded).get_file().get_basename().replace("_", " ").to_upper()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused or pregame != null else Input.MOUSE_MODE_CAPTURED
 
 func center_message(text: String, time: float) -> void:
 	center_label.text = text
@@ -553,7 +684,6 @@ func add_kill(killer: String, victim: String, wname: String, headshot: bool, hum
 	add_feed(text, col)
 
 func _process(delta: float) -> void:
-	_refresh_vote()
 	center_t -= delta
 	center_label.visible = center_t > 0.0
 	banner_t -= delta
@@ -692,7 +822,10 @@ func _refresh_board() -> void:
 	list.sort_custom(func(a, b) -> bool: return a.level > b.level or (a.level == b.level and a.kills > b.kills))
 	for e in list:
 		var col := Color(1, 0.9, 0.5) if e == world.local_player else Color(0.9, 0.9, 0.95)
-		_cell(e.display_name + (" <%s>" % e.title if e.title != "" else "") + ("  [BOT]" if e.is_bot else ""), col)
+		var tag := ""
+		if e.is_bot:
+			tag = "  [CHEATER]" if e.bot_classic else ("  [%s]" % String(world.QUIRKS.get(e.bot_quirk, "BOT")).to_upper())
+		_cell(e.display_name + (" <%s>" % e.title if e.title != "" else "") + tag, col)
 		_cell(str(e.level + 1), col)
 		_cell(str(e.kills), col)
 		_cell(str(e.deaths), col)

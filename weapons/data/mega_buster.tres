@@ -1,15 +1,20 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_27gp5"]
-[ext_resource type="PackedScene" path="res://weapons/models/mega_buster_view.tscn" id="2_j7f6q"]
-[ext_resource type="PackedScene" path="res://weapons/models/mega_buster_world.tscn" id="3_gkic1"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/MegaBuster_shoot.wav" id="1_jt54d"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_foq8h"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/megabuster_shootlarge.wav" id="3_tw4xl"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/megabuster_chargelow.wav" id="4_o3y6c"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/megabuster_chargehigh.wav" id="5_ko47h"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/megabuster_fullcharge.wav" id="6_do8cq"]
+[ext_resource type="PackedScene" path="res://weapons/models/mega_buster_view.tscn" id="7_jh6cd"]
+[ext_resource type="PackedScene" path="res://weapons/models/mega_buster_world.tscn" id="8_nxgry"]
 
 [resource]
-script = ExtResource("1_27gp5")
+script = ExtResource("2_foq8h")
 display_name = "Mega Buster"
 behavior = "charge"
-view_model = ExtResource("2_j7f6q")
-world_model = ExtResource("3_gkic1")
+view_model = ExtResource("7_jh6cd")
+world_model = ExtResource("8_nxgry")
 hold_style = "pistol"
 source_game = "Mega Man"
 damage = 20.0
@@ -21,7 +26,21 @@ projectile_speed = 34.0
 projectile_kind = "buster"
 charge_time = 1.2
 charged_mult = 5.0
+fire_sound = ExtResource("1_jt54d")
 fallback_sound = "buster"
+sounds = {
+"charge_full": ExtResource("6_do8cq"),
+"charge_high": ExtResource("5_ko47h"),
+"charge_low": ExtResource("4_o3y6c"),
+"fire_big": ExtResource("3_tw4xl")
+}
+sound_db = {
+"charge_full": 4.7,
+"charge_high": 7.1,
+"charge_low": 9.6,
+"fire": 11.9,
+"fire_big": 9.1
+}
 tracer_color = Color(1, 0.95, 0.4, 1)
 show_tracer = false
 bot_range = 16.0

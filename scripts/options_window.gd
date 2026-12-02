@@ -106,6 +106,16 @@ func _game_tab() -> Control:
 	p.add_child(_row("Field of view", _slider(60, 110, 1, Game.fov, func(x: float) -> void:
 		Game.fov = x
 		Game.save_settings())))
+	_section(p, "Gore")
+	var gore := OptionButton.new()
+	for g in ["Off", "Blood", "Full (head pops and gibs)"]:
+		gore.add_item(g)
+	gore.selected = clampi(Game.gore, 0, 2)
+	gore.tooltip_text = "Only changes what you see; other players pick their own"
+	gore.item_selected.connect(func(i: int) -> void:
+		Game.gore = i
+		Game.save_settings())
+	p.add_child(_row("Gore", gore))
 	if in_match:
 		p.add_child(UiTheme.label("Bot and network settings are in Options on the main menu.", UiTheme.S, UiTheme.TXT_DIM, false))
 		return p
@@ -158,7 +168,7 @@ func _edit(text: String, max_len: int, cb: Callable) -> LineEdit:
 func _match_tab() -> Control:
 	var p := _page("Match")
 	_section(p, "Bots")
-	p.add_child(_row("Quirk vote", _check("Vote on how the bots play when a match starts", Game.quirk_vote,
+	p.add_child(_row("Pre-game screen", _check("Before each round: vote bot quirks and set the rules (these are the defaults)", Game.quirk_vote,
 		func(v: bool) -> void: Game.quirk_vote = v)))
 	var cheat := _check("Add a cheater bot (the old snap-aim AI)", Game.cheater_on, func(v: bool) -> void: Game.cheater_on = v)
 	p.add_child(_row("Cheater", cheat))

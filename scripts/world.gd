@@ -56,8 +56,13 @@ const RAMP_SECONDS := 360.0
 func clock() -> float:
 	return _clock
 
+var gore: Gore
+
 func _ready() -> void:
 	spec_cam.current = true
+	gore = Gore.new()
+	gore.name = "Gore"
+	add_child(gore)
 	hud.world = self
 	props.world = self
 	projectiles.world = self
@@ -499,7 +504,7 @@ func _physics_process(delta: float) -> void:
 			_print_test_summary()
 			get_tree().quit()
 	_process_medkits_visual(delta)
-	_tick_vote(delta)
+	_tick_pregame(delta)
 	if not multiplayer.is_server():
 		return
 	_server_chat(delta)
@@ -524,7 +529,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		hud.toggle_pause()
 		return
-	if event is InputEventMouseButton and event.pressed and not hud.is_paused() \
+	if event is InputEventMouseButton and event.pressed and not hud.is_paused() and pg_left <= 0.0 \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -532,31 +537,69 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _server_start() -> void:
 	var p1 := {"name": "P1", "peer": 1, "bot": false, "dname": Game.player_name,
-		"char": Game.my_character(), "pos": pick_spawn(null), "title": Game.player_title, "plate": Game.plate_color}
-	var nbots := Game.bot_count
+		"char": Game.my_character(), "title": Game.player_title, "plate": Game.plate_color}
 	if Game.test_start_level >= 0:
 		p1["level"] = Game.test_start_level
 	if Game.test_weapon_level >= 0:
 		p1["level"] = Game.test_weapon_level
+	if _use_pregame():
+		# nobody spawns until the pre-game screen closes: the round starts with its rules
+		_pending = [p1]
+		_open_pregame()
+		return
+	_spawn_human(p1)
+	_spawn_bots([])
+
+func _spawn_human(d: Dictionary) -> void:
+	d = d.duplicate()
+	d["char"] = Game.resolve_character(String(d.get("char", "random")))   # size bans apply here
+	d["pos"] = pick_spawn(null)
+	_server_spawn(d)
+
+func _names_taken() -> Array:
+	return get_entities().map(func(e): return String(e.display_name))
+
+## The bots for a round; `quirks` are spread across them. With none they all play normal.
+func _spawn_bots(quirks: Array) -> void:
+	var nbots := Game.bot_count
+	if Game.test_weapon_level >= 0:
 		nbots = mini(nbots, 3)
-	_server_spawn(p1)
 	Game.ensure_bot_roster(nbots)
+	var order: Array = range(nbots)
+	order.shuffle()
+	var qmap := {}
+	for j in order.size():
+		# voted quirks are spread across the bots; nothing voted: normal bots
+		qmap[order[j]] = quirks[j % quirks.size()] if not quirks.is_empty() else ""
 	for i in nbots:
 		var b: Dictionary = Game.bots[i]
 		var skill: int = b.get("skill", -1)
 		var dname := String(b.get("name", "Bot%d" % (i + 1)))
-		if Game.cheater_on and dname == Game.cheater_name:
-			dname = "Spike"   # the roster's own Havoc steps aside for the cheater
+		if dname.to_lower() == Game.cheater_name.to_lower() or dname.to_lower() == "havoc":
+			# the cheater's name belongs to the cheater: with him off, nobody called that plays
+			dname = "Spike" if not _names_taken().has("Spike") else "Bot%d" % (i + 1)
 		_server_spawn({"name": "B%d" % (i + 1), "peer": 1, "bot": true, "dname": dname,
 			"char": Game.resolve_character(String(b.get("character", "random"))),
 			"skill": Game.bot_skill if skill < 0 else skill, "pos": pick_spawn(null),
-			"level": maxi(0, Game.test_start_level)})
+			"level": maxi(0, Game.test_start_level), "quirk": qmap.get(i, "")})
 	# the cheater: one extra bot on the old snap-aim AI, always a pro, wearing a title
 	if Game.cheater_on and nbots > 0 and Game.test_weapon_level < 0:
 		_server_spawn({"name": "B%d" % (nbots + 1), "peer": 1, "bot": true, "dname": Game.cheater_name,
 			"char": Game.resolve_character("random"), "skill": 2, "pos": pick_spawn(null),
 			"level": maxi(0, Game.test_start_level), "classic": true, "title": Game.cheater_title, "plate": 4})
-	_start_quirk_vote()
+	for e in get_entities():
+		if e.is_bot and e.bot_quirk != "":
+			e.set_quirk(e.bot_quirk)
+	# chat tempers: about one bot in four rages, one in five is a good sport, the rest are neutral
+	var talkers := get_entities().filter(func(x): return x.is_bot and not x.bot_classic)
+	talkers.shuffle()
+	var n_rage := ceili(talkers.size() / 4.0)
+	var n_nice := floori(talkers.size() / 5.0)
+	for j in talkers.size():
+		var tb: Node = talkers[j]
+		tb.bot_temper = "rager" if j < n_rage else ("nice" if j < n_rage + n_nice else "neutral")
+		if tb.bot_quirk == "friendly":
+			tb.bot_temper = "nice"
 
 func _on_connected() -> void:
 	print("[net] connected as %d" % multiplayer.get_unique_id())
@@ -613,6 +656,12 @@ func _on_peer_disconnected(id: int) -> void:
 	joined_peers.erase(id)
 	if leaving or not multiplayer.is_server():
 		return
+	if pg_left > 0.0:
+		var en := "P%d" % id
+		_pending = _pending.filter(func(d): return d["name"] != en)
+		pg_votes.erase(en)
+		pg_ready.erase(en)
+		_pg_broadcast()
 	var e := get_entity("P%d" % id)
 	if e:
 		var held: int = props.holder_of(String(e.name))
@@ -639,12 +688,15 @@ func request_join(pname: String, character: String, ptitle: String = "", pplate:
 	pname = pname.strip_edges().substr(0, 16)
 	if pname == "":
 		pname = "Player%d" % (id % 1000)
-	_server_spawn({"name": "P%d" % id, "peer": id, "bot": false, "dname": pname,
-		"char": Game.resolve_character(character), "pos": pick_spawn(null),
-		"title": ptitle.strip_edges().substr(0, 20), "plate": clampi(pplate, 0, Game.PLATE_COLORS.size() - 1)})
-	cl_rules.rpc_id(id, {"grenade_choice": Game.grenade_choice})
-	if vote_left > 0.0:
-		cl_vote_open.rpc_id(id, vote_options, vote_left)
+	var pd := {"name": "P%d" % id, "peer": id, "bot": false, "dname": pname, "char": character,
+		"title": ptitle.strip_edges().substr(0, 20), "plate": clampi(pplate, 0, Game.PLATE_COLORS.size() - 1)}
+	if pg_left > 0.0:
+		_pending.append(pd)
+		cl_pregame_open.rpc_id(id, _pg_state())
+		_pg_broadcast()
+	else:
+		_spawn_human(pd)
+		cl_rules.rpc_id(id, {"grenade_choice": Game.grenade_choice})
 	_all(&"cl_feed", ["%s joined" % pname])
 	if Game.party_test != "":
 		print("[net] %s joined the match" % pname)
@@ -692,6 +744,7 @@ func cl_despawn(ename: String) -> void:
 	if e:
 		if e == local_player:
 			local_player = null
+			spec_cam.current = true
 		clear_portals(ename)
 		e.queue_free()
 
@@ -789,16 +842,32 @@ func _server_portal(aname: String, idx: int, pos: Vector3, normal: Vector3) -> v
 func cl_portal(aname: String, idx: int, pos: Vector3, normal: Vector3) -> void:
 	var pair: Array = portals.get(aname, [{}, {}])
 	var old: Dictionary = pair[idx]
+	var pg := Weapons.by_behavior("portal")
 	if old.has("node") and is_instance_valid(old["node"]):
-		old["node"].queue_free()
+		_portal_closed(old)
 	var node := _portal_visual(idx, normal)
 	fx_root.add_child(node)
+	if pg and pg.snd("portal_loop"):
+		var hum := Sfx.loop_player(node, -14.0 + pg.db("portal_loop"), 2.0, 18.0)
+		hum.stream = pg.snd("portal_loop")
+		hum.play(randf() * 2.0)
 	node.global_position = pos + normal * 0.03
 	var up := Vector3.UP if absf(normal.y) < 0.7 else Vector3.FORWARD
 	node.global_basis = Basis.looking_at(-normal, up)
 	pair[idx] = {"pos": pos, "normal": normal, "node": node}
 	portals[aname] = pair
-	Sfx.play(self, "portal", pos, 1.0 if idx == 0 else 0.8, false, -2.0)
+	var open: AudioStream = pg.snd("open_blue" if idx == 0 else "open_orange") if pg else null
+	if open:
+		Sfx.play_stream(self, open, pos, 1.0, false, -2.0 + pg.db("open_blue" if idx == 0 else "open_orange"))
+	else:
+		Sfx.play(self, "portal", pos, 1.0 if idx == 0 else 0.8, false, -2.0)
+
+## A portal goes away (replaced, or its owner died / left): it fizzles out.
+func _portal_closed(pt: Dictionary) -> void:
+	var pg := Weapons.by_behavior("portal")
+	if pg and pg.snd("close") and pt.has("pos"):
+		Sfx.play_stream(self, pg.snd("close"), pt["pos"], 1.0, false, -6.0 + pg.db("close"))
+	pt["node"].queue_free()
 
 func _portal_visual(idx: int, normal: Vector3) -> Node3D:
 	var col := Color(0.15, 0.55, 1.0) if idx == 0 else Color(1.0, 0.5, 0.05)
@@ -877,7 +946,10 @@ func clear_portals(aname: String = "") -> void:
 			continue
 		for pt in portals[k]:
 			if pt.has("node") and is_instance_valid(pt["node"]):
-				pt["node"].queue_free()
+				if aname != "":
+					_portal_closed(pt)
+				else:
+					pt["node"].queue_free()   # new round: no fizzle chorus
 		portals.erase(k)
 
 ## An entity went through `owner_name`'s portals; telefrags whoever stands at the exit.
@@ -1094,8 +1166,9 @@ func cl_knockback(tname: String, vel: Vector3) -> void:
 
 func server_explosion(pos: Vector3, dmg: float, radius: float, aname: String, label: String = "", fx: bool = true, color: Color = Color(1.0, 0.55, 0.15)) -> void:
 	if fx:
-		_all(&"cl_explosion", [pos, radius, color])
+		_all(&"cl_explosion", [pos, radius, color, label])
 	_in_explosion = true
+	_blast_at = pos
 	for e in get_entities():
 		if not e.alive:
 			continue
@@ -1124,6 +1197,14 @@ func server_fx_impact(pos: Vector3, color: Color) -> void:
 
 func server_feed(text: String) -> void:
 	_all(&"cl_feed", [text])
+
+## A rocket (or other explosive) hitting someone directly: same as being in its blast, so a
+## direct-hit kill blows them apart too.
+func server_blast_hit(tname: String, dmg: float, aname: String, at: Vector3, label: String) -> void:
+	_in_explosion = true
+	_blast_at = at
+	server_damage(tname, dmg, aname, false, false, label)
+	_in_explosion = false
 
 func server_damage(tname: String, dmg: float, aname: String, melee: bool, headshot: bool, label: String = "") -> void:
 	if match_over:
@@ -1154,8 +1235,74 @@ func server_damage(tname: String, dmg: float, aname: String, melee: bool, headsh
 		t.bot_react_t = 0.3
 	var hp := maxf(0.0, t.health - dmg)
 	_all(&"cl_health", [tname, hp, true])
+	# where it came from, for the blood (a blast's centre, else the attacker's eyes)
+	var from: Vector3 = _blast_at if _in_explosion else (a.global_position + Vector3(0, 1.5, 0) if a and a != t else t.global_position + Vector3(0, 3, 0))
 	if hp <= 0.0:
 		_server_kill(t, a, melee, headshot, label)
+		if label != "Fell":
+			_all(&"cl_gore", [tname, from, _gore_kind(dmg, headshot, label), dmg, headshot])
+	elif dmg > 0.0:
+		_all(&"cl_gore_hit", [tname, from, dmg, headshot])
+
+# ---------------------------------------------------------------- gore (what happened; each
+# player draws it at their own Options level, see gore.gd)
+
+const GORE_HIT := 0
+const GORE_KILL := 1
+const GORE_HEAD := 2
+const GORE_GIB := 3
+var _blast_at := Vector3.ZERO
+
+## Explosions and huge single hits gib; heavy headshots take the head off.
+func _gore_kind(dmg: float, headshot: bool, label: String) -> int:
+	if _in_explosion or label.begins_with("Portal Gun ("):
+		return GORE_GIB
+	if headshot and dmg >= 90.0:
+		return GORE_HEAD
+	if dmg >= 150.0:
+		return GORE_GIB
+	return GORE_KILL
+
+func _gore_wound(e: Node, headshot: bool, from: Vector3) -> Vector3:
+	var at: Vector3 = e.global_position + Vector3(0, 1.62 if headshot else 1.1, 0)
+	var to := from - at
+	to.y = 0.0
+	return at + (to.normalized() * 0.18 if to.length() > 0.01 else Vector3.ZERO)
+
+@rpc("authority", "call_local", "unreliable")
+func cl_gore_hit(ename: String, from: Vector3, dmg: float, headshot: bool) -> void:
+	var e := get_entity(ename)
+	if e == null:
+		return
+	# a shotgun's pellets arrive together: one spray per body per frame, sized by the total
+	if _gore_hits.is_empty():
+		_flush_gore_hits.call_deferred()
+	var h: Array = _gore_hits.get(ename, [from, 0.0, false])
+	_gore_hits[ename] = [from, float(h[1]) + dmg, bool(h[2]) or headshot]
+
+var _gore_hits := {}   # entity name -> [from, damage this frame, headshot]
+func _flush_gore_hits() -> void:
+	for ename in _gore_hits:
+		var e := get_entity(ename)
+		var h: Array = _gore_hits[ename]
+		if e:
+			gore.hit(_gore_wound(e, h[2], h[0]), h[0], h[1])
+	_gore_hits.clear()
+
+@rpc("authority", "call_local", "reliable")
+func cl_gore(ename: String, from: Vector3, kind: int, dmg: float, headshot: bool) -> void:
+	var e := get_entity(ename)
+	if e == null:
+		return
+	match kind:
+		GORE_GIB:
+			gore.gib(e, from)
+		GORE_HEAD:
+			gore.head_pop(e, from)
+			gore.kill(e.global_position, from)
+		_:
+			gore.hit(_gore_wound(e, headshot, from), from, dmg)
+			gore.kill(e.global_position, from)
 
 ## Grenade kills count toward the next level, but it takes this many of them to get there.
 const GRENADE_KILLS_TO_PROMOTE := 2
@@ -1279,30 +1426,65 @@ func _server_chat(delta: float) -> void:
 	var m: Array = _chat_queue.pop_front()
 	var e := get_entity(String(m[1]))
 	if e:
-		if Game.autotest != "":
+		if Game.autotest != "" or OS.has_environment("GG_CHATLOG"):
 			print("[chat] %s: %s" % [e.display_name, m[2]])
-		_all(&"cl_chat", [e.display_name, String(m[2]), e.plate])
+		_all(&"cl_chat", [e.display_name, String(m[2]), e.plate, not e.alive])
 		_chat_next = _clock + 1.0
+		# said they're stepping away: they actually do
+		if e.is_bot and not e.bot_classic and e.bot_quirk != "afk" and BotChat.is_away(String(m[2])):
+			e.bot_away = randf_range(25.0, 60.0)
 
 @rpc("authority", "call_local", "reliable")
-func cl_chat(who: String, text: String, plate: int) -> void:
-	hud.add_chat(who, text, Game.PLATE_COLORS[clampi(plate, 0, Game.PLATE_COLORS.size() - 1)])
+func cl_chat(who: String, text: String, plate: int, dead := false) -> void:
+	# no plate colour picked: a steady colour from the name, like HL's player colours
+	var p: int = plate if plate > 0 else 1 + (absi(who.hash()) % (Game.PLATE_COLORS.size() - 1))
+	hud.add_chat(who, text, Game.PLATE_COLORS[clampi(p, 0, Game.PLATE_COLORS.size() - 1)], dead)
 
 func _kill_talk(t: Node, a: Node, headshot: bool, humiliation: bool) -> void:
+	a.death_streak = 0
+	t.death_streak += 1
+	# ragers trash-talk and tilt, nice players say ns / gg, and most are neutral: short, flat,
+	# a bit salty now and then, the way most of a lobby actually types
 	if a.is_bot:
+		var at: String = a.bot_temper
 		if a.bot_classic:
 			bot_say(a, "cheater", "", 0.25)
 		elif a.level >= Weapons.count() - 1:
 			bot_say(a, "last_gun", "", 0.4)
+		elif headshot:
+			bot_say(a, "headshot", "", 0.25 if at == "rager" else 0.12)
+		elif at == "rager":
+			bot_say(a, "kill_toxic" if randf() < 0.7 else "kill_neutral", "", 0.25)
+		elif at == "nice":
+			bot_say(a, "kill", "", 0.1)
 		else:
-			bot_say(a, "headshot" if headshot else "kill", "", 0.18)
+			bot_say(a, "kill_toxic" if randf() < 0.15 else "kill_neutral", "", 0.12)
 	if t.is_bot:
+		var by_same: int = _streak.get("%s>%s" % [t.name, a.name], 0)
+		var tt: String = t.bot_temper
 		if humiliation:
-			bot_say(t, "humiliated", "", 0.75)
+			bot_say(t, "humiliated" if tt != "nice" else "humiliated_chill", "", 0.75 if tt == "rager" else 0.5)
 		elif a.bot_classic:
-			bot_say(t, "cheater_killed", a.display_name, 0.45)
+			bot_say(t, "cheater_killed", a.display_name, 0.45 if tt == "rager" else 0.3)
+		elif by_same >= 2 and randf() < 0.5:
+			# the same person keeps getting them
+			match tt:
+				"rager": bot_say(t, "rage_at", a.display_name, 0.7)
+				"nice": bot_say(t, "streak_chill", a.display_name, 0.3)
+				_: bot_say(t, "rage_at" if randf() < 0.35 else "streak_chill", a.display_name, 0.35)
+		elif t.death_streak >= 3:
+			# losing streak: ragers blow up, the rest grumble or shrug
+			match tt:
+				"rager": bot_say(t, "rage", "", minf(0.25 + 0.12 * float(t.death_streak), 0.85))
+				"nice": bot_say(t, "losing", "", 0.15)
+				_: bot_say(t, "rage" if randf() < 0.25 else "losing", "", 0.2)
 		else:
-			bot_say(t, "death", "", 0.22)
+			match tt:
+				"rager": bot_say(t, "death_salty" if randf() < 0.75 else "death_neutral", "", 0.3)
+				"nice": bot_say(t, "death" if randf() < 0.85 else "death_neutral", "", 0.15)
+				_:
+					var r := randf()
+					bot_say(t, "death_neutral" if r < 0.6 else ("death_salty" if r < 0.85 else "death"), "", 0.2)
 
 # ---------------------------------------------------------------- overkill
 
@@ -1319,7 +1501,7 @@ func _track_overkill(t: Node, a: Node) -> void:
 		a.bot_nemesis = null   # got them
 	if Game.overkill and t.is_bot and not t.bot_classic and int(_streak[k]) == OVERKILL_KILLS:
 		t.bot_nemesis = a
-		bot_say(t, "overkill", a.display_name, 1.0)
+		bot_say(t, "overkill" if t.bot_temper == "rager" else "overkill_chill", a.display_name, 1.0)
 		_all(&"cl_overkill", [t.display_name, String(a.name), a.display_name])
 
 @rpc("authority", "call_local", "reliable")
@@ -1335,115 +1517,183 @@ func recent_spawn() -> Vector3:
 		return random_patrol_point()
 	return _recent_spawns[randi() % _recent_spawns.size()]
 
-# ---------------------------------------------------------------- bot quirk vote
+# ---------------------------------------------------------------- pre-game
 
+## Before each round, a Halo-style pre-game screen: everyone ticks the bot quirks they want
+## (any number; a quirk is on if at least half the players ticked it, and the bots are spread
+## across the winners), picks their grenade, and the host sets the match rules. Nobody is in
+## the map yet; the round starts when everyone is ready, the host starts it, or time runs out.
 const QUIRKS := {"newbie": "Newbies", "demote": "Demote hunters", "friendly": "Friendlies", "afk": "AFKs",
 	"bhop": "Bhoppers", "camper": "Campers", "spawncamp": "Spawncampers"}
-const VOTE_TIME := 12.0
-var vote_options: Array = []   # quirk ids, "" = normal bots
-var vote_left := 0.0
-var _votes := {}               # voter entity name -> option
-var _bot_votes: Array = []     # [time left, bot name, option]
+const QUIRK_HELP := {
+	"newbie": "Easy skill, awful aim, hop around for no reason",
+	"demote": "Go for the leader and rush in to knife them",
+	"friendly": "Crouch-spam at you; only shoot once shot",
+	"afk": "Stand still, wander back now and then, wake up when shot",
+	"bhop": "Jump everywhere, a bit faster",
+	"camper": "Pick a spot, crouch, hold it",
+	"spawncamp": "Wait where people just spawned"}
+const PREGAME_TIME := 45.0
+const RULE_KEYS := ["grenade_choice", "allow_small", "allow_big", "cheater_on", "overkill"]
+
+var pg_left := 0.0            # > 0 while the pre-game is up (every peer counts it down)
+var pg_rules := {}
+var pg_votes := {}            # player entity name -> Array of quirk ids (server)
+var pg_ready := {}            # player entity name -> bool (server)
+var pg_counts := {}           # quirk id -> votes (what everyone sees)
+var _pending: Array = []      # players waiting to spawn (server)
 
 static func quirk_label(q: String) -> String:
 	return QUIRKS.get(q, "Normal bots")
 
-func _start_quirk_vote() -> void:
-	var bots := get_entities().filter(func(x): return x.is_bot and not x.bot_classic)
-	if not Game.quirk_vote or bots.is_empty() or (Game.autotest != "" and not OS.has_environment("GG_VOTE")):
-		return
-	var keys: Array = QUIRKS.keys()
-	keys.shuffle()
-	var opts: Array = [""] + keys.slice(0, 3)
-	_votes.clear()
-	_bot_votes.clear()
-	for b in bots:
-		_bot_votes.append([randf_range(1.5, VOTE_TIME - 2.0), String(b.name), randi() % opts.size()])
-	_all(&"cl_vote_open", [opts, VOTE_TIME])
-	for b in bots:
-		if randf() < 0.35:
-			bot_say(b, "start")
+func _use_pregame() -> bool:
+	return Game.quirk_vote and (Game.autotest == "" or OS.has_environment("GG_VOTE"))
+
+func _open_pregame() -> void:
+	pg_rules = {}
+	for k in RULE_KEYS:
+		pg_rules[k] = Game.get(k)
+	pg_votes.clear()
+	pg_ready.clear()
+	pg_left = PREGAME_TIME
+	_all(&"cl_pregame_open", [_pg_state()])
+
+func _pg_humans() -> int:
+	return maxi(1, _pending.size())
+
+func _pg_state() -> Dictionary:
+	var counts := {}
+	for q in QUIRKS:
+		counts[q] = 0
+	for en in pg_votes:
+		for q in pg_votes[en]:
+			counts[q] = int(counts.get(q, 0)) + 1
+	var nready := 0
+	for en in pg_ready:
+		if pg_ready[en]:
+			nready += 1
+	return {"left": pg_left, "rules": pg_rules, "counts": counts, "players": _pg_humans(), "ready": nready,
+		"cheater": Game.cheater_name}
+
+func _pg_broadcast() -> void:
+	_all(&"cl_pregame_state", [_pg_state()])
 
 @rpc("authority", "call_local", "reliable")
-func cl_vote_open(opts: Array, t: float) -> void:
-	vote_options = opts
-	vote_left = t
-	var labels: Array = []
-	for q in opts:
-		labels.append(quirk_label(q))
-	hud.show_vote(labels)
+func cl_pregame_open(st: Dictionary) -> void:
+	pg_left = float(st["left"])
+	_pg_apply(st)
+	hud.show_pregame(st, multiplayer.is_server())
 
-## You pressed 1-4 during the vote.
-func cast_vote(i: int) -> void:
-	if vote_left <= 0.0 or i < 0 or i >= vote_options.size():
-		return
-	hud.vote_mine = i
+@rpc("authority", "call_local", "reliable")
+func cl_pregame_state(st: Dictionary) -> void:
+	pg_left = float(st["left"])
+	_pg_apply(st)
+	hud.update_pregame(st)
+
+func _pg_apply(st: Dictionary) -> void:
+	pg_rules = st["rules"]
+	pg_counts = st["counts"]
+	rule_grenade_choice = bool(pg_rules.get("grenade_choice", true))
+
+# --- what this player does in the pre-game (the HUD calls these)
+func pg_vote(ids: Array) -> void:
 	if multiplayer.is_server():
-		_server_vote(String(local_player.name) if local_player else "P1", i)
+		_server_pg_vote("P1", ids)
 	else:
-		srv_vote.rpc_id(1, i)
+		srv_pg_vote.rpc_id(1, ids)
+
+func pg_set_ready(on: bool) -> void:
+	if multiplayer.is_server():
+		_server_pg_ready("P1", on)
+	else:
+		srv_pg_ready.rpc_id(1, on)
+
+## Host only.
+func pg_rule(key: String, value: bool) -> void:
+	if multiplayer.is_server() and key in RULE_KEYS and pg_left > 0.0:
+		pg_rules[key] = value
+		_pg_broadcast()
+
+## Host only: start the round now.
+func pg_start() -> void:
+	if multiplayer.is_server() and pg_left > 0.0:
+		_finish_pregame()
 
 @rpc("any_peer", "call_remote", "reliable")
-func srv_vote(i: int) -> void:
+func srv_pg_vote(ids: Array) -> void:
 	if multiplayer.is_server():
-		_server_vote("P%d" % multiplayer.get_remote_sender_id(), i)
+		_server_pg_vote("P%d" % multiplayer.get_remote_sender_id(), ids)
 
-func _server_vote(ename: String, i: int) -> void:
-	if vote_left <= 0.0 or i < 0 or i >= vote_options.size():
+@rpc("any_peer", "call_remote", "reliable")
+func srv_pg_ready(on: bool) -> void:
+	if multiplayer.is_server():
+		_server_pg_ready("P%d" % multiplayer.get_remote_sender_id(), on)
+
+func _server_pg_vote(en: String, ids: Array) -> void:
+	if pg_left <= 0.0:
 		return
-	_votes[ename] = i
-	var counts: Array = []
-	counts.resize(vote_options.size())
-	counts.fill(0)
-	for k in _votes:
-		counts[_votes[k]] += 1
-	_all(&"cl_vote_tally", [counts])
+	pg_votes[en] = ids.filter(func(q): return QUIRKS.has(q))
+	_pg_broadcast()
+
+func _server_pg_ready(en: String, on: bool) -> void:
+	if pg_left <= 0.0:
+		return
+	pg_ready[en] = on
+	var all_ready := true
+	for d in _pending:
+		if not pg_ready.get(d["name"], false):
+			all_ready = false
+	if all_ready:
+		_finish_pregame()
+	else:
+		_pg_broadcast()
+
+func _tick_pregame(delta: float) -> void:
+	if pg_left <= 0.0:
+		return
+	pg_left -= delta
+	hud.pregame_tick(pg_left)
+	if multiplayer.is_server() and pg_left <= 0.0:
+		_finish_pregame()
+
+## Close the pre-game: the rules become the host's settings, the quirks with at least half the
+## players behind them are spread across the bots, and everyone spawns.
+func _finish_pregame() -> void:
+	pg_left = 0.0
+	for k in RULE_KEYS:
+		Game.set(k, bool(pg_rules.get(k, Game.get(k))))
+	Game.save_settings()
+	var st := _pg_state()
+	var winners: Array = []
+	for q in QUIRKS:
+		var n: int = st["counts"].get(q, 0)
+		if n > 0 and n * 2 >= _pg_humans():
+			winners.append(q)
+	if Game.autotest != "":
+		print("[pregame] votes %s -> %s" % [st["counts"], winners])
+	_all(&"cl_pregame_done", [winners, pg_rules])
+	for d in _pending:
+		_spawn_human(d)
+	_pending.clear()
+	_spawn_bots(winners)
+	var bots := get_entities().filter(func(x): return x.is_bot and not x.bot_classic)
+	for b in bots:
+		if randf() < 0.3:
+			bot_say(b, "start")
+	for q in winners:
+		var who := bots.filter(func(x): return x.bot_quirk == q)
+		if not who.is_empty() and BotChat.LINES.has(q):
+			bot_say(who[randi() % who.size()], q)
 
 @rpc("authority", "call_local", "reliable")
-func cl_vote_tally(counts: Array) -> void:
-	hud.vote_counts = counts
-
-func _tick_vote(delta: float) -> void:
-	if vote_left <= 0.0:
-		return
-	vote_left -= delta
-	hud.vote_left = vote_left
-	if not multiplayer.is_server():
-		return
-	for v in _bot_votes:
-		v[0] -= delta
-		if v[0] <= 0.0 and not _votes.has(v[1]):
-			_server_vote(v[1], v[2])
-	if vote_left <= 0.0:
-		var counts: Array = []
-		counts.resize(vote_options.size())
-		counts.fill(0)
-		for k in _votes:
-			counts[_votes[k]] += 1
-		var top := 0
-		for c in counts:
-			top = maxi(top, c)
-		var best: Array = []
-		for i in counts.size():
-			if counts[i] == top:
-				best.append(i)
-		var q: String = vote_options[best[randi() % best.size()]]
-		for e in get_entities():
-			if e.is_bot and not e.bot_classic:
-				e.set_quirk(q)
-		if Game.autotest != "":
-			print("[vote] %s -> %s" % [counts, q])
-		_all(&"cl_vote_done", [q])
-		if q != "":
-			var bots := get_entities().filter(func(x): return x.is_bot and not x.bot_classic)
-			if not bots.is_empty() and BotChat.LINES.has(q):
-				bot_say(bots[randi() % bots.size()], q)
-
-@rpc("authority", "call_local", "reliable")
-func cl_vote_done(q: String) -> void:
-	vote_left = 0.0
-	hud.hide_vote()
-	hud.banner("BOTS: %s" % quirk_label(q).to_upper())
+func cl_pregame_done(winners: Array, rules: Dictionary) -> void:
+	pg_left = 0.0
+	rule_grenade_choice = bool(rules.get("grenade_choice", true))
+	hud.hide_pregame()
+	var names: Array = []
+	for q in winners:
+		names.append(quirk_label(q).to_upper())
+	hud.banner("BOTS: " + (" + ".join(names) if not names.is_empty() else "NORMAL"))
 
 func _server_match_over(winner: Node) -> void:
 	match_over = true
@@ -1460,14 +1710,24 @@ func _server_reset() -> void:
 	_all(&"cl_match_reset", [])
 	for e in get_entities():
 		_all(&"cl_respawn", [String(e.name), pick_spawn(e)])
-	# a new match: grudges forgotten, and the bots get a new vote
+	# a new match: grudges forgotten
 	_streak.clear()
 	for e in get_entities():
+		e.death_streak = 0
 		if e.is_bot:
 			e.bot_nemesis = null
 			e.bot_angry_at = null
-			e.set_quirk("")
-	_start_quirk_vote()
+			e.bot_away = 0.0
+	if _use_pregame():
+		# everyone back to the pre-game screen; the next round spawns with its rules
+		_pending.clear()
+		for e in get_entities():
+			if not e.is_bot:
+				_pending.append({"name": String(e.name), "peer": e.peer_id, "bot": false, "dname": e.display_name,
+					"char": Game.my_character() if e.peer_id == 1 else e.character, "title": e.title, "plate": e.plate})
+		for e in get_entities():
+			_all(&"cl_despawn", [String(e.name)])
+		_open_pregame()
 
 ## Who a bot can see right now: in front of it (a person's ~120 degree view, read off where its
 ## head points), in the open, within 70 m. Anyone right behind it (2.5 m) is felt. Everything
@@ -1611,12 +1871,32 @@ func cl_match_over(winner_name: String) -> void:
 func cl_match_reset() -> void:
 	match_over = false
 	match_time = 0.0
+	gore.clear()
 	clear_portals()
 	hud.center_message("NEW MATCH", 2.0)
 
 @rpc("authority", "call_local", "reliable")
-func cl_explosion(pos: Vector3, radius: float, color: Color) -> void:
-	fx_explosion(pos, radius, color)
+func cl_explosion(pos: Vector3, radius: float, color: Color, label: String = "") -> void:
+	var w := Weapons.by_name(label)
+	fx_explosion(pos, radius, color, w.snd("explode") if w else null, w.db("explode") if w else 0.0)
+
+## A weapon's own sound for `event` at `pos`, for everyone (melee hits, arrows landing...).
+func weapon_sound(pos: Vector3, wname: String, event: String, vol := 0.0) -> void:
+	if multiplayer.is_server():
+		_all(&"cl_weapon_sound", [pos, wname, event, vol])
+	else:
+		srv_weapon_sound.rpc_id(1, pos, wname, event, vol)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func srv_weapon_sound(pos: Vector3, wname: String, event: String, vol: float) -> void:
+	if multiplayer.is_server():
+		_all(&"cl_weapon_sound", [pos, wname, event, vol])
+
+@rpc("authority", "call_local", "unreliable")
+func cl_weapon_sound(pos: Vector3, wname: String, event: String, vol: float) -> void:
+	var w := Weapons.by_name(wname)
+	if w and w.snd(event):
+		Sfx.play_stream(self, w.snd(event), pos, 1.0, false, vol + w.db(event))
 
 @rpc("authority", "call_local", "unreliable")
 func cl_impact(pos: Vector3, color: Color) -> void:
@@ -1670,25 +1950,41 @@ func fx_beam(a: Vector3, b: Vector3, col: Color, width: float = 0.05, life: floa
 	tw.tween_property(mi, "transparency", 1.0, life)
 	tw.tween_callback(mi.queue_free)
 
+## Railgun trail: a glowing beam with a white-hot core that hangs in the air and fades, plus a
+## burst where it lands (Quake's rail).
+func fx_rail(a: Vector3, b: Vector3, col: Color) -> void:
+	# start a little out from the barrel: seen nearly end-on, the first bit would fill the screen
+	var start := a + (b - a).normalized() * minf(0.6, a.distance_to(b) * 0.5)
+	fx_beam(start, b, col, 0.045, 0.8)
+	fx_beam(start, b, Color(1, 1, 1).lerp(col, 0.25), 0.015, 0.45)
+	fx_impact(b, col)
+	var l := OmniLight3D.new()
+	l.light_color = col
+	l.light_energy = 3.0
+	l.omni_range = 4.0
+	fx_root.add_child(l)
+	l.global_position = b
+	_fx_free(l, 0.15)
+
 ## Muzzle flash sprite + light at the barrel. In first person it's drawn in the view-model world.
-func fx_flash(p: Vector3, col: Color, parent: Node3D = null) -> void:
+func fx_flash(p: Vector3, col: Color, parent: Node3D = null, big := false) -> void:
 	var root: Node3D = parent if parent else fx_root
 	var s := Sprite3D.new()
 	s.texture = MUZZLE_TEX
-	s.pixel_size = 0.004 if parent == null else 0.0015
+	s.pixel_size = (0.004 if parent == null else 0.0015) * (2.2 if big else 1.0)
 	# Brightness drives the coverage (see shaders/muzzle_flash.gdshader); the texture's own
 	# alpha is opaque in its dead corners and would draw a square around the shot.
 	s.material_override = Psx.flash(MUZZLE_TEX, col.lightened(0.4), snappedf(randf() * TAU, PI / 4.0))
 	root.add_child(s)
 	s.global_position = p
-	_fx_free(s, 0.05)
+	_fx_free(s, 0.12 if big else 0.05)
 	var l := OmniLight3D.new()
 	l.light_color = col
-	l.light_energy = 2.0
-	l.omni_range = 4.0
+	l.light_energy = 4.0 if big else 2.0
+	l.omni_range = 7.0 if big else 4.0
 	fx_root.add_child(l)
 	l.global_position = p if parent == null else (local_player.head.global_position - local_player.head.global_transform.basis.z * 0.5 if local_player else p)
-	_fx_free(l, 0.05)
+	_fx_free(l, 0.12 if big else 0.05)
 
 func fx_impact(p: Vector3, col: Color = Color(0.9, 0.85, 0.6)) -> void:
 	var mi := MeshInstance3D.new()
@@ -1712,7 +2008,7 @@ func fx_impact(p: Vector3, col: Color = Color(0.9, 0.85, 0.6)) -> void:
 
 var _impact_snd_ms := 0
 
-func fx_explosion(p: Vector3, radius: float = 4.0, col: Color = Color(1.0, 0.55, 0.15)) -> void:
+func fx_explosion(p: Vector3, radius: float = 4.0, col: Color = Color(1.0, 0.55, 0.15), sound: AudioStream = null, sound_db := 0.0) -> void:
 	var mi := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.5
@@ -1734,6 +2030,9 @@ func fx_explosion(p: Vector3, radius: float = 4.0, col: Color = Color(1.0, 0.55,
 	fx_root.add_child(l)
 	l.global_position = p + Vector3(0, 0.5, 0)
 	_fx_free(l, 0.2)
-	Sfx.play(self, "boom", p, 1.0, false, 4.0)
+	if sound:
+		Sfx.play_stream(self, sound, p, 1.0, false, 4.0 + sound_db)
+	else:
+		Sfx.play(self, "boom", p, 1.0, false, 4.0)
 	if local_player and local_player.head.global_position.distance_to(p) < radius * 3.0:
 		local_player.add_shake(clampf(1.0 - local_player.head.global_position.distance_to(p) / (radius * 3.0), 0.0, 1.0) * 0.6)

@@ -16,3 +16,17 @@ static func count() -> int:
 
 static func get_weapon(level: int) -> WeaponData:
 	return ladder().weapons[clampi(level, 0, count() - 1)]
+
+## The ladder weapon called `display_name` (sounds sent over the network by name), or null.
+static func by_name(display_name: String) -> WeaponData:
+	for w in ladder().weapons:
+		if w.display_name == display_name:
+			return w
+	return null
+
+## The first ladder weapon with this behavior (the portal gun's portals), or null.
+static func by_behavior(behavior: String) -> WeaponData:
+	for w in ladder().weapons:
+		if w.behavior == behavior:
+			return w
+	return null

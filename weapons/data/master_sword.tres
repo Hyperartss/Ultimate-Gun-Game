@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_w3hba"]
-[ext_resource type="PackedScene" path="res://weapons/models/master_sword_view.tscn" id="2_e2otx"]
-[ext_resource type="PackedScene" path="res://weapons/models/master_sword_world.tscn" id="3_yg64s"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_yg64s"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/master swordhit.wav" id="2_2pjhr"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/master swordflashprojectile.wav" id="3_55fhs"]
+[ext_resource type="PackedScene" path="res://weapons/models/master_sword_view.tscn" id="4_qetb1"]
+[ext_resource type="PackedScene" path="res://weapons/models/master_sword_world.tscn" id="5_2nwj3"]
 
 [resource]
-script = ExtResource("1_w3hba")
+script = ExtResource("1_yg64s")
 display_name = "Master Sword"
 behavior = "melee"
-view_model = ExtResource("2_e2otx")
-world_model = ExtResource("3_yg64s")
+view_model = ExtResource("4_qetb1")
+world_model = ExtResource("5_2nwj3")
 hold_pose = "melee"
 hold_style = "melee"
 source_game = "The Legend of Zelda"
@@ -23,6 +25,14 @@ melee_range = 2.4
 sword_beam = true
 fallback_sound = "swing"
 sound_pitch = 1.1
+sounds = {
+"beam": ExtResource("3_55fhs"),
+"miss": ExtResource("2_2pjhr")
+}
+sound_db = {
+"beam": 12.0,
+"miss": 10.2
+}
 tracer_color = Color(0.55, 0.85, 1, 1)
 show_tracer = false
 bot_range = 1.5

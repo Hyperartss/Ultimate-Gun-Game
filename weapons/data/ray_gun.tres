@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="AudioStream" path="res://audio/game/scifi_shot2.ogg" id="1_portb"]
-[ext_resource type="AudioStream" path="res://audio/game/charging_handle.ogg" id="2_vtsq0"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/raygunshoot.mp3" id="1_portb"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/raygunreload.mp3" id="2_vtsq0"]
 [ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_85f26"]
 [ext_resource type="PackedScene" path="res://weapons/models/ray_gun_view.tscn" id="4_kyckx"]
 [ext_resource type="PackedScene" path="res://weapons/models/ray_gun_world.tscn" id="5_kjdgp"]
@@ -27,6 +27,9 @@ projectile_kind = "raygun"
 fire_sound = ExtResource("1_portb")
 reload_sound = ExtResource("2_vtsq0")
 fallback_sound = "laser"
-sound_pitch = 1.3
+sound_db = {
+"fire": 3.0,
+"reload": 3.5
+}
 show_tracer = false
 bot_range = 16.0

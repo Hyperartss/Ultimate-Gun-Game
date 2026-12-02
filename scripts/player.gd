@@ -62,7 +62,7 @@ var tp_weapon: Node3D
 var viewmodel: WeaponModel
 var viewmodel_pivot: Node3D
 var vm_camera: Camera3D
-var capsule: CapsuleShape3D
+var capsule: CylinderShape3D   # the body: flat-bottomed, so it stands square on a stair step
 
 # weapon state
 var ammo := 0
@@ -78,6 +78,8 @@ var bot_heard := Vector3.INF # where a bot heard something it hasn't seen yet
 var bot_nemesis: Node = null # overkill: who this bot is out to get
 var bot_angry_at: Node = null # friendlies fight back against whoever shot them
 var bot_afk_wake := 0.0      # an AFK bot is "back at the keyboard" while this runs
+var bot_away := 0.0          # said "brb": away from the keyboard for this long
+var death_streak := 0        # deaths since this player's last kill (bots rage at 3+)
 var bot_camp := Vector3.INF  # camper / spawncamper's spot
 var bot_camp_t := 0.0
 var bot_heard_t := 0.0       # how long a bot has been in bash range
@@ -113,6 +115,12 @@ var _was_ads := false
 var charge := 0.0
 var charging := false
 var _charge_full_sfx := false
+# weapon sounds that last (see _weapon_audio): the hum / hold / charge loop, a held beam
+var _loop: AudioStreamPlayer3D
+var _beam: AudioStreamPlayer3D
+var _beam_t := 0.0            # since the beam weapon last fired
+var _audio_w: WeaponData      # the weapon the sounds were last set up for (draw sound on change)
+var _fire_big := false        # the next fire sound is the charged one
 ## Lancer chainsaw: seconds until the revving saw bites.
 var saw_t := 0.0
 ## BFG spin-up: seconds until the queued shot leaves.
@@ -150,6 +158,7 @@ var bot_classic := false
 var title := ""      # shown under the name on the nameplate and scoreboard
 var plate := 0       # nameplate colour (Game.PLATE_COLORS)
 var bot_quirk := ""  # newbie | demote | friendly | afk | bhop | camper | spawncamp (vote result)
+var bot_temper := "neutral"  # chat (server): rager (trash talk, tilts) | nice (good sport) | neutral (most)
 var bot_target: Node = null
 var bot_think_t := 0.0
 var bot_react_t := 0.0
@@ -252,7 +261,12 @@ func _ready() -> void:
 	set_multiplayer_authority(1 if is_bot else peer_id)
 	collision_layer = 2 if alive else 0
 	collision_mask = 1 | 4
-	capsule = (col_shape.shape as CapsuleShape3D).duplicate()
+	# a round-bottomed capsule wider than a stair is deep rocks on step edges and slides back;
+	# a cylinder of the same size stands flat on each step
+	var cap := col_shape.shape as CapsuleShape3D
+	capsule = CylinderShape3D.new()
+	capsule.radius = cap.radius if cap else 0.4
+	capsule.height = cap.height if cap else STAND_HEIGHT
 	col_shape.shape = capsule
 	_last_pos = global_position
 
@@ -467,6 +481,7 @@ func _physics_process(delta: float) -> void:
 			_net_send(&"net_state", [global_position, rotation.y, head.rotation.x, crouching, sprinting])
 
 func _process(delta: float) -> void:
+	_weapon_audio(delta)
 	if not is_sim() and has_net:
 		if global_position.distance_to(net_pos) > 6.0:
 			global_position = net_pos
@@ -579,11 +594,75 @@ func _tick_weapon(delta: float) -> void:
 		charge = minf(charge + delta, w.charge_time)
 		if charge >= w.charge_time and not _charge_full_sfx:
 			_charge_full_sfx = true
-			if is_local_human():
+			if w.snd("charge_full"):
+				Sfx.play_stream(world, w.snd("charge_full"), head.global_position, 1.0, is_local_human(), -4.0 + w.db("charge_full"))
+			elif is_local_human():
 				Sfx.play(world, "charge", head.global_position, 1.6, true, -8.0)
 
+## Sounds that last while you hold a weapon: its hum (lightsaber, energy sword, railgun), the
+## gravity gun's hold, the Mega Buster's charge; the draw sound when you get a new weapon; and the
+## Proton Pack's held beam.
+func _weapon_audio(delta: float) -> void:
+	if world == null:
+		return
+	var w: WeaponData = weapon() if alive else null
+	if w != _audio_w:
+		_audio_w = w
+		if w and w.snd("draw"):
+			Sfx.play_stream(world, w.snd("draw"), head.global_position, 1.0, is_local_human(), -4.0 + w.db("draw"))
+	var want: AudioStream = null
+	if w:
+		if charging and w.snd("charge_low") and charge > 0.2:
+			want = w.snd("charge_high") if charge >= w.charge_time * 0.6 else w.snd("charge_low")
+		elif grav_holding and w.snd("hold_loop"):
+			want = w.snd("hold_loop")
+		elif w.snd("loop"):
+			want = w.snd("loop")
+	if _loop == null and want:
+		_loop = Sfx.loop_player(head, -10.0 if is_local_human() else -6.0, 3.0, 35.0)
+	if _loop and _loop.stream != want:
+		_loop.stream = want
+		if want:
+			var ev := "loop"
+			for k in ["charge_low", "charge_high", "hold_loop"]:
+				if w.snd(k) == want:
+					ev = k
+			_loop.volume_db = (-10.0 if is_local_human() else -6.0) + w.db(ev)
+			_loop.play()
+		else:
+			_loop.stop()
+	# the beam: hold = loop the middle, let go = jump to the power-down
+	if _beam and _beam.playing and w and _beam.stream == w.snd("fire_loop"):
+		_beam_t += delta
+		var at := _beam.get_playback_position()
+		var held := _beam_t < 0.15
+		if held and at >= float(w.sounds.get("beam_to", 9.0)):
+			_beam.seek(float(w.sounds.get("beam_from", 1.3)))
+		elif not held and at < float(w.sounds.get("beam_end", 10.3)):
+			_beam.seek(float(w.sounds.get("beam_end", 10.3)))
+	elif _beam and _beam.playing and (w == null or _beam.stream != w.snd("fire_loop")):
+		_beam.stop()
+
+func _beam_fire(w: WeaponData) -> void:
+	if _beam == null:
+		_beam = AudioStreamPlayer3D.new()
+		_beam.unit_size = 8.0
+		_beam.max_distance = 120.0
+		head.add_child(_beam)
+	_beam.volume_db = (-4.0 if is_local_human() else 0.0) + w.db("fire_loop")
+	_beam_t = 0.0
+	if not _beam.playing or _beam.stream != w.snd("fire_loop") or _beam.get_playback_position() >= float(w.sounds.get("beam_end", 10.3)) - 0.05:
+		_beam.stream = w.snd("fire_loop")
+		_beam.play()
+
+var _eye := EYE_HEIGHT        # eye height (crouch eases it)
+var _step_off := 0.0          # view lag after stepping up stairs: catches up smoothly
+
 func _apply_crouch(delta: float) -> void:
-	head.position.y = lerpf(head.position.y, CROUCH_EYE if crouching else EYE_HEIGHT, minf(1.0, delta * 12.0))
+	_eye = lerpf(_eye, CROUCH_EYE if crouching else EYE_HEIGHT, minf(1.0, delta * 12.0))
+	# a flight of stairs reads as one steady climb, not a bump per step
+	_step_off = move_toward(_step_off, 0.0, delta * (0.8 + absf(_step_off) * 10.0))
+	head.position.y = _eye + _step_off
 	var h := CROUCH_HEIGHT if crouching else STAND_HEIGHT
 	if absf(capsule.height - h) > 0.01:
 		capsule.height = h
@@ -608,21 +687,62 @@ func _move(dir: Vector3, speed: float, jump: bool, delta: float) -> void:
 	var was_air := not is_on_floor()
 	var want_h := Vector3(velocity.x, 0.0, velocity.z) * delta
 	var pre := global_position
+	var pre_v := velocity
+	# stairs: look before walking into the lip, so a flight is climbed at full pace
+	if not was_air and want_h.length() > 0.0005 and _step_ahead(want_h):
+		return
 	move_and_slide()
-	# blocked (the capsule's round bottom meets a stair lip as a slope, not a wall, so go by
-	# how much of the move actually happened)
+	# blocked anyway (the capsule's round bottom meets a stair lip as a slope, not a wall, so go
+	# by how much of the move actually happened)
 	if not was_air and want_h.length() > 0.0005:
 		var got := Vector3(global_position.x - pre.x, 0, global_position.z - pre.z)
-		if got.dot(want_h.normalized()) < want_h.length() * 0.6:
-			_step_up(want_h, pre)
+		if got.dot(want_h.normalized()) < want_h.length() * 0.6 and _step_up(want_h, pre):
+			# the stair lip ate the speed: keep walking at the same pace
+			velocity.x = pre_v.x
+			velocity.z = pre_v.z
 	# fall damage (Portal flings kill: see world.request_fall)
 	if was_air and is_on_floor() and alive and -vy > FALL_SAFE_SPEED:
 		world.request_fall(String(name), (-vy - FALL_SAFE_SPEED) * FALL_DAMAGE_PER_MS)
 
+## This frame's move would hit a step: if there is flat floor on top within STEP_HEIGHT, go up and
+## over in one go, keeping the speed. Feet land on the step's flat top, not on its edge (a round
+## bottom left on the edge slides back off). False = nothing to climb, walk as normal.
+func _step_ahead(m: Vector3) -> bool:
+	var xf := global_transform
+	var col := KinematicCollision3D.new()
+	if not test_move(xf, m, col) or col.get_normal().y > 0.7:
+		return false   # free, or plain floor / walkable slope
+	var up := STEP_HEIGHT
+	if test_move(xf, Vector3(0, up, 0), col):
+		up = col.get_travel().y - 0.01
+		if up < 0.15:
+			return false
+	var t := xf.translated(Vector3(0, up, 0))
+	if test_move(t, m):
+		return false   # taller than a step: a wall
+	t = t.translated(m)
+	# flat floor just past the body's front edge: the step the flat bottom will stand on
+	var dir := m.normalized()
+	var probe := t.origin + dir * (capsule.radius + 0.06)
+	var q := PhysicsRayQueryParameters3D.create(probe, probe + Vector3(0, -up - 0.1, 0), 1 | 4, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+		return false
+	var rise: float = (hit["position"] as Vector3).y - xf.origin.y
+	if rise < 0.03 or rise > STEP_HEIGHT + 0.01:
+		return false
+	t.origin.y = xf.origin.y + rise + 0.002
+	if test_move(t, Vector3(0, 0.01, 0)):
+		return false   # no room up there
+	global_transform = t
+	velocity.y = 0.0
+	_step_off = maxf(_step_off - rise, -0.6)   # the view stays put and catches up
+	return true
+
 ## Stairs: walked into something knee high with floor on top, so climb it like Half-Life does
 ## (lift, slide over, settle down) instead of stopping dead. The view eases up after it.
 const STEP_HEIGHT := 0.5
-func _step_up(want_h: Vector3, pre: Vector3) -> void:
+func _step_up(want_h: Vector3, pre: Vector3) -> bool:
 	var xf := global_transform
 	# the bit of the move the wall swallowed
 	var moved := Vector3(global_position.x - pre.x, 0, global_position.z - pre.z)
@@ -635,13 +755,13 @@ func _step_up(want_h: Vector3, pre: Vector3) -> void:
 	if test_move(xf, Vector3(0, up, 0), col):
 		up = col.get_travel().y - 0.01
 		if up < 0.15:
-			return
+			return false
 	var t := xf.translated(Vector3(0, up, 0))
 	if test_move(t, rest):
-		return
+		return false
 	t = t.translated(rest)
 	if not test_move(t, Vector3(0, -up - 0.05, 0), col):
-		return
+		return false
 	t = t.translated(col.get_travel())
 	if col.get_normal().y < 0.7:
 		# the round bottom sits on the stair's edge: what matters is flat floor under the feet
@@ -649,14 +769,15 @@ func _step_up(want_h: Vector3, pre: Vector3) -> void:
 			t.origin + Vector3(0, -0.3, 0) + rest.normalized() * 0.1, 1 | 4, [get_rid()])
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
 		if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
-			return
+			return false
 	var rise := t.origin.y - xf.origin.y
 	if rise < 0.03:
-		return
+		return false
 	global_transform = t
 	velocity.y = 0.0
-	head.position.y -= rise  # eases back to eye height
+	_step_off = maxf(_step_off - rise, -0.6)   # the view stays put and catches up
 	apply_floor_snap()
+	return true
 
 # ---------------------------------------------------------------- local human
 
@@ -1029,7 +1150,11 @@ func fire_projectile() -> void:
 	recoil += w.recoil
 	if w.fire_delay > 0.0:
 		fire_delay_t = w.fire_delay
-		Sfx.play(world, "bfg", head.global_position, 1.0, is_local_human(), -2.0)
+		# the BFG's sound is its wind-up: it plays on the trigger, not when the ball leaves
+		if w.fire_sound:
+			Sfx.play_stream(world, w.fire_sound, head.global_position, w.sound_pitch, is_local_human(), -2.0 + w.db("fire"))
+		else:
+			Sfx.play(world, "bfg", head.global_position, 1.0, is_local_human(), -2.0)
 		if viewmodel:
 			viewmodel.play_action(&"charge")
 		return
@@ -1098,6 +1223,7 @@ func charge_release() -> void:
 		# Buster: only a real charge makes the big shot
 		if frac >= 0.45:
 			fire_cd = 0.35
+			_fire_big = true
 			_launch_projectile("charged", frac)
 	elif frac >= w.min_charge:
 		fire_cd = 1.0 / w.fire_rate
@@ -1134,7 +1260,10 @@ func on_alt(what: String) -> void:
 			if fp and viewmodel:
 				viewmodel.play_action(&"chainsaw")
 			_tp_action(&"chainsaw")
-			Sfx.play(world, "saw", head.global_position, 1.0, fp, 0.0)
+			if weapon().snd("saw"):
+				Sfx.play_stream(world, weapon().snd("saw"), head.global_position, 1.0, fp, -2.0 + weapon().db("saw"))
+			else:
+				Sfx.play(world, "saw", head.global_position, 1.0, fp, 0.0)
 			if fp:
 				add_shake(0.35)
 		"block_on":
@@ -1150,7 +1279,10 @@ func on_alt(what: String) -> void:
 			set_flashlight(what == "flash_on")
 			Sfx.play(world, "click", head.global_position, 1.6, fp, -10.0)
 		"deflect":
-			Sfx.play(world, "saber", head.global_position, 1.6, fp, -2.0)
+			if weapon().snd("block"):
+				Sfx.play_stream(world, weapon().snd("block"), head.global_position, randf_range(0.95, 1.1), fp, -2.0 + weapon().db("block"))
+			else:
+				Sfx.play(world, "saber", head.global_position, 1.6, fp, -2.0)
 			if fp and viewmodel:
 				viewmodel.play_action(&"deflect")
 
@@ -1166,6 +1298,8 @@ func portal_shot(idx: int) -> void:
 	var mp := _muzzle_world()
 	world.fx_beam(mp, res["position"] if not res.is_empty() else head.global_position + fwd * 90.0, col, 0.04, 0.2)
 	play_fire_fx(PackedVector3Array(), is_local_human())
+	if weapon().snd("fire_blue"):
+		world.weapon_sound(mp, weapon().display_name, "fire_blue" if idx == 0 else "fire_orange", -2.0)
 	if world.has_peers():
 		_net_send(&"net_fire", [PackedVector3Array()])
 	if res.is_empty():
@@ -1307,14 +1441,16 @@ func gravity_primary() -> void:
 		return
 	var exclude: Array[RID] = [get_rid()]
 	var res := _ray(head.global_position, head.global_position + fwd * w.punt_range, exclude, HIT_MASK)
-	if res.is_empty():
-		return
-	var c: Object = res["collider"]
-	var pi: int = world.props.index_of(c)
+	var c: Object = null if res.is_empty() else res["collider"]
+	var pi: int = world.props.index_of(c) if c else -1
 	if pi >= 0:
 		world.request_gravity("punt", String(name), pi, fwd)
-	elif c.has_method("is_entity"):
+	elif c and c.has_method("is_entity"):
 		world.request_knockback(String(c.name), fwd * 9.0 + Vector3.UP * 3.0, String(name))
+		if w.snd("launch"):
+			world.weapon_sound(head.global_position, w.display_name, "launch")
+	elif w.snd("dry"):
+		world.weapon_sound(head.global_position, w.display_name, "dry", -4.0)   # nothing to punt
 
 ## Secondary: pull / pick up a prop, or drop the one you're holding.
 func gravity_secondary() -> void:
@@ -1327,6 +1463,8 @@ func gravity_secondary() -> void:
 	var pi := _find_prop(w.pull_range, 14.0)
 	if pi >= 0:
 		world.request_gravity("grab", String(name), pi, Vector3.ZERO)
+	elif w.snd("dry"):
+		world.weapon_sound(head.global_position, w.display_name, "dry", -4.0)   # nothing to grab
 
 func _find_prop(max_dist: float, cone_deg: float) -> int:
 	var best := -1
@@ -1350,15 +1488,25 @@ func _find_prop(max_dist: float, cone_deg: float) -> int:
 	return best
 
 func on_gravity_fx(action: String) -> void:
+	var w := weapon()
+	var fp := is_local_human()
 	match action:
 		"grab":
 			grav_holding = true
-			Sfx.play(world, "laser", head.global_position, 0.5, is_local_human(), -6.0)
+			if w.snd("grab"):
+				Sfx.play_stream(world, w.snd("grab"), head.global_position, 1.0, fp, -4.0 + w.db("grab"))
+			else:
+				Sfx.play(world, "laser", head.global_position, 0.5, fp, -6.0)
 		"drop":
 			grav_holding = false
+			if w.snd("drop"):
+				Sfx.play_stream(world, w.snd("drop"), head.global_position, 1.0, fp, -4.0 + w.db("drop"))
 		"launch", "punt":
 			grav_holding = false
-			Sfx.play(world, "heavy", head.global_position, 1.6, is_local_human(), 0.0)
+			if w.snd("launch"):
+				Sfx.play_stream(world, w.snd("launch"), head.global_position, 1.0, fp, w.db("launch"))
+			else:
+				Sfx.play(world, "heavy", head.global_position, 1.6, fp, 0.0)
 			if is_local_human():
 				add_shake(0.25)
 
@@ -1391,6 +1539,8 @@ func melee_attack() -> void:
 	if w.sword_beam and health >= MAX_HEALTH - 0.5:
 		var muzzle := head.global_position - head.global_transform.basis.z * 0.6 - head.global_transform.basis.y * 0.15
 		world.request_projectile("beam", String(name), muzzle, _aim_dir_from(muzzle), "", 1.0)
+		if w.snd("beam"):
+			world.weapon_sound(muzzle, w.display_name, "beam", -2.0)
 
 func _lunge_step(delta: float) -> void:
 	lunge_t -= delta
@@ -1418,8 +1568,7 @@ func try_melee() -> void:
 		return
 	var w := weapon()
 	if w.is_melee():
-		melee_attack()
-		return
+		return   # no quick melee with a melee weapon out: it already is one (swing with LMB)
 	# a proper swing: wind up, connect, recover (it used to hit the instant V went down)
 	melee_cd = QUICK_MELEE_CD * (1.5 if is_bot else 1.0)
 	if reload_t > 0.0:
@@ -1447,7 +1596,11 @@ func _melee_hit(reach: float, dmg: float, melee: bool) -> void:
 	if best:
 		if is_local_human():
 			world.hud.hitmarker()
-		Sfx.play(world, "hit", best.global_position, 0.7, false, 0.0)
+		var mw := weapon()
+		if mw.is_melee() and mw.snd("hit"):
+			world.weapon_sound(best.global_position + Vector3(0, 1.0, 0), mw.display_name, "hit")
+		else:
+			Sfx.play(world, "hit", best.global_position, 0.7, false, 0.0)
 		world.request_damage(String(best.name), dmg, String(name), melee, false)
 		return
 	var exclude2: Array[RID] = [get_rid()]
@@ -1457,6 +1610,9 @@ func _melee_hit(reach: float, dmg: float, melee: bool) -> void:
 		if pi >= 0:
 			world.request_prop_hit(pi, dmg * 0.5, fwd, String(name))
 		world.fx_impact(res["position"])
+		var ow := weapon()
+		if ow.is_melee() and ow.snd("hit_object"):
+			world.weapon_sound(res["position"], ow.display_name, "hit_object", -2.0)
 
 # ---------------------------------------------------------------- effects
 
@@ -1468,14 +1624,17 @@ func play_fire_fx(ends: PackedVector3Array, first_person: bool) -> void:
 	var mp := _muzzle_world()
 	if w.show_tracer:
 		for e in ends:
-			world.fx_tracer(mp, e, w.tracer_color, w.thick_tracer)
+			if w.rail_trail:
+				world.fx_rail(mp, e, w.tracer_color)
+			else:
+				world.fx_tracer(mp, e, w.tracer_color, w.thick_tracer)
 			if mp.distance_to(e) < w.max_range - 0.5:
 				world.fx_impact(e)
 	if w.behavior in ["gun", "needler", "projectile", "charge"]:
 		if first_person and viewmodel:
-			world.fx_flash(viewmodel.get_muzzle_position(), w.tracer_color, viewmodel_pivot)
+			world.fx_flash(viewmodel.get_muzzle_position(), w.tracer_color, viewmodel_pivot, w.rail_trail)
 		else:
-			world.fx_flash(mp, w.tracer_color)
+			world.fx_flash(mp, w.tracer_color, null, w.rail_trail)
 	if first_person and viewmodel:
 		if w.behavior == "grenade":
 			viewmodel.play_action(&"throw")
@@ -1489,10 +1648,25 @@ func play_fire_fx(ends: PackedVector3Array, first_person: bool) -> void:
 			viewmodel.play_action(&"fire")
 	_tp_action(StringName(w.tp_attack_action))
 	var vol := -2.0 if first_person else 0.0
-	if w.fire_sound:
-		Sfx.play_stream(world, w.fire_sound, mp, w.sound_pitch, first_person, vol)
+	var big := _fire_big
+	_fire_big = false
+	if w.snd("fire_loop"):
+		_beam_fire(w)                 # Proton Pack: one held beam, not a sound per shot
+		return
+	if w.behavior == "gravity" or w.snd("fire_blue") or (w.fire_delay > 0.0 and is_sim() and w.fire_sound):
+		return                        # these play their own (gravity_fx, portal colour, BFG wind-up)
+	if big and w.snd("fire_big"):
+		Sfx.play_stream(world, w.snd("fire_big"), mp, 1.0, first_person, vol + w.db("fire_big"))
+	elif w.fire_sound:
+		Sfx.play_stream(world, w.fire_sound, mp, w.sound_pitch, first_person, vol + w.db("fire"))
 	else:
 		Sfx.play(world, w.fallback_sound, mp, w.sound_pitch, first_person, vol)
+	if w.snd("bolt"):
+		# AWP: work the bolt after the shot
+		var bolt := w.snd("bolt")
+		get_tree().create_timer(0.5).timeout.connect(func() -> void:
+			if is_instance_valid(self) and alive and weapon() == w:
+				Sfx.play_stream(world, bolt, head.global_position, 1.0, first_person, -4.0 + w.db("bolt")))
 
 func play_reload_fx(first_person: bool, phase: StringName, duration: float) -> void:
 	var w := weapon()
@@ -1500,8 +1674,17 @@ func play_reload_fx(first_person: bool, phase: StringName, duration: float) -> v
 		viewmodel.play_action(phase, duration)
 	if phase == &"reload" or phase == &"reload_start":
 		_tp_action(&"reload", duration if phase == &"reload" else 0.0)
-	if w.reload_sound:
-		Sfx.play_stream(world, w.reload_sound, head.global_position, 1.0, first_person, -4.0)
+	if w.snd("reload_open"):
+		# break action: open, shells in, snap shut, spread over the reload
+		var steps := [[0.0, "reload_open"], [0.4, "reload_load"], [0.8, "reload_close"]]
+		for st in steps:
+			var s := w.snd(st[1])
+			var sdb := w.db(st[1])
+			get_tree().create_timer(maxf(0.01, duration * float(st[0]))).timeout.connect(func() -> void:
+				if is_instance_valid(self) and alive and weapon() == w:
+					Sfx.play_stream(world, s, head.global_position, 1.0, first_person, -2.0 + sdb))
+	elif w.reload_sound:
+		Sfx.play_stream(world, w.reload_sound, head.global_position, 1.0, first_person, -4.0 + w.db("reload"))
 	elif first_person:
 		Sfx.play(world, "reload", head.global_position, 1.0, true, -6.0)
 
@@ -1520,7 +1703,10 @@ func play_melee_fx(first_person: bool, weapon_attack: bool) -> void:
 		else:
 			viewmodel.play_action(&"melee", maxf(QUICK_MELEE_ANIM, viewmodel.action_length(&"melee")))
 	_tp_action(StringName(w.tp_attack_action) if (weapon_attack and w.is_melee()) else &"punch")
-	Sfx.play(world, "swing", head.global_position, 0.8 if w.is_melee() else 1.3, first_person)
+	if weapon_attack and w.snd("miss"):
+		Sfx.play_stream(world, w.snd("miss"), head.global_position, 1.0, first_person, -2.0 + w.db("miss"))
+	else:
+		Sfx.play(world, "swing", head.global_position, 0.8 if w.is_melee() else 1.3, first_person)
 
 # ---------------------------------------------------------------- networking
 
@@ -1617,6 +1803,7 @@ func respawn_at(pos: Vector3) -> void:
 		net_yaw = rotation.y
 	head.rotation.x = 0.0
 	if model:
+		Gore.restore(self)   # a head popped off last life comes back
 		model.revive()
 	_set_visible_alive(true)
 	if viewmodel:
@@ -1695,10 +1882,24 @@ func _bot_physics(delta: float) -> void:
 		_move(Vector3.ZERO, 0.0, false, delta)
 		return
 	var w := weapon()
+	if bot_away > 0.0:
+		# said brb: standing there until they're back
+		bot_away -= delta
+		if bot_away <= 0.0:
+			set_meta("chat_next", 0.0)
+			world.bot_say(self, "back", "", 1.0)
+		else:
+			crouching = false
+			sprinting = false
+			bot_target = null
+			_move(Vector3.ZERO, 0.0, false, delta)
+			return
 	if bot_quirk == "afk":
 		bot_afk_wake -= delta
 		if bot_afk_wake < -randf_range(60.0, 100.0):
 			bot_afk_wake = 20.0   # back for a bit, then off again
+			set_meta("chat_next", 0.0)
+			world.bot_say(self, "back", "", 0.6)
 		if bot_afk_wake <= 0.0:
 			# away from keyboard: standing there, the view drifting a little
 			crouching = false
@@ -2015,24 +2216,30 @@ func _bot_avoid_props(dir: Vector3) -> Vector3:
 		push += side * (1.0 - d / 2.6) * 1.5
 	return (flat + push).normalized()
 
-## Kerbs, stair lips and low ledges stop a capsule dead: measure the lip ahead and hop it when the
-## jump can actually clear it and there is head room above. Taller things (crates are 1.1 m) are
-## left alone - those get steered around by _bot_avoid_props instead.
+## A ledge walking can't take (taller than STEP_HEIGHT, up to what a jump clears) right ahead: hop
+## it, when there is head room above. Stairs and kerbs are just walked up (_step_ahead), so this
+## measures each rise on its own (a flight of steps adds up but is never one tall lip). Taller
+## things (crates are 1.1 m) are left alone - those get steered around by _bot_avoid_props instead.
 func _bot_should_hop(dir: Vector3) -> bool:
 	if not is_on_floor() or dir.length_squared() < 0.04:
 		return false
 	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
 	var space := get_world_3d().direct_space_state
-	var ahead := global_position + flat * 0.8
-	var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead + Vector3(0, 1.5, 0), ahead, 1 | 4))
-	if down.is_empty():
-		return false
-	var lip: float = float(down["position"].y) - global_position.y
-	# jump apex is ~0.9 m, so only a real step-up lower than that is worth hopping
-	if lip < 0.25 or lip > 0.8:
-		return false
-	var top: Vector3 = down["position"]
-	return space.intersect_ray(PhysicsRayQueryParameters3D.create(top + Vector3(0, 0.2, 0), top + Vector3(0, 1.9, 0), 1)).is_empty()
+	var prev := global_position.y
+	for d in [0.5, 0.65, 0.8, 0.95]:
+		var ahead: Vector3 = global_position + flat * float(d)
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead + Vector3(0, 1.5, 0), ahead + Vector3(0, -0.3, 0), 1 | 4))
+		if down.is_empty():
+			return false
+		var h: float = float(down["position"].y)
+		if h - prev > STEP_HEIGHT + 0.02:
+			# jump apex is ~0.9 m, so only a ledge lower than that is worth hopping
+			if h - global_position.y > 0.8:
+				return false
+			var top: Vector3 = down["position"]
+			return space.intersect_ray(PhysicsRayQueryParameters3D.create(top + Vector3(0, 0.2, 0), top + Vector3(0, 1.9, 0), 1)).is_empty()
+		prev = maxf(prev, h)
+	return false
 
 ## Gravity-gun bots walk to the nearest prop and pick it up.
 func _bot_seek_prop(delta: float, turn: float) -> Vector3:

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://drrc3l02tfg8a"
+path="res://.godot/imported/RailGun.obj-0389e1ead0bf3a4bbe32a80eae67077c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/RailGun.obj-0389e1ead0bf3a4bbe32a80eae67077c.mesh"]
+
+source_file="res://myassets/weapons/new/PlayStation - Quake II - Weapons - Rail Gun/RailGun.obj"
+dest_files=["res://.godot/imported/RailGun.obj-0389e1ead0bf3a4bbe32a80eae67077c.mesh", "res://.godot/imported/RailGun.obj-0389e1ead0bf3a4bbe32a80eae67077c.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

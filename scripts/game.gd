@@ -35,6 +35,7 @@ var cheater_title := "CHEATER"
 var grenade_choice := true    # players may pick their grenade (off: everyone gets a random one)
 var grenade := "random"       # your pick: random | frag | plasma
 var overkill := true          # kill someone enough times and they come after you
+var gore := 2                 # 0 off, 1 blood, 2 full (head pops and gibs); yours only
 var allow_small := true       # characters the locker / random picks may use
 var allow_big := true
 # your nameplate: a title under your name and its colour
@@ -104,6 +105,10 @@ func load_settings() -> void:
 		join_ip = cf.get_value("net", "ip", join_ip)
 		port = cf.get_value("net", "port", port)
 		bots = cf.get_value("bots", "roster", [])
+		# "Havoc" is the cheater's name now; the old 4th default bot becomes Spike
+		for b in bots:
+			if b is Dictionary and String(b.get("name", "")).to_lower() == "havoc":
+				b["name"] = "Spike"
 		audio_device = cf.get_value("audio", "device", audio_device)
 		audio_db = cf.get_value("audio", "volume_db", audio_db)
 		music_db = cf.get_value("audio", "music_db", music_db)
@@ -117,6 +122,7 @@ func load_settings() -> void:
 		allow_small = cf.get_value("rules", "allow_small", allow_small)
 		allow_big = cf.get_value("rules", "allow_big", allow_big)
 		grenade = cf.get_value("player", "grenade", grenade)
+		gore = cf.get_value("player", "gore", gore)
 		player_title = cf.get_value("player", "title", player_title)
 		plate_color = cf.get_value("player", "plate_color", plate_color)
 	ensure_bot_roster(12)
@@ -148,6 +154,7 @@ func save_settings() -> void:
 	cf.set_value("rules", "allow_small", allow_small)
 	cf.set_value("rules", "allow_big", allow_big)
 	cf.set_value("player", "grenade", grenade)
+	cf.set_value("player", "gore", gore)
 	cf.set_value("player", "title", player_title)
 	cf.set_value("player", "plate_color", plate_color)
 	cf.save(SETTINGS_PATH)

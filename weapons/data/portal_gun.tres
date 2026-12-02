@@ -1,15 +1,21 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_jdotv"]
-[ext_resource type="PackedScene" path="res://weapons/models/portal_gun_view.tscn" id="2_dqs8o"]
-[ext_resource type="PackedScene" path="res://weapons/models/portal_gun_world.tscn" id="3_0plfx"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_pbknn"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/portalgun_shoot_blue.wav" id="2_yu33f"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/portalgun_shoot_orange.wav" id="3_lwxri"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/portal_openblue.wav" id="4_w3vr3"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/portal_openorange.wav" id="5_gtbqw"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/portal_close.wav" id="6_5s1v0"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/portal_ambient_loop.wav" id="7_1uk3a"]
+[ext_resource type="PackedScene" path="res://weapons/models/portal_gun_view.tscn" id="8_3pryc"]
+[ext_resource type="PackedScene" path="res://weapons/models/portal_gun_world.tscn" id="9_n41yx"]
 
 [resource]
-script = ExtResource("1_jdotv")
+script = ExtResource("1_pbknn")
 display_name = "Portal Gun"
 behavior = "portal"
-view_model = ExtResource("2_dqs8o")
-world_model = ExtResource("3_0plfx")
+view_model = ExtResource("8_3pryc")
+world_model = ExtResource("9_n41yx")
 hold_style = "heavy"
 source_game = "Portal"
 damage = 0.0
@@ -18,5 +24,21 @@ magazine = 0
 can_aim = false
 fallback_sound = "portal"
 sound_pitch = 1.4
+sounds = {
+"close": ExtResource("6_5s1v0"),
+"fire_blue": ExtResource("2_yu33f"),
+"fire_orange": ExtResource("3_lwxri"),
+"open_blue": ExtResource("4_w3vr3"),
+"open_orange": ExtResource("5_gtbqw"),
+"portal_loop": ExtResource("7_1uk3a")
+}
+sound_db = {
+"close": 4.6,
+"fire_blue": 3.0,
+"fire_orange": 3.0,
+"open_blue": 5.9,
+"open_orange": 2.4,
+"portal_loop": -5.3
+}
 tracer_color = Color(0.3, 0.7, 1, 1)
 show_tracer = false

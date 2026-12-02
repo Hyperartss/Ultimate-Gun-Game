@@ -1,16 +1,19 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="AudioStream" path="res://audio/game/shot_20g.ogg" id="1_52m02"]
-[ext_resource type="AudioStream" path="res://audio/game/reload_break.ogg" id="2_1w6gf"]
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_4asdq"]
-[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_view.tscn" id="4_0gsu7"]
-[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_world.tscn" id="5_4f5uw"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/supershotgun_shoot.wav" id="1_0gsu7"]
+[ext_resource type="AudioStream" path="res://audio/game/reload_break.ogg" id="2_4f5uw"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_82mm0"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/supershotgun open.wav" id="4_k7s7a"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/supershotgun load.wav" id="5_ychhr"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/supershotgun close.wav" id="6_n1lht"]
+[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_view.tscn" id="7_hkpg5"]
+[ext_resource type="PackedScene" path="res://weapons/models/super_shotgun_world.tscn" id="8_iotcx"]
 
 [resource]
-script = ExtResource("3_4asdq")
+script = ExtResource("3_82mm0")
 display_name = "Super Shotgun"
-view_model = ExtResource("4_0gsu7")
-world_model = ExtResource("5_4f5uw")
+view_model = ExtResource("7_hkpg5")
+world_model = ExtResource("8_iotcx")
 source_game = "Doom"
 damage = 11.0
 fire_rate = 0.9
@@ -22,8 +25,18 @@ recoil = 5.0
 body_one_shot = true
 one_shot_range = 7.0
 can_aim = false
-fire_sound = ExtResource("1_52m02")
-reload_sound = ExtResource("2_1w6gf")
+fire_sound = ExtResource("1_0gsu7")
+reload_sound = ExtResource("2_4f5uw")
 fallback_sound = "heavy"
-sound_pitch = 0.85
+sounds = {
+"reload_close": ExtResource("6_n1lht"),
+"reload_load": ExtResource("5_ychhr"),
+"reload_open": ExtResource("4_k7s7a")
+}
+sound_db = {
+"fire": -5.4,
+"reload_close": 2.0,
+"reload_load": 3.1,
+"reload_open": 3.9
+}
 bot_range = 8.0

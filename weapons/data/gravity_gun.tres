@@ -1,15 +1,20 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_ykb1g"]
-[ext_resource type="PackedScene" path="res://weapons/models/gravity_gun_view.tscn" id="2_ejpeg"]
-[ext_resource type="PackedScene" path="res://weapons/models/gravity_gun_world.tscn" id="3_ubskh"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_jfkws"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/gavitygun_pickup.wav" id="2_wc3k3"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/gavitygun_hold_loop.wav" id="3_6r4sj"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/gravitygun_drop.wav" id="4_xdhha"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/gravitygun_launch.wav" id="5_jxpv0"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/gravitygun_missproporgrabnothing.wav" id="6_qos4b"]
+[ext_resource type="PackedScene" path="res://weapons/models/gravity_gun_view.tscn" id="7_he30o"]
+[ext_resource type="PackedScene" path="res://weapons/models/gravity_gun_world.tscn" id="8_tklam"]
 
 [resource]
-script = ExtResource("1_ykb1g")
+script = ExtResource("1_jfkws")
 display_name = "Gravity Gun"
 behavior = "gravity"
-view_model = ExtResource("2_ejpeg")
-world_model = ExtResource("3_ubskh")
+view_model = ExtResource("7_he30o")
+world_model = ExtResource("8_tklam")
 hold_style = "heavy"
 source_game = "Half-Life 2"
 damage = 0.0
@@ -18,6 +23,20 @@ magazine = 0
 can_aim = false
 fallback_sound = "heavy"
 sound_pitch = 1.6
+sounds = {
+"drop": ExtResource("4_xdhha"),
+"dry": ExtResource("6_qos4b"),
+"grab": ExtResource("2_wc3k3"),
+"hold_loop": ExtResource("3_6r4sj"),
+"launch": ExtResource("5_jxpv0")
+}
+sound_db = {
+"drop": 0.8,
+"dry": -5.5,
+"grab": 1.3,
+"hold_loop": -4.3,
+"launch": -0.8
+}
 tracer_color = Color(1, 0.6, 0.15, 1)
 show_tracer = false
 bot_range = 15.0

@@ -1,14 +1,15 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_wajlx"]
-[ext_resource type="PackedScene" path="res://weapons/models/zapper_view.tscn" id="2_k58g0"]
-[ext_resource type="PackedScene" path="res://weapons/models/zapper_world.tscn" id="3_5n1lq"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/zappershoot.wav" id="1_k58g0"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_5n1lq"]
+[ext_resource type="PackedScene" path="res://weapons/models/zapper_view.tscn" id="3_qqnuq"]
+[ext_resource type="PackedScene" path="res://weapons/models/zapper_world.tscn" id="4_xtjqb"]
 
 [resource]
-script = ExtResource("1_wajlx")
+script = ExtResource("2_5n1lq")
 display_name = "Zapper"
-view_model = ExtResource("2_k58g0")
-world_model = ExtResource("3_5n1lq")
+view_model = ExtResource("3_qqnuq")
+world_model = ExtResource("4_xtjqb")
 hold_style = "pistol"
 source_game = "Duck Hunt"
 damage = 55.0
@@ -17,7 +18,10 @@ spread = 0.3
 magazine = 3
 reload_time = 1.2
 zoom_fov = 50.0
+fire_sound = ExtResource("1_k58g0")
 fallback_sound = "laser"
-sound_pitch = 1.8
+sound_db = {
+"fire": 10.0
+}
 show_tracer = false
 bot_range = 22.0

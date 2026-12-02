@@ -1,28 +1,41 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_rnsfa"]
-[ext_resource type="PackedScene" path="res://weapons/models/needler_view.tscn" id="2_6i5ui"]
-[ext_resource type="PackedScene" path="res://weapons/models/needler_world.tscn" id="3_d01mi"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/needler_shoot.wav" id="1_s5t34"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/needle_reload.wav" id="2_s6o82"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="3_kht17"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/needler_explode.wav" id="4_tvyq7"]
+[ext_resource type="PackedScene" path="res://weapons/models/needler_view.tscn" id="5_ffaa7"]
+[ext_resource type="PackedScene" path="res://weapons/models/needler_world.tscn" id="6_drrhd"]
 
 [resource]
-script = ExtResource("1_rnsfa")
+script = ExtResource("3_kht17")
 display_name = "Needler"
 behavior = "needler"
-view_model = ExtResource("2_6i5ui")
-world_model = ExtResource("3_d01mi")
+view_model = ExtResource("5_ffaa7")
+world_model = ExtResource("6_drrhd")
 hold_style = "pistol"
 source_game = "Halo"
-damage = 9.0
+damage = 11.0
 fire_rate = 8.6
 automatic = true
 magazine = 19
 reload_time = 2.4
 recoil = 0.3
 can_aim = false
-projectile_speed = 26.0
-homing = 3.5
+projectile_speed = 34.0
+homing = 6.0
+supercombine_count = 6
+fire_sound = ExtResource("1_s5t34")
+reload_sound = ExtResource("2_s6o82")
 fallback_sound = "laser"
-sound_pitch = 1.9
+sounds = {
+"explode": ExtResource("4_tvyq7")
+}
+sound_db = {
+"explode": 8.3,
+"fire": 4.5,
+"reload": 3.7
+}
 tracer_color = Color(1, 0.35, 0.9, 1)
 show_tracer = false
 bot_range = 18.0

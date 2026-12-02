@@ -1,15 +1,17 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="1_4mlhg"]
-[ext_resource type="PackedScene" path="res://weapons/models/bfg_view.tscn" id="2_t2c7m"]
-[ext_resource type="PackedScene" path="res://weapons/models/bfg_world.tscn" id="3_p2dag"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/BFG-shoot.wav" id="1_p2dag"]
+[ext_resource type="Script" path="res://scripts/weapon_data.gd" id="2_kgtdk"]
+[ext_resource type="AudioStream" path="res://myassets/sounds/BFG explode.wav" id="3_xyomt"]
+[ext_resource type="PackedScene" path="res://weapons/models/bfg_view.tscn" id="4_4x2w6"]
+[ext_resource type="PackedScene" path="res://weapons/models/bfg_world.tscn" id="5_cqsrd"]
 
 [resource]
-script = ExtResource("1_4mlhg")
+script = ExtResource("2_kgtdk")
 display_name = "BFG 9000"
 behavior = "projectile"
-view_model = ExtResource("2_t2c7m")
-world_model = ExtResource("3_p2dag")
+view_model = ExtResource("4_4x2w6")
+world_model = ExtResource("5_cqsrd")
 hold_style = "heavy"
 source_game = "Doom"
 damage = 0.0
@@ -24,8 +26,15 @@ splash_radius = 5.0
 splash_damage = 200.0
 projectile_kind = "bfg"
 fire_delay = 0.75
+fire_sound = ExtResource("1_p2dag")
 fallback_sound = "laser"
-sound_pitch = 0.45
+sounds = {
+"explode": ExtResource("3_xyomt")
+}
+sound_db = {
+"explode": 0.4,
+"fire": -0.2
+}
 tracer_color = Color(0.4, 1, 0.4, 1)
 show_tracer = false
 bot_range = 18.0
