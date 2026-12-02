@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7qfkfaooythx"
-path="res://.godot/imported/ice_fields_cap_metal.png-b06649575800e97f68bc41c964f61f31.ctex"
+path.s3tc="res://.godot/imported/ice_fields_cap_metal.png-b06649575800e97f68bc41c964f61f31.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "22a29f2a4b08f1056330ec6aeb71e45a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/maps/ice_fields_cap_metal.png"
-dest_files=["res://.godot/imported/ice_fields_cap_metal.png-b06649575800e97f68bc41c964f61f31.ctex"]
+dest_files=["res://.godot/imported/ice_fields_cap_metal.png-b06649575800e97f68bc41c964f61f31.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

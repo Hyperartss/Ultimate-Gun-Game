@@ -3,5 +3,6 @@
 /builds/
 
 # Godot 4 editor cache / imports (regenerated on open)
-.godot/
+.godot/**
 /android/
+".godot/" 

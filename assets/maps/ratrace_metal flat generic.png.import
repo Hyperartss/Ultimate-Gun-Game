@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcc4t2et7pyyd"
-path="res://.godot/imported/ratrace_metal flat generic.png-2f3aec5c779af1a5e8dba352aa29ae83.ctex"
+path.s3tc="res://.godot/imported/ratrace_metal flat generic.png-2f3aec5c779af1a5e8dba352aa29ae83.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6d4e13a6ccde67e39fe5abef01b7f2d1"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/maps/ratrace_metal flat generic.png"
-dest_files=["res://.godot/imported/ratrace_metal flat generic.png-2f3aec5c779af1a5e8dba352aa29ae83.ctex"]
+dest_files=["res://.godot/imported/ratrace_metal flat generic.png-2f3aec5c779af1a5e8dba352aa29ae83.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

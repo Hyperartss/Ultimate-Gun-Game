@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdkq4yg3bn2rt"
-path="res://.godot/imported/ratrace_tech dense circuits.png-0d4d7fd40a5007e29c0ab48a5c85bf52.ctex"
+path.s3tc="res://.godot/imported/ratrace_tech dense circuits.png-0d4d7fd40a5007e29c0ab48a5c85bf52.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b15b1209d85a3d19d11dd30e3b968214"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/maps/ratrace_tech dense circuits.png"
-dest_files=["res://.godot/imported/ratrace_tech dense circuits.png-0d4d7fd40a5007e29c0ab48a5c85bf52.ctex"]
+dest_files=["res://.godot/imported/ratrace_tech dense circuits.png-0d4d7fd40a5007e29c0ab48a5c85bf52.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

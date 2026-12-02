@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sh3yw28ri7bl"
-path="res://.godot/imported/ice_fields_beaver ladder.png-623c0f749f76bb434ef6d0c59ac30e89.ctex"
+path.s3tc="res://.godot/imported/ice_fields_beaver ladder.png-623c0f749f76bb434ef6d0c59ac30e89.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5a85123c1ebab0aaff8233ff87d02dca"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/maps/ice_fields_beaver ladder.png"
-dest_files=["res://.godot/imported/ice_fields_beaver ladder.png-623c0f749f76bb434ef6d0c59ac30e89.ctex"]
+dest_files=["res://.godot/imported/ice_fields_beaver ladder.png-623c0f749f76bb434ef6d0c59ac30e89.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
