@@ -167,6 +167,7 @@ Open it from the main menu with **ANIMATION EDITOR**. Pick a weapon, then choose
   - Click a bone dot in the view to select that bone, or use the list. The dropdown filters to Left side, Right side or Weapon parts, and the search box finds bones by name. Bones you've changed show a dot (•) in the list.
   - Bone edits work the same way as the weapon: set them on the **Rest pose** (applies to every action, e.g. fixing a grip) or as **Keys** on the timeline (e.g. curling fingers, slide recoil, the off hand reaching for a magazine).
   - Each target only blends between the keys that contain it, so keying a finger doesn't disturb the weapon's keys.
+  - Fingers work on every weapon. On the guns whose hands are fitted to the grip by code (Zapper, Noisy Cricket, DL-44 and the other fiction guns, in both views), your finger and thumb edits are applied after the grip closes the hand, on top of it (`BoneOffsetModifier.after_hand_ik`; `tests/fingertest.tscn` checks it).
 - **Hand grips** (`✋ RIGHT HAND GRIP` / `✋ LEFT HAND GRIP` in TARGET, or click the orange **R** / blue **L** rings in the view): move where each hand holds the weapon, for **every action** of that view. This is the main fix for a weapon that isn't held right.
   - In first person they move the hand on the gun. In third person they slide the gun in the hand.
   - First person: only weapons built with IK hands have grips (the fiction / custom weapons). The Retro pack guns (pistol, SMG, shotgun, rifle, AWP...) have animated hands; fix those with the whole weapon and the hand / finger bones.

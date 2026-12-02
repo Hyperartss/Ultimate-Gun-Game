@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponAnimProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_anim_profile.gd" id="1_bxunl"]
+
+[resource]
+script = ExtResource("1_bxunl")
+fp_keys = {
+"idle": [{
+"bones": {
+"Arms/ArmsRig/Skeleton3D:f_index.01.R": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-32.539047, 59.833702, -30.480453)
+},
+"Arms/ArmsRig/Skeleton3D:thumb.03.R": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(4.5, 0, 0)
+}
+},
+"t": 0.0
+}]
+}
+fp_grips = {
+"GripL": {
+"pos": Vector3(-0.06366497, 0.008535828, -0.006024952),
+"rot": Vector3(0, 0, 0)
+}
+}

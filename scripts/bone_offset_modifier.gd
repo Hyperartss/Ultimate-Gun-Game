@@ -7,8 +7,31 @@ extends SkeletonModifier3D
 
 var source: Object
 var prefix := ""
+## Bone names this one leaves alone / applies alone. HandIK rebuilds the fingers from scratch to
+## close them on the grip, so finger offsets go in a second modifier placed after it (see
+## after_hand_ik), and the first one skips them.
+var skip := {}
+var only := {}
+## The second modifier reads its source and prefix from the main one (they can change).
+var main: BoneOffsetModifier
+
+## A modifier for just the hand bones, added after `ik` so finger edits land on top of the grip.
+static func after_hand_ik(ik: HandIK, main_mod: BoneOffsetModifier) -> BoneOffsetModifier:
+	var bones := HandIK.hand_bones(ik.rig)
+	main_mod.skip = bones
+	var m := BoneOffsetModifier.new()
+	m.name = "HandBoneOffsets"
+	m.main = main_mod
+	m.only = bones
+	var sk := ik.get_parent()
+	sk.add_child(m)
+	sk.move_child(m, ik.get_index() + 1)
+	return m
 
 func _process_modification() -> void:
+	if main != null and is_instance_valid(main):
+		source = main.source
+		prefix = main.prefix
 	if source == null or not is_instance_valid(source):
 		return
 	var offs: Dictionary = source.get_bone_offsets()
@@ -25,6 +48,8 @@ func _process_modification() -> void:
 		elif n.begins_with(prefix):
 			n = n.substr(prefix.length())
 		else:
+			continue
+		if (not only.is_empty() and not only.has(n)) or skip.has(n):
 			continue
 		var i := sk.find_bone(n)
 		if i < 0:

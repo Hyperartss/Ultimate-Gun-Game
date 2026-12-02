@@ -535,6 +535,11 @@ func _setup_hand_ik() -> void:
 				g.origin = g.origin.lerp(item.global_transform * (s[0] as Vector3), w)
 			left_t.global_transform = g
 	sk.add_child(hand_ik)
+	# finger edits from the animation editor go on after the grip curl, not under it
+	for c in sk.get_children():
+		if c is BoneOffsetModifier and (c as BoneOffsetModifier).main == null:
+			BoneOffsetModifier.after_hand_ik(hand_ik, c)
+			break
 
 static func _sample_left(keys: Array, t: float) -> Array:
 	if t <= float(keys[0]["t"]):

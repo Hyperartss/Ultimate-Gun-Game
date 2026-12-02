@@ -143,6 +143,7 @@ func setup(path: String) -> bool:
 	hand_ik = HandIK.new()
 	hand_ik.rig = "humanoid"
 	skeleton.add_child(hand_ik)
+	BoneOffsetModifier.after_hand_ik(hand_ik, bone_mod)   # finger edits on top of the grip
 	_chest = _find_bone(["UpperChest", "Chest", "Spine"])
 	return true
 

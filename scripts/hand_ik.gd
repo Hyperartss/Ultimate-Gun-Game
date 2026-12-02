@@ -73,6 +73,18 @@ var max_shoulder_slide := 0.0
 ## Close the fingers of a hand that has no grip (a relaxed half-fist instead of the clip's).
 var idle_curl_l := -1.0
 
+## Every finger and thumb bone name of a rig, as a set.
+static func hand_bones(rig_name: String) -> Dictionary:
+	var out := {}
+	var def: Dictionary = RIGS.get(rig_name, {})
+	for side in def:
+		for chain in def[side].get("fingers", []):
+			for b in chain:
+				out[String(b)] = true
+		for b in def[side].get("thumb", []):
+			out[String(b)] = true
+	return out
+
 var _cal := {}
 ## Debug: per side [distance to wrist goal, arm length, shoulder (skeleton space)].
 var last_reach := {}
