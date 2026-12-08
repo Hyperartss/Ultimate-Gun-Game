@@ -5,6 +5,45 @@
 [resource]
 script = ExtResource("1_x1ejt")
 fp_keys = {
+"ads_fire": [{
+"pos": Vector3(-0.17, 0.18, 0.1),
+"rot": Vector3(-5, -5, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.17, 0.1832, 0.124),
+"rot": Vector3(-2.6, -5, 0),
+"t": 0.03
+}, {
+"pos": Vector3(-0.17, 0.18, 0.1),
+"rot": Vector3(-5, -5, 0),
+"t": 0.07
+}],
+"ads_idle": [{
+"pos": Vector3(-0.17, 0.18, 0.1),
+"rot": Vector3(-5, -5, 0),
+"t": 0.0
+}],
+"ads_walk": [{
+"pos": Vector3(-0.17, 0.18, 0.1),
+"rot": Vector3(-5, -5, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.16600001, 0.17600001, 0.1),
+"rot": Vector3(-5.4, -4.7, 0),
+"t": 0.18
+}, {
+"pos": Vector3(-0.17, 0.18, 0.1),
+"rot": Vector3(-5, -5, 0),
+"t": 0.36
+}, {
+"pos": Vector3(-0.174, 0.17600001, 0.1),
+"rot": Vector3(-5.4, -5.3, 0),
+"t": 0.54
+}, {
+"pos": Vector3(-0.17, 0.18, 0.1),
+"rot": Vector3(-5, -5, 0),
+"t": 0.72
+}],
 "draw": [{
 "pos": Vector3(0.12, -0.3, 0.08),
 "rot": Vector3(-35, -25, -25),
@@ -103,4 +142,13 @@ fp_left = {
 "t": 1.55,
 "w": 0.0
 }]
+}
+fp_mag = {
+"action": "reload",
+"color": Color(0.2, 0.22, 0.2, 1),
+"events": [[0.2, "grab"], [0.42, "drop"], [0.58, "new"], [0.97, "seat"], [1.1, "hide"]],
+"kind": "mag",
+"shape": "box",
+"size": Vector3(0.03, 0.14, 0.045),
+"slot_pos": Vector3(0, -0.1, -0.12)
 }

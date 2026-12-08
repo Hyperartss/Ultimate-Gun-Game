@@ -15,7 +15,7 @@ func _ready() -> void:
 		jobs.append(String(args[i]).split(":"))
 	ed = load("res://scenes/anim_editor.tscn").instantiate()
 	add_child(ed)
-	ed.show_guides = false
+	ed.show_guides = OS.get_environment("GUIDES") == "1"
 func _process(_d: float) -> void:
 	if wait > 0:
 		wait -= 1

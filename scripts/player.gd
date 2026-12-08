@@ -798,7 +798,7 @@ func _human_physics(delta: float) -> void:
 		inp = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var w := weapon()
 	crouching = not blocked and Input.is_action_pressed("crouch")
-	var want_ads := not blocked and Input.is_action_pressed("aim") and w.can_aim and w.behavior == "gun" and w.alt_attack == "none" and reload_t <= 0.0
+	var want_ads := not blocked and Input.is_action_pressed("aim") and w.can_aim and w.behavior in ["gun", "projectile"] and w.alt_attack == "none" and reload_t <= 0.0
 	ads = want_ads
 	sprinting = not blocked and Input.is_action_pressed("sprint") and inp.y < -0.2 and not ads and not crouching
 	var speed := WALK_SPEED

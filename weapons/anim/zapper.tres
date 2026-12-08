@@ -5,6 +5,45 @@
 [resource]
 script = ExtResource("1_0smr7")
 fp_keys = {
+"ads_fire": [{
+"pos": Vector3(-0.17, 0.1, 0.1),
+"rot": Vector3(-3, -5, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.17, 0.104, 0.13),
+"rot": Vector3(0, -5, 0),
+"t": 0.03
+}, {
+"pos": Vector3(-0.17, 0.1, 0.1),
+"rot": Vector3(-3, -5, 0),
+"t": 0.18
+}],
+"ads_idle": [{
+"pos": Vector3(-0.17, 0.1, 0.1),
+"rot": Vector3(-3, -5, 0),
+"t": 0.0
+}],
+"ads_walk": [{
+"pos": Vector3(-0.17, 0.1, 0.1),
+"rot": Vector3(-3, -5, 0),
+"t": 0.0
+}, {
+"pos": Vector3(-0.16600001, 0.096, 0.1),
+"rot": Vector3(-3.4, -4.7, 0),
+"t": 0.18
+}, {
+"pos": Vector3(-0.17, 0.1, 0.1),
+"rot": Vector3(-3, -5, 0),
+"t": 0.36
+}, {
+"pos": Vector3(-0.174, 0.096, 0.1),
+"rot": Vector3(-3.4, -5.3, 0),
+"t": 0.54
+}, {
+"pos": Vector3(-0.17, 0.1, 0.1),
+"rot": Vector3(-3, -5, 0),
+"t": 0.72
+}],
 "draw": [{
 "pos": Vector3(0.03, -0.28, 0.05),
 "rot": Vector3(-40, 0, -8),
@@ -42,14 +81,52 @@ fp_keys = {
 }, {
 "pos": Vector3(0.02, 0.08, 0.06),
 "rot": Vector3(55, 0, -15),
-"t": 0.7
+"t": 0.8
 }, {
 "pos": Vector3(0, -0.02, 0),
 "rot": Vector3(-6, 0, 0),
-"t": 0.95
+"t": 1.0
 }, {
 "pos": Vector3(0, 0, 0),
 "rot": Vector3(0, 0, 0),
 "t": 1.2
 }]
+}
+fp_left = {
+"reload": [{
+"pos": Vector3(-0.03, -0.025, 0.01),
+"t": 0.0,
+"w": 0.0
+}, {
+"pos": Vector3(0, -0.02, -0.095),
+"t": 0.25,
+"w": 1.0
+}, {
+"pos": Vector3(-0.12, -0.3, 0.08),
+"t": 0.45,
+"w": 1.0
+}, {
+"pos": Vector3(-0.08, -0.22, 0.06),
+"t": 0.55,
+"w": 1.0
+}, {
+"pos": Vector3(0, -0.02, -0.095),
+"t": 0.72,
+"w": 1.0
+}, {
+"pos": Vector3(-0.03, -0.025, 0.01),
+"t": 0.95,
+"w": 0.0
+}]
+}
+fp_mag = {
+"action": "reload",
+"events": [[0.25, "grab"], [0.4, "drop"], [0.5, "new"], [0.72, "seat"]],
+"kind": "battery",
+"part": "Battery"
+}
+fp_parts = {
+"Battery": {
+"islands": [Vector3(-0.012, -0.042, -0.107), Vector3(0.012, 0.006, -0.083)]
+}
 }

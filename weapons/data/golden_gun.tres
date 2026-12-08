@@ -19,6 +19,7 @@ spread = 0.4
 magazine = 1
 reload_time = 1.6
 recoil = 2.5
+can_aim = false
 zoom_fov = 50.0
 fire_sound = ExtResource("1_mgvc7")
 reload_sound = ExtResource("2_kvp6i")

@@ -32,16 +32,101 @@ fp_keys = {
 "rot": Vector3(0, 0, 0),
 "t": 0.0
 }, {
-"pos": Vector3(0, -0.32, 0.05),
-"rot": Vector3(-30, 0, 0),
+"pos": Vector3(-0.08, 0.05, 0),
+"rot": Vector3(20, 15, 10),
 "t": 0.25
 }, {
-"pos": Vector3(0, -0.32, 0.05),
-"rot": Vector3(-30, 0, 0),
-"t": 0.95
+"pos": Vector3(-0.08, 0.05, 0),
+"rot": Vector3(20, 15, 10),
+"t": 0.9
+}, {
+"pos": Vector3(-0.08, 0.04, 0),
+"rot": Vector3(17, 15, 10),
+"t": 1.0
 }, {
 "pos": Vector3(0, 0, 0),
 "rot": Vector3(0, 0, 0),
-"t": 1.2
+"t": 1.4
+}, {
+"bones": {
+"part:Hatch": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.1
+}, {
+"bones": {
+"part:Hatch": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(58, 0, 0)
+}
+},
+"t": 0.2
+}, {
+"bones": {
+"part:Hatch": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(58, 0, 0)
+}
+},
+"t": 0.78
+}, {
+"bones": {
+"part:Hatch": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.88
 }]
+}
+fp_bone_rest = {
+"part:Hatch": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-43, 0, 0)
+}
+}
+fp_left = {
+"reload": [{
+"pos": Vector3(-0.03, -0.02, 0),
+"t": 0.0,
+"w": 0.0
+}, {
+"pos": Vector3(-0.12, -0.25, 0.08),
+"t": 0.3,
+"w": 1.0
+}, {
+"pos": Vector3(0, 0.075, 0.1),
+"t": 0.6,
+"w": 1.0
+}, {
+"pos": Vector3(0, 0.07, 0.055),
+"t": 0.75,
+"w": 1.0
+}, {
+"pos": Vector3(0, 0.095, 0.075),
+"t": 0.85,
+"w": 1.0
+}, {
+"pos": Vector3(-0.03, -0.02, 0),
+"t": 1.15,
+"w": 0.0
+}]
+}
+fp_mag = {
+"action": "reload",
+"color": Color(1, 0.8, 0.2, 1),
+"events": [[0.22, "eject"], [0.4, "new"], [0.75, "seat"], [0.8, "hide"]],
+"kind": "break",
+"shape": "cyl",
+"size": Vector3(0.005, 0.03, 0),
+"slot_pos": Vector3(0, 0.07, 0.045),
+"slot_rot": Vector3(90, 0, 0)
+}
+fp_parts = {
+"Hatch": {
+"box": [Vector3(-0.02, 0.04, 0.049), Vector3(0.02, 0.11, 0.1)],
+"pivot": Vector3(0, 0.05, 0.05)
+}
 }

@@ -20,6 +20,7 @@ ads_spread_mult = 0.0
 magazine = 10
 reload_time = 2.0
 recoil = 2.0
+can_aim = false
 zoom_fov = 30.0
 fire_sound = ExtResource("1_3x786")
 reload_sound = ExtResource("2_fyrji")

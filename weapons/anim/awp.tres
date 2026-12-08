@@ -120,3 +120,12 @@ fp_left = {
 "w": 0.0
 }]
 }
+fp_mag = {
+"action": "reload",
+"color": Color(0.15, 0.15, 0.15, 1),
+"events": [[0.25, "grab"], [0.45, "drop"], [0.7, "new"], [1.35, "seat"], [1.5, "hide"]],
+"kind": "mag",
+"shape": "box",
+"size": Vector3(0.03, 0.09, 0.06),
+"slot_pos": Vector3(0, -0.08, -0.09)
+}

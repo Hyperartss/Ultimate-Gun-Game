@@ -44,20 +44,20 @@ fp_keys = {
 "rot": Vector3(10, 0, 4),
 "t": 0.1
 }, {
-"pos": Vector3(-0.03, 0.08, 0.1),
-"rot": Vector3(-12, 6, 14),
+"pos": Vector3(-0.04, 0.15, 0.07),
+"rot": Vector3(-4, 8, 16),
 "t": 0.2
 }, {
-"pos": Vector3(-0.04, 0.08, 0.11),
-"rot": Vector3(-13, 8, 18),
+"pos": Vector3(-0.05, 0.15, 0.08),
+"rot": Vector3(-5, 10, 20),
 "t": 0.5
 }, {
-"pos": Vector3(-0.04, 0.07, 0.11),
-"rot": Vector3(-14, 8, 18),
+"pos": Vector3(-0.05, 0.14, 0.08),
+"rot": Vector3(-6, 10, 20),
 "t": 0.6
 }, {
-"pos": Vector3(-0.04, 0.08, 0.11),
-"rot": Vector3(-13, 8, 18),
+"pos": Vector3(-0.05, 0.15, 0.08),
+"rot": Vector3(-5, 10, 20),
 "t": 1.08
 }, {
 "pos": Vector3(0, 0.06, 0.03),
@@ -67,6 +67,38 @@ fp_keys = {
 "pos": Vector3(0, 0, 0),
 "rot": Vector3(0, 0, 0),
 "t": 1.4
+}, {
+"bones": {
+"part:Barrels": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.12
+}, {
+"bones": {
+"part:Barrels": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-38, 0, 0)
+}
+},
+"t": 0.2
+}, {
+"bones": {
+"part:Barrels": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(-38, 0, 0)
+}
+},
+"t": 1.08
+}, {
+"bones": {
+"part:Barrels": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 1.15
 }]
 }
 fp_left = {
@@ -99,4 +131,20 @@ fp_left = {
 "t": 1.15,
 "w": 0.0
 }]
+}
+fp_mag = {
+"action": "reload",
+"events": [[0.22, "eject"], [0.3, "new"], [0.6, "seat"]],
+"kind": "break",
+"part": "Shells"
+}
+fp_parts = {
+"Barrels": {
+"islands": [Vector3(-0.06, 0, -0.84), Vector3(0.06, 0.095, -0.06)],
+"pivot": Vector3(0, 0.028, -0.068)
+},
+"Shells": {
+"parent": "Barrels",
+"surfaces": ["buckshot", "buckshot_brass"]
+}
 }

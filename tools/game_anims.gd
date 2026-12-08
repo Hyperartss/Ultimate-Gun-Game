@@ -33,47 +33,69 @@ static func _dip(hold := 1.0, depth := 0.3, tilt := -25.0) -> Array:
 	return [[0.0, Z, Z], [0.3, Vector3(0, -depth, 0.05), Vector3(tilt, 0, 0)],
 		[0.3 + hold, Vector3(0, -depth, 0.05), Vector3(tilt, 0, 0)], [0.6 + hold, Z, Z]]
 
+## Aim-down-sights: the sight line brought onto the screen centre. pos / rot are offsets from
+## the hip pose (rot cancels the hip tilt), kick is how far the gun recoils while aimed.
+## ads_walk sways gently around the aim pose; ads_in / ads_out aren't keyed, so the gun glides
+## into and out of it (WeaponModel._skip_raw_ads).
+static func _ads(pos: Vector3, rot: Vector3, kick := 1.0, fire_len := 0.16) -> Dictionary:
+	var sway := func(dx: float, dy: float) -> Vector3: return pos + Vector3(dx, dy, 0)
+	return {
+		"ads_idle": [[0.0, pos, rot]],
+		"ads_walk": [[0.0, pos, rot], [0.18, sway.call(0.004, -0.004), rot + Vector3(-0.4, 0.3, 0)],
+			[0.36, pos, rot], [0.54, sway.call(-0.004, -0.004), rot + Vector3(-0.4, -0.3, 0)], [0.72, pos, rot]],
+		"ads_fire": [[0.0, pos, rot], [0.03, pos + Vector3(0, 0.004, 0.03) * kick, rot + Vector3(3, 0, 0) * kick],
+			[fire_len, pos, rot]],
+	}
+
 static func anims() -> Dictionary:
 	var V := func(x: float, y: float, z: float) -> Vector3: return Vector3(x, y, z)
 	return {
 	# ---------------------------------------------------------------- Aliens: M41A Pulse Rifle
 	"pulse_rifle": {
-		"based_on": "Aliens vs. Predator (2010) marine M41A: canted mag swap from under the receiver, slap, then a tug on the bolt. Fast stuttering full-auto kick.",
-		"keys": {
+		"based_on": "Aliens vs. Predator (2010) marine M41A: canted mag swap from under the receiver, slap, then a tug on the bolt. Fast stuttering full-auto kick. Aim: stock to the cheek, iron sights centred (Aliens: Colonial Marines style ADS).",
+		"keys": _ads(Vector3(-0.17, 0.18, 0.1), Vector3(-5, -5, 0), 0.8, 0.07).merged({
 			"draw": [[0.0, V.call(0.12, -0.3, 0.08), V.call(-35, -25, -25)], [0.3, V.call(0, 0.01, 0), V.call(2, 0, 0)], [0.45, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.03, V.call(0, 0.004, 0.03), V.call(2.5, 0.3, 0)], [0.07, Z, Z]],
 			"reload": [[0.0, Z, Z], [0.25, V.call(-0.04, -0.03, 0.04), V.call(-6, 8, -32)],
 				[0.55, V.call(-0.04, -0.05, 0.04), V.call(-7, 8, -33)], [0.9, V.call(-0.04, -0.03, 0.04), V.call(-6, 8, -32)],
 				[0.97, V.call(-0.04, -0.01, 0.04), V.call(-4, 8, -30)], [1.05, V.call(-0.04, -0.03, 0.04), V.call(-6, 8, -32)],
 				[1.3, V.call(0, -0.02, 0.04), V.call(3, 0, -8)], [1.4, V.call(0, -0.02, 0.08), V.call(4, 0, -8)], [1.6, Z, Z]],
-		},
+		}),
 		"left": {
 			"reload": [[0.0, V.call(0, 0, -0.27), 0.0], [0.2, V.call(0, -0.08, -0.12), 1.0], [0.55, V.call(-0.08, -0.35, 0.05), 1.0],
 				[0.8, V.call(0, -0.14, -0.12), 1.0], [0.97, V.call(0, -0.07, -0.12), 1.0], [1.15, V.call(-0.05, 0.04, -0.15), 1.0],
 				[1.35, V.call(-0.05, 0.04, -0.05), 1.0], [1.55, V.call(0, 0, -0.27), 0.0]],
 		},
+		"mag": {"kind": "mag", "shape": "box", "size": V.call(0.03, 0.14, 0.045), "color": Color(0.2, 0.22, 0.2), "slot_pos": V.call(0, -0.1, -0.12),
+			"events": [[0.2, "grab"], [0.42, "drop"], [0.58, "new"], [0.97, "seat"], [1.1, "hide"]]},
 	},
 	# ---------------------------------------------------------------- Duck Hunt: Zapper
 	"zapper": {
-		"based_on": "basic - Duck Hunt is a light-gun game with no on-screen gun. Trigger snap on fire; reload is a cowboy barrel-up check.",
+		"based_on": "basic - Duck Hunt is a light-gun game with no on-screen gun. Trigger snap on fire; reload is a cowboy barrel-up check. Aim: pointed straight down the middle, like at the TV. Reload swaps the battery that's on the model.",
 		"basic": ["draw", "fire", "reload"],
-		"keys": {
+		"keys": _ads(Vector3(-0.17, 0.1, 0.1), Vector3(-3, -5, 0), 1.0, 0.18).merged({
 			"draw": _rise(Vector3(0.03, -0.28, 0.05), Vector3(-40, 0, -8)),
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.01, 0.02), V.call(6, 0, 0)], [0.18, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.25, V.call(0.02, 0.08, 0.06), V.call(55, 0, -15)], [0.7, V.call(0.02, 0.08, 0.06), V.call(55, 0, -15)],
-				[0.95, V.call(0, -0.02, 0), V.call(-6, 0, 0)], [1.2, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.25, V.call(0.02, 0.08, 0.06), V.call(55, 0, -15)], [0.8, V.call(0.02, 0.08, 0.06), V.call(55, 0, -15)],
+				[1.0, V.call(0, -0.02, 0), V.call(-6, 0, 0)], [1.2, Z, Z]],
+		}),
+		"left": {
+			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.25, V.call(0, -0.02, -0.095), 1.0], [0.45, V.call(-0.12, -0.3, 0.08), 1.0],
+				[0.55, V.call(-0.08, -0.22, 0.06), 1.0], [0.72, V.call(0, -0.02, -0.095), 1.0], [0.95, V.call(-0.03, -0.025, 0.01), 0.0]],
 		},
+		"mag": {"kind": "battery", "part": "Battery", "events": [[0.25, "grab"], [0.4, "drop"], [0.5, "new"], [0.72, "seat"]]},
+		"parts": {"Battery": {"islands": [V.call(-0.012, -0.042, -0.107), V.call(0.012, 0.006, -0.083)]}},
 	},
 	# ---------------------------------------------------------------- Star Wars: DL-44
 	"dl44": {
-		"based_on": "Star Wars Battlefront: blasters overheat instead of reloading, so reload is a cooldown vent (raised, canted, shaken). Draw is Han's fast hip draw.",
-		"keys": {
+		"based_on": "Star Wars Battlefront: blasters overheat instead of reloading, so reload is a cooldown vent (raised, canted, shaken). Draw is Han's fast hip draw. Aim: Battlefront-style ADS through the top scope.",
+		"keys": _ads(Vector3(-0.17, 0.07, 0.1), Vector3(-3, -5, 0), 1.4, 0.25).merged({
 			"draw": [[0.0, V.call(0.1, -0.35, 0.1), V.call(-70, -10, -20)], [0.16, V.call(0, 0.02, -0.01), V.call(6, 0, 0)], [0.3, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.012, 0.05), V.call(9, 0, -2)], [0.25, Z, Z]],
 			"reload": [[0.0, Z, Z], [0.25, V.call(0.03, 0.04, 0.04), V.call(30, -10, -35)], [0.4, V.call(0.035, 0.045, 0.04), V.call(32, -12, -38)],
 				[0.55, V.call(0.025, 0.04, 0.04), V.call(28, -8, -32)], [0.7, V.call(0.035, 0.045, 0.04), V.call(32, -12, -38)],
 				[0.85, V.call(0.03, 0.04, 0.04), V.call(30, -10, -35)], [1.2, Z, Z]],
-		},
+		}),
 		"left": {
 			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.2, V.call(-0.15, -0.3, 0.1), 1.0], [1.0, V.call(-0.15, -0.3, 0.1), 1.0],
 				[1.2, V.call(-0.03, -0.025, 0.01), 0.0]],
@@ -81,19 +103,25 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Call of Duty Zombies: Ray Gun
 	"ray_gun": {
-		"based_on": "CoD Zombies Ray Gun: tip it up, flip the top open, pull the spent battery, seat a fresh one and snap the top shut. Heavy pistol kick.",
-		"keys": {
+		"based_on": "CoD Zombies Ray Gun: tip it up, flip the top open, pull the spent battery, seat a fresh one and snap the top shut. Heavy pistol kick. Aim: CoD-style ADS over the top of the Ray Gun. The model's barrel flips up and its own glowing cell is swapped.",
+		"keys": _ads(Vector3(-0.17, 0.1, 0.12), Vector3(-3, -5, 0), 1.6, 0.3).merged({
 			"draw": [[0.0, V.call(0.04, -0.28, 0.06), V.call(-45, 8, -10)], [0.32, V.call(0, 0.005, 0), V.call(2, 0, 0)], [0.42, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.015, 0.06), V.call(11, 0, -3)], [0.3, Z, Z]],
 			"reload": [[0.0, Z, Z], [0.3, V.call(-0.06, 0.03, 0.04), V.call(35, 12, 22)], [0.5, V.call(-0.06, 0.04, 0.04), V.call(37, 12, 24)],
 				[1.2, V.call(-0.06, 0.03, 0.04), V.call(35, 12, 22)], [1.35, V.call(-0.06, 0.025, 0.04), V.call(33, 12, 20)],
 				[1.45, V.call(-0.05, -0.01, 0.03), V.call(10, 8, 10)], [1.5, V.call(-0.05, 0, 0.03), V.call(14, 8, 12)], [1.8, Z, Z]],
-		},
+		}),
 		"left": {
 			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.3, V.call(0, 0.08, -0.1), 1.0], [0.5, V.call(-0.08, 0.14, 0), 1.0],
 				[0.75, V.call(-0.15, -0.3, 0.05), 1.0], [1.0, V.call(-0.06, 0.15, -0.05), 1.0], [1.25, V.call(0, 0.08, -0.1), 1.0],
 				[1.4, V.call(0, 0.11, -0.12), 1.0], [1.5, V.call(0, 0.07, -0.12), 1.0], [1.75, V.call(-0.03, -0.025, 0.01), 0.0]],
 		},
+		"mag": {"kind": "break", "part": "Battery", "events": [[0.3, "grab"], [0.65, "drop"], [0.8, "new"], [1.25, "seat"]]},
+		"parts": {
+			"Battery": {"surfaces": ["glass", "plasma_in_the_middle"]},
+			"Barrel": {"box": [V.call(-0.06, 0.0, -0.26), V.call(0.06, 0.2, -0.125)], "pivot": V.call(0, 0.1, -0.125)},
+		},
+		"part_keys": {"reload": {"Barrel": [[0.25, Z], [0.35, V.call(45, 0, 0)], [1.3, V.call(45, 0, 0)], [1.42, Z]]}},
 	},
 	# ---------------------------------------------------------------- Halo: Needler
 	"needler": {
@@ -111,10 +139,12 @@ static func anims() -> Dictionary:
 				[0.9, V.call(0, 0.09, 0), 1.0], [1.0, V.call(0, 0.06, -0.01), 1.0], [1.2, V.call(-0.06, 0.1, 0.06), 1.0],
 				[1.5, V.call(-0.0186, -0.0155, 0.0062), 0.0]],
 		},
+		"mag": {"kind": "mag", "shape": "cyl", "size": V.call(0.006, 0.09, 0), "count": 3, "color": Color(1.0, 0.3, 0.9), "slot_pos": V.call(0, 0.08, 0), "slot_rot": V.call(-30, 0, 0),
+			"events": [[0.3, "new"], [0.95, "seat"], [1.05, "hide"]]},
 	},
 	# ---------------------------------------------------------------- Gears of War: Lancer
 	"lancer": {
-		"based_on": "Gears of War Lancer: tipped right, mag dropped, fresh mag from the belt and slapped home, then the charging handle racked. Swung in from the right on draw. (The chainsaw keeps its built-in keys.)",
+		"based_on": "Gears of War Lancer: tipped right, mag dropped, fresh mag from the belt and slapped home, then the charging handle racked. Swung in from the right on draw. (The chainsaw keeps its built-in keys.) The magazine is cut out of the model.",
 		"keys": {
 			"draw": [[0.0, V.call(0.22, -0.25, 0.08), V.call(-15, -55, -35)], [0.28, V.call(0.02, 0.01, 0.01), V.call(4, -4, -4)], [0.45, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.03, V.call(0, 0.006, 0.035), V.call(2.5, -0.5, 0.5)], [0.09, Z, Z]],
@@ -128,6 +158,8 @@ static func anims() -> Dictionary:
 				[0.85, V.call(-0.03, -0.15, -0.18), 1.0], [1.1, V.call(0, -0.06, -0.18), 1.0], [1.3, V.call(0.04, 0.08, -0.15), 1.0],
 				[1.6, V.call(0.05, 0.08, -0.04), 1.0], [1.9, V.call(0, 0.085, -0.3825), 0.0]],
 		},
+		"mag": {"kind": "mag", "part": "Mag", "events": [[0.2, "grab"], [0.35, "drop"], [0.6, "new"], [1.1, "seat"]]},
+		"parts": {"Mag": {"box": [V.call(-0.1, -0.2, -0.27), V.call(0.1, -0.004, -0.125)]}},
 	},
 	# ---------------------------------------------------------------- Ghostbusters: Proton Pack
 	"proton_pack": {
@@ -156,6 +188,8 @@ static func anims() -> Dictionary:
 				[0.75, V.call(0.05, 0.15, -0.12), 1.0], [1.0, V.call(0.05, 0.15, 0.02), 1.0], [1.2, V.call(0.05, 0.15, -0.12), 1.0],
 				[1.5, V.call(0, 0.11, -0.2), 0.0]],
 		},
+		"mag": {"kind": "shells", "shape": "cyl", "size": V.call(0.018, 0.06, 0), "color": Color(0.85, 0.7, 0.25), "slot_pos": V.call(0.05, 0.15, -0.05), "slot_rot": V.call(90, 0, 0),
+			"events": [[0.1, "new"], [0.25, "seat"], [0.5, "hide"], [0.6, "new"], [0.75, "seat"], [1.0, "hide"]]},
 	},
 	# ---------------------------------------------------------------- Counter-Strike: AWP
 	"awp": {
@@ -174,42 +208,67 @@ static func anims() -> Dictionary:
 			"reload": [[0.0, V.call(0, 0.03, -0.39), 0.0], [0.25, V.call(0, -0.08, -0.1), 1.0], [0.6, V.call(-0.1, -0.35, 0.05), 1.0],
 				[1.0, V.call(-0.02, -0.15, -0.1), 1.0], [1.35, V.call(0, -0.06, -0.1), 1.0], [1.7, V.call(0, 0.03, -0.39), 0.0]],
 		},
+		"mag": {"kind": "mag", "shape": "box", "size": V.call(0.03, 0.09, 0.06), "color": Color(0.15, 0.15, 0.15), "slot_pos": V.call(0, -0.08, -0.09),
+			"events": [[0.25, "grab"], [0.45, "drop"], [0.7, "new"], [1.35, "seat"], [1.5, "hide"]]},
 	},
 	# ---------------------------------------------------------------- GoldenEye 007: Golden Gun
 	"golden_gun": {
-		"based_on": "GoldenEye 007 (N64): reloads drop the gun off the bottom of the screen and bring it back; sharp snap on the shot.",
+		"based_on": "GoldenEye 007 / the film: the single-shot Golden Gun loads through the hinged hatch at the back: hatch flips open, casing out, one gold round in, hatch shut. Sharp N64-style snap on the shot; no ADS.",
 		"keys": {
 			"draw": [[0.0, V.call(0, -0.32, 0.05), V.call(-30, 0, 0)], [0.3, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.03, V.call(0, 0.02, 0.04), V.call(12, 0, 0)], [0.2, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.25, V.call(0, -0.32, 0.05), V.call(-30, 0, 0)], [0.95, V.call(0, -0.32, 0.05), V.call(-30, 0, 0)], [1.2, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.25, V.call(-0.08, 0.05, 0), V.call(20, 15, 10)], [0.9, V.call(-0.08, 0.05, 0), V.call(20, 15, 10)],
+				[1.0, V.call(-0.08, 0.04, 0), V.call(17, 15, 10)], [1.4, Z, Z]],
 		},
+		"left": {
+			"reload": [[0.0, V.call(-0.03, -0.02, 0), 0.0], [0.3, V.call(-0.12, -0.25, 0.08), 1.0], [0.6, V.call(0, 0.075, 0.1), 1.0],
+				[0.75, V.call(0, 0.07, 0.055), 1.0], [0.85, V.call(0, 0.095, 0.075), 1.0], [1.15, V.call(-0.03, -0.02, 0), 0.0]],
+		},
+		"mag": {"kind": "break", "shape": "cyl", "size": V.call(0.005, 0.03, 0), "color": Color(1.0, 0.8, 0.2), "slot_pos": V.call(0, 0.07, 0.045), "slot_rot": V.call(90, 0, 0),
+			"events": [[0.22, "eject"], [0.4, "new"], [0.75, "seat"], [0.8, "hide"]]},
+		"parts": {"Hatch": {"box": [V.call(-0.02, 0.04, 0.049), V.call(0.02, 0.11, 0.1)], "pivot": V.call(0, 0.05, 0.05)}},
+		"part_keys": {"reload": {"Hatch": [[0.1, Z], [0.2, V.call(58, 0, 0)], [0.78, V.call(58, 0, 0)], [0.88, Z]]}},
+		"bone_rest": {"part:Hatch": {"pos": Z, "rot": V.call(-43, 0, 0)}},
 	},
 	# ---------------------------------------------------------------- Quake II: Railgun
 	"railgun": {
-		"based_on": "Quake II railgun: hard straight recoil with a slow recovery while it cycles. Quake II has no reload, so reload is a basic weapon-switch dip.",
+		"based_on": "Quake II railgun: hard straight recoil with a slow recovery while it cycles. Quake II has no reload animation, so the slug-pack swap is basic. No ADS.",
 		"basic": ["reload"],
 		"keys": {
 			"draw": _rise(Vector3(0, -0.3, 0.05), Vector3(-25, 0, 0), 0.45),
 			"fire": [[0.0, Z, Z], [0.05, V.call(0, 0.01, 0.12), V.call(5, 0, 0)], [0.35, V.call(0, 0.004, 0.07), V.call(2, 0, 0)],
 				[0.5, V.call(0.002, 0.004, 0.07), V.call(2, 0, 0.5)], [0.65, V.call(-0.002, 0.004, 0.06), V.call(2, 0, -0.5)], [1.1, Z, Z]],
-			"reload": _dip(1.0),
+			"reload": [[0.0, Z, Z], [0.3, V.call(0.02, 0.06, 0.05), V.call(8, -6, 28)], [1.2, V.call(0.02, 0.06, 0.05), V.call(8, -6, 28)],
+				[1.3, V.call(0.02, 0.07, 0.05), V.call(10, -6, 28)], [1.6, Z, Z]],
 		},
+		"left": {
+			"reload": [[0.0, V.call(0, 0.03, -0.35), 0.0], [0.3, V.call(0, -0.08, -0.15), 1.0], [0.55, V.call(-0.1, -0.3, 0.05), 1.0],
+				[0.9, V.call(-0.03, -0.15, -0.15), 1.0], [1.05, V.call(0, -0.07, -0.15), 1.0], [1.15, V.call(0, -0.05, -0.15), 1.0], [1.45, V.call(0, 0.03, -0.35), 0.0]],
+		},
+		"mag": {"kind": "mag", "shape": "box", "size": V.call(0.04, 0.05, 0.1), "color": Color(0.3, 0.35, 0.4), "slot_pos": V.call(0, -0.06, -0.15),
+			"events": [[0.3, "grab"], [0.45, "drop"], [0.75, "new"], [1.05, "seat"], [1.2, "hide"]]},
 	},
 	# ---------------------------------------------------------------- Doom: Super Shotgun
 	"super_shotgun": {
-		"based_on": "DOOM (2016) / Eternal super shotgun: pulled up and snapped open, two shells in, flicked up to close. Timed to the open / load / close sounds (0, 40, 80 percent of the reload). Huge kick.",
+		"based_on": "DOOM (2016) / Eternal super shotgun: pulled up and snapped open, two shells in, flicked up to close. Timed to the open / load / close sounds (0, 40, 80 percent of the reload). Huge kick. No ADS. The barrels hinge open and the model's own two shells fly out and go back in.",
 		"keys": {
 			"draw": _rise(Vector3(0, -0.32, 0.05), Vector3(-20, 0, 0)),
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.04, 0.14), V.call(20, 0, -3)], [0.35, V.call(0, 0.005, 0.02), V.call(2, 0, 0)], [0.5, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.1, V.call(0, 0.03, 0.04), V.call(10, 0, 4)], [0.2, V.call(-0.03, 0.08, 0.1), V.call(-12, 6, 14)],
-				[0.5, V.call(-0.04, 0.08, 0.11), V.call(-13, 8, 18)], [0.6, V.call(-0.04, 0.07, 0.11), V.call(-14, 8, 18)],
-				[1.08, V.call(-0.04, 0.08, 0.11), V.call(-13, 8, 18)], [1.15, V.call(0, 0.06, 0.03), V.call(14, 0, 0)], [1.4, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.1, V.call(0, 0.03, 0.04), V.call(10, 0, 4)], [0.2, V.call(-0.04, 0.15, 0.07), V.call(-4, 8, 16)],
+				[0.5, V.call(-0.05, 0.15, 0.08), V.call(-5, 10, 20)], [0.6, V.call(-0.05, 0.14, 0.08), V.call(-6, 10, 20)],
+				[1.08, V.call(-0.05, 0.15, 0.08), V.call(-5, 10, 20)], [1.15, V.call(0, 0.06, 0.03), V.call(14, 0, 0)], [1.4, Z, Z]],
 		},
 		"left": {
 			"reload": [[0.0, V.call(0, 0.01, -0.33), 0.0], [0.2, V.call(-0.08, -0.2, 0), 1.0], [0.4, V.call(-0.03, 0.06, -0.08), 1.0],
 				[0.6, V.call(0, 0.05, -0.12), 1.0], [0.8, V.call(-0.02, 0.06, -0.08), 1.0], [1.0, V.call(0, 0.01, -0.33), 0.4],
 				[1.15, V.call(0, 0.01, -0.33), 0.0]],
 		},
+		"mag": {"kind": "break", "part": "Shells", "events": [[0.22, "eject"], [0.3, "new"], [0.6, "seat"]]},
+		"parts": {
+			"Shells": {"surfaces": ["buckshot", "buckshot_brass"], "parent": "Barrels"},
+			"Barrels": {"islands": [V.call(-0.06, 0.0, -0.84), V.call(0.06, 0.095, -0.06)], "pivot": V.call(0, 0.028, -0.068)},
+		},
+		"part_keys": {"reload": {"Barrels": [[0.12, Z], [0.2, V.call(-38, 0, 0)], [1.08, V.call(-38, 0, 0)], [1.15, Z]]}},
 	},
 	# ---------------------------------------------------------------- Men in Black: Noisy Cricket
 	"noisy_cricket": {
@@ -222,23 +281,37 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Quake: Rocket Launcher
 	"rocket_launcher": {
-		"based_on": "Quake rocket launcher: dead-centre, shoved back on each rocket. Quake has no reload, so reload is a basic weapon-switch dip.",
+		"based_on": "Quake rocket launcher: dead-centre, shoved back on each rocket. Quake has no reload animation, so loading a rocket in the top is basic. No ADS.",
 		"basic": ["reload"],
 		"keys": {
 			"draw": _rise(Vector3(0, -0.32, 0.05), Vector3(-20, 0, 0)),
 			"fire": [[0.0, Z, Z], [0.05, V.call(0, 0.03, 0.12), V.call(8, 0, 0)], [0.4, V.call(0, 0.005, 0.02), V.call(1, 0, 0)], [0.6, Z, Z]],
-			"reload": _dip(1.2),
+			"reload": [[0.0, Z, Z], [0.3, V.call(0.03, 0.04, 0.04), V.call(-6, -4, 22)], [1.2, V.call(0.03, 0.04, 0.04), V.call(-6, -4, 22)],
+				[1.3, V.call(0.03, 0.035, 0.04), V.call(-7, -4, 22)], [1.6, Z, Z]],
 		},
+		"left": {
+			"reload": [[0.0, V.call(0, 0.06, -0.32), 0.0], [0.25, V.call(-0.1, -0.3, 0.08), 1.0], [0.8, V.call(0, 0.18, -0.12), 1.0],
+				[1.0, V.call(0, 0.12, -0.12), 1.0], [1.15, V.call(0, 0.16, -0.12), 1.0], [1.45, V.call(0, 0.06, -0.32), 0.0]],
+		},
+		"mag": {"kind": "rocket", "shape": "cyl", "size": V.call(0.025, 0.16, 0), "color": Color(0.5, 0.45, 0.35), "slot_pos": V.call(0, 0.12, -0.12), "slot_rot": V.call(90, 0, 0),
+			"events": [[0.45, "new"], [1.0, "seat"], [1.15, "hide"]]},
 	},
 	# ---------------------------------------------------------------- Doom: BFG 9000
 	"bfg": {
-		"based_on": "DOOM BFG 9000: slow heavy raise and a big shove when the ball leaves (the wind-up keeps its built-in charge keys). DOOM has no BFG reload, so reload is a basic dip.",
+		"based_on": "DOOM BFG 9000: slow heavy raise and a big shove when the ball leaves (the wind-up keeps its built-in charge keys). DOOM has no BFG reload animation, so the cell swap is basic. No ADS.",
 		"basic": ["reload"],
 		"keys": {
 			"draw": _rise(Vector3(0, -0.35, 0.05), Vector3(-15, 0, 0), 0.6),
 			"fire": [[0.0, Z, Z], [0.06, V.call(0, 0.04, 0.15), V.call(12, 0, 0)], [0.5, V.call(0, 0.01, 0.03), V.call(2, 0, 0)], [0.8, Z, Z]],
-			"reload": _dip(1.4, 0.34, -20.0),
+			"reload": [[0.0, Z, Z], [0.3, V.call(-0.03, 0.04, 0.04), V.call(-4, 6, -20)], [1.25, V.call(-0.03, 0.04, 0.04), V.call(-4, 6, -20)],
+				[1.32, V.call(-0.03, 0.03, 0.04), V.call(-5, 6, -21)], [1.6, Z, Z]],
 		},
+		"left": {
+			"reload": [[0.0, V.call(0, 0.0288, -0.288), 0.0], [0.3, V.call(-0.09, 0.02, -0.1), 1.0], [0.6, V.call(-0.15, -0.3, 0.05), 1.0],
+				[1.0, V.call(-0.12, 0.02, -0.1), 1.0], [1.15, V.call(-0.09, 0.02, -0.1), 1.0], [1.5, V.call(0, 0.0288, -0.288), 0.0]],
+		},
+		"mag": {"kind": "battery", "shape": "box", "size": V.call(0.05, 0.06, 0.09), "color": Color(0.3, 0.7, 1.0), "slot_pos": V.call(-0.08, 0.02, -0.1),
+			"events": [[0.3, "grab"], [0.5, "drop"], [0.75, "new"], [1.15, "seat"], [1.3, "hide"]]},
 	},
 	# ---------------------------------------------------------------- Harry Potter: Elder Wand
 	"wand": {
@@ -317,6 +390,9 @@ func _initialize() -> void:
 			var keys := []
 			for r in e["keys"][act]:
 				keys.append({"t": float(r[0]), "pos": r[1], "rot": r[2]})
+			for pn in e.get("part_keys", {}).get(act, {}):
+				for r in e["part_keys"][act][pn]:
+					keys.append({"t": float(r[0]), "bones": {"part:" + String(pn): {"pos": Z, "rot": r[1]}}})
 			p.fp_keys[act] = keys
 			var left: Array = e.get("left", {}).get(act, [])
 			if left.is_empty():
@@ -327,6 +403,23 @@ func _initialize() -> void:
 					lk.append({"t": float(r[0]), "pos": r[1], "w": float(r[2])})
 				p.fp_left[act] = lk
 			done.append(act)
+		if e.has("parts"):
+			if force or p.fp_parts.is_empty():
+				p.fp_parts = (e["parts"] as Dictionary).duplicate(true)
+				done.append("parts")
+			else:
+				kept.append("parts")
+		if e.has("bone_rest"):
+			for b in e["bone_rest"]:
+				if force or not p.fp_bone_rest.has(b):
+					p.fp_bone_rest[b] = (e["bone_rest"][b] as Dictionary).duplicate()
+		if e.has("mag"):
+			if force or p.fp_mag.is_empty():
+				p.fp_mag = (e["mag"] as Dictionary).duplicate(true)
+				p.fp_mag["action"] = p.fp_mag.get("action", "reload")
+				done.append("mag")
+			else:
+				kept.append("mag")
 		var err := ResourceSaver.save(p, path)
 		wrote += 1
 		print("%s %s: %s%s   [%s]" % ["saved" if err == OK else "FAILED", id, ", ".join(done),

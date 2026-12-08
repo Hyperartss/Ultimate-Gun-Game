@@ -104,3 +104,14 @@ fp_left = {
 "w": 0.0
 }]
 }
+fp_mag = {
+"action": "reload",
+"events": [[0.2, "grab"], [0.35, "drop"], [0.6, "new"], [1.1, "seat"]],
+"kind": "mag",
+"part": "Mag"
+}
+fp_parts = {
+"Mag": {
+"box": [Vector3(-0.1, -0.2, -0.27), Vector3(0.1, -0.004, -0.125)]
+}
+}

@@ -347,21 +347,21 @@ The fiction guns' first-person draw, fire and reload (plus a few extras) are mod
 
 | Weapon | Based on | Actions |
 |---|---|---|
-| M41A Pulse Rifle | Aliens vs. Predator (2010): canted mag swap under the receiver, slap, bolt tug | draw, fire, reload |
-| Zapper | *basic* (Duck Hunt has no on-screen gun): trigger snap, cowboy barrel-up "reload" | draw, fire, reload |
-| DL-44 | Star Wars Battlefront: overheat vent instead of a reload; Han's hip draw | draw, fire, reload |
-| Ray Gun | CoD Zombies: tip up, flip the top, swap the battery, snap it shut | draw, fire, reload |
-| Needler | Halo: rolled over to load a needle cluster; CE / Reach melee swipes with the needles | draw, fire, reload, melee |
-| Lancer | Gears of War: tipped right, mag dropped, slapped, charging handle racked (chainsaw unchanged) | draw, fire, reload |
-| Proton Pack | Ghostbusters: The Video Game: reload is venting the overheated pack | draw, fire, reload |
-| Flak Cannon | Unreal Tournament: big shove; works the loader (reload partly *basic*) | draw, fire, reload |
-| AWP | Counter-Strike: cant + bolt after each shot (timed to the bolt sound), mag + bolt reload | draw, fire, reload |
-| Golden Gun | GoldenEye 007 (N64): reload drops the gun off the bottom of the screen | draw, fire, reload |
-| Railgun | Quake II: hard recoil, slow recovery; reload is a *basic* weapon-switch dip | draw, fire, reload |
-| Super Shotgun | DOOM (2016) / Eternal: snap open, two shells, flick shut (timed to the open/load/close sounds) | draw, fire, reload |
+| M41A Pulse Rifle | Aliens vs. Predator (2010): canted mag swap under the receiver, slap, bolt tug | draw, fire, reload, ADS, mag |
+| Zapper | *basic* (Duck Hunt has no on-screen gun): trigger snap; barrel up while the left hand swaps the grip batteries | draw, fire, reload, ADS, batteries |
+| DL-44 | Star Wars Battlefront: overheat vent instead of a reload; Han's hip draw | draw, fire, reload (vent, no prop), ADS |
+| Ray Gun | CoD Zombies: tip up, flip the top, swap the battery, snap it shut | draw, fire, reload, ADS, battery |
+| Needler | Halo: rolled over to load a needle cluster; CE / Reach melee swipes with the needles | draw, fire, reload, melee, needle cluster |
+| Lancer | Gears of War: tipped right, mag dropped, slapped, charging handle racked (chainsaw unchanged) | draw, fire, reload, mag |
+| Proton Pack | Ghostbusters: The Video Game: reload is venting the overheated pack | draw, fire, reload (vent, no prop) |
+| Flak Cannon | Unreal Tournament: big shove; works the loader (reload partly *basic*) | draw, fire, reload, shells |
+| AWP | Counter-Strike: cant + bolt after each shot (timed to the bolt sound), mag + bolt reload (scoped aim unchanged) | draw, fire, reload, mag |
+| Golden Gun | GoldenEye 007 / the film: the hinged hatch on the back flips open, casing out, one gold round in, hatch shut. No ADS | draw, fire, reload, hatch |
+| Railgun | Quake II: hard recoil, slow recovery; *basic* slug-pack swap. No ADS | draw, fire, reload, mag |
+| Super Shotgun | DOOM (2016) / Eternal: barrels hinge open, the model's two shells out and back in, flick shut (timed to the open/load/close sounds). No ADS | draw, fire, reload, break (2 shells) |
 | Noisy Cricket | Men in Black: the recoil throws the gun and arm up and back | draw, fire |
-| Rocket Launcher | Quake: centre-screen shove; reload is a *basic* dip | draw, fire, reload |
-| BFG 9000 | DOOM: heavy raise and shove (charge unchanged); reload is a *basic* dip | draw, fire, reload |
+| Rocket Launcher | Quake: centre-screen shove; *basic* rocket into the top. No ADS | draw, fire, reload, rocket |
+| BFG 9000 | DOOM: heavy raise and shove (charge unchanged); *basic* cell swap. No ADS | draw, fire, reload, cell |
 | Elder Wand | Harry Potter: swish and flick; slides out of the sleeve | draw, fire |
 | Gravity Gun | Half-Life 2: rolled-up deploy, hard punt kick | draw, fire |
 | Portal Gun | Portal: push-and-settle shot; *basic* raise | draw, fire |
@@ -371,6 +371,9 @@ The fiction guns' first-person draw, fire and reload (plus a few extras) are mod
 
 *basic* means the source has no such animation, so it's a plain placeholder in that game's spirit. The standard guns (pistol, SMG, rifle, pump) keep the Retro pack's own animations, and the melee weapons keep their posed swings.
 
+- **Aiming (ADS):** the Pulse Rifle, Zapper, DL-44 and Ray Gun now aim down sights (`ads_idle` / `ads_walk` / `ads_fire` keys; `can_aim` and `zoom_fov` in their WeaponData and in `tools/build_assets.gd`). Aiming works for `projectile` guns too now, not just `gun`. The GoldenEye, Quake and DOOM guns don't aim, nor do guns whose right mouse button does something else (Lancer chainsaw, gravity gun, portal gun). To move an aim pose, select the gun's ads_idle in the editor (ADS rest group).
+- **Magazines / breaks (`fp_mag`):** each reload has a prop the left hand carries: a magazine, shells, a battery, a cell or a rocket. Events on the reload's timeline say when the old one leaves the gun (`grab`), falls (`drop`), when spent shells or a casing pop out (`eject`), when a fresh one appears in the hand (`new`) and when it goes in (`seat`). The prop is a placeholder box or cylinder in the gun's colour; set `"mesh": "res://..."` to a Mesh or scene to use a real model, and move `slot_pos` / `hand_pos` / the event times in the `.tres`. The gun's own mesh keeps its magazine (the models are one piece), so the prop is the one in the hand. The DL-44 and Proton Pack vent heat instead, so they have no prop.
+- **Parts from the model (`fp_parts`):** pieces of a gun's own model can be split off and animated: the Super Shotgun's barrels hinge open, the Golden Gun's back hatch flips open, the Ray Gun's barrel flips up. The magazine the hand takes out is the model's own piece where the model has one: the Super Shotgun's two shells, the Ray Gun's glowing cell, the Zapper's battery and the Lancer's magazine (`"part"` in `fp_mag`). The piece leaves the gun on `grab` / `eject` and is back after `seat`. A part is picked by material (`surfaces`), by a box (`box`, triangle centres) or by whole loose pieces inside a box (`islands`), all in the weapon frame, with a `pivot` it turns around and an optional `parent` part. In the Animation Editor the parts are in the target list as **GUN PART / Barrels** etc. (Weapon parts filter, green squares in the view): select one and key it like a bone. The other guns' models have no separate magazine, so they keep the placeholder prop.
 - **Left hand:** profiles now carry a first-person left-hand path per action (`fp_left`: `{t, pos, w}` in the weapon's own frame, w = how far the hand leaves its grip), so the reloads above have the left hand going to the belt, the magazine, the battery or the breech. It replaces the view's built-in left-hand path for that action; an action whose keys a profile replaces without an `fp_left` entry keeps the left hand on its grip. The editor previews it; edit it in the `.tres` (inspector or text) for now. **RESET ACTION** / **RESET VIEW** clear it too.
 - **Re-running:** `godot --headless --path . --script tools/game_anims.gd` only fills in actions a profile doesn't have yet, so it never overwrites your edits. Add `-- --force` to put the generated versions back, and name weapons (`-- --force ray_gun needler`) to limit it.
 - **Checking:** `godot --path . tests/gameanim_strip.tscn -- <out dir> 7:reload 15:fire` saves 8 frames of each action from the editor's view (weapon index in the ladder : action).

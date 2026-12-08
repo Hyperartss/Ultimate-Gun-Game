@@ -30,6 +30,23 @@
 ##             reaching for a magazine, feeding shells, slapping a battery in. Replaces the
 ##             view's built-in left-hand path for that action. Keys that replace an action
 ##             without an fp_left entry leave the left hand on its grip.
+##   fp_mag    first-person reload prop (IK weapons): what the left hand pulls out and puts in.
+##             {"kind": "mag" | "break" | "battery" | "rocket" (a label for you),
+##              "shape": "box" | "cyl", "size": Vector3 (box size; cyl: x = radius, y = length),
+##              "count": shells side by side, "color": Color, "mesh": "res://..." (optional
+##              Mesh or PackedScene used instead of the placeholder shape),
+##              "slot_pos"/"slot_rot": where it sits in the weapon (weapon frame, like fp_left),
+##              "hand_pos"/"hand_rot": offset from the left-hand target while held,
+##              "action": "reload", "events": [[t, what], ...] in that action's key time}
+##             what: "grab" (prop leaves the slot in the hand), "drop" (falls out of the hand),
+##             "new" (fresh one appears in the hand), "seat" (goes into the slot), "eject" (spent
+##             ones pop out of the slot: shells, a casing), "hide".
+##             "part": "<name>" uses one of fp_parts (the model's own magazine) instead of a
+##             placeholder: it leaves the gun on grab / eject and is back after seat.
+##   fp_parts  pieces of the first-person model that move on their own: {name: {"surfaces":
+##             [...], "box": [lo, hi], "islands": [lo, hi], "pivot": Vector3, "parent": name}}
+##             (weapon frame). Key them like bones as "part:<name>" (Barrels breaking open,
+##             a Ray Gun's barrel flipping up); they show in the editor's target list.
 ##   tp_hold   third-person carry style override ("" = the weapon's own hold_style):
 ##             pistol | rifle | heavy | melee | throwable.
 class_name WeaponAnimProfile
@@ -98,6 +115,10 @@ const TP_CATEGORIES := {
 @export var tp_grips: Dictionary = {}
 ## First-person left-hand keys per action (see the header).
 @export var fp_left: Dictionary = {}
+## First-person reload prop: magazine / shells / battery (see the header).
+@export var fp_mag: Dictionary = {}
+## First-person weapon parts split off the model (see the header).
+@export var fp_parts: Dictionary = {}
 ## "" or one of HOLD_STYLES (see the header).
 @export var tp_hold := ""
 

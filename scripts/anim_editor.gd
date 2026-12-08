@@ -1395,6 +1395,9 @@ func _resolve_bone(n: String) -> Array:
 	return [sk, sk.find_bone(bone)]
 
 func _bone_world(n: String) -> Transform3D:
+	if n.begins_with("part:"):
+		var pn: Node3D = vm.part_node(n) if fp and vm else null
+		return pn.global_transform if pn else Transform3D()
 	if _is_grip(n):
 		var m := _grip_node(n)
 		return m.global_transform if m else Transform3D()
@@ -1429,6 +1432,8 @@ func _cache_skel(sk: Skeleton3D) -> void:
 	_pose_cache[sk.get_instance_id()] = arr
 
 func _bone_label(n: String) -> String:
+	if n.begins_with("part:"):
+		return "GUN PART / " + n.substr(5)
 	if not n.contains(":"):
 		return n
 	var path := n.get_slice(":", 0).get_base_dir().get_file().trim_suffix("_Armature")
@@ -1446,6 +1451,13 @@ func _rotate_bone_world(dq: Quaternion) -> void:
 
 ## Moves the selected bone by a world-space amount (in its parent's space).
 func _move_bone_world(d: Vector3) -> void:
+	if sel_bone.begins_with("part:"):
+		var pn: Node3D = vm.part_node(sel_bone) if fp and vm else null
+		if pn:
+			var v0 := _target_values()
+			_write_values(v0[0] + pn.get_parent_node_3d().global_transform.basis.orthonormalized().inverse() * d, v0[1])
+			_sync_fields()
+		return
 	var r := _resolve_bone(sel_bone)
 	if r[0] == null or r[1] < 0:
 		return
@@ -1634,6 +1646,16 @@ func _draw_overlay() -> void:
 	if not show_bones:
 		return
 	for n in _visible_targets():
+		if n.begins_with("part:"):
+			var pw := _bone_world(n).origin
+			if not cam.is_position_behind(pw):
+				var psp := cam.unproject_position(pw)
+				if n == sel_bone:
+					overlay.draw_circle(psp, 7.0, Color(1, 0.6, 0.1))
+					overlay.draw_arc(psp, 11.0, 0, TAU, 24, Color(1, 1, 1), 1.5)
+				else:
+					overlay.draw_rect(Rect2(psp - Vector2(4, 4), Vector2(8, 8)), Color(1, 0.85, 0.3) if _bone_edited(n) else Color(0.55, 1, 0.7, 0.9))
+			continue
 		var r := _resolve_bone(n)
 		if r[0] == null or r[1] < 0:
 			continue

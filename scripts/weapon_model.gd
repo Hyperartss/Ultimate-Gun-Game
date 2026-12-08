@@ -78,6 +78,25 @@ signal action_finished(action: StringName)
 var _left := {}
 var _left_set := false
 
+# --- reload prop (WeaponAnimProfile.fp_mag): magazine, shells or battery
+var _mag := {}
+var _mag_inside := true     # the model's own magazine part is in the gun
+# --- weapon parts split off the model (WeaponAnimProfile.fp_parts): barrels that break open,
+# the model's own magazine / battery / shells. Animated with "part:<name>" bone keys.
+var _parts_def := {}
+var _parts_sig := ""
+var _part_nodes := {}       # name -> pivot Node3D (child of the item or of another part)
+var _part_base := {}        # name -> the pivot's rest transform
+var _orig_meshes := {}      # MeshInstance3D -> its unsplit mesh
+static var _split_cache := {}
+var _mag_hand: Node3D       # the prop while it's in the left hand or the slot
+var _mag_last_t := -1.0
+var _mag_track := &""
+var _falling: Array = []    # [node, velocity, spin, age] for dropped mags / ejected shells
+var _item: Node3D           # the IK weapon item (origin = right grip)
+var _left_target: Node3D    # where the left hand is solved to
+var _left_hand: BoneAttachment3D   # follows the left hand bone (after IK)
+
 var hand_ik: HandIK
 var _base := &"idle"
 var _busy := &""
@@ -325,6 +344,8 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 				if fp:
 					_left.erase(k)
 		if fp:
+			_set_parts(p.fp_parts)
+			_set_mag(p.fp_mag)
 			for k in p.fp_left:
 				if not (p.fp_left[k] as Array).is_empty():
 					_left[k] = p.fp_left[k]
@@ -457,6 +478,7 @@ func _apply_rest(action: String) -> void:
 
 func _process(delta: float) -> void:
 	if editor_mode:
+		_update_mag(0.0)   # the hand bone has moved to the posed frame by now
 		return
 	_track_t += delta * _track_rate
 	if _busy != &"" and _track_t >= _track_len:
@@ -479,6 +501,7 @@ func _process(delta: float) -> void:
 	_offset = target
 	_bones = bones
 	_apply_offset()
+	_update_mag(delta)
 
 ## The keys an action plays.
 func _keys_for(action: StringName) -> Array:
@@ -495,6 +518,7 @@ func _apply_offset() -> void:
 		out[b] = [(r[0] as Vector3) + (k[0] as Vector3),
 			WeaponAnimProfile.euler_quat(r[1]) * WeaponAnimProfile.euler_quat(k[1])]
 	_bone_out = out
+	_apply_parts(out)
 
 ## Arms rig + HandIK: the hands sit on the holder's GripR/GripL (left hand out of view when the
 ## weapon is one-handed), so moving the weapon moves the hands with it.
@@ -540,6 +564,17 @@ func _setup_hand_ik() -> void:
 				left_t.set_meta(k, left_base.get_meta(k))
 		add_child(left_t)
 		hand_ik.target_l = left_t
+	_item = item
+	if not _parts_def.is_empty():
+		_build_parts()
+	_left_target = left_t if left_t != null else hand_ik.target_l
+	# the reload prop rides the real left hand (the IK target can be out of the arm's reach)
+	var hb := sk.find_bone("hand.L")
+	if hb >= 0:
+		_left_hand = BoneAttachment3D.new()
+		_left_hand.name = "LeftHandProp"
+		_left_hand.bone_name = "hand.L"
+		sk.add_child(_left_hand)
 	hand_ik.place_weapon = func(_sk: Skeleton3D) -> void:
 		hand_ik.pole_r = global_transform.basis * Vector3(1.0, -1.0, 0.3)
 		hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3)
@@ -639,6 +674,8 @@ func bone_names() -> PackedStringArray:
 			if n.begins_with("ctrl_") or n == "camera" or n == "root":
 				continue
 			out.append(pre + n)
+	for pn in _part_nodes:
+		out.append("part:" + String(pn))
 	return out
 
 ## Editor: show `action` frozen at time t (clip time). Pass a profile to preview unsaved edits.
@@ -663,6 +700,8 @@ func editor_pose(action: StringName, t: float, p: WeaponAnimProfile, fp: bool, b
 	# so the left hand (HandIK.place_weapon) shows this action's left-hand keys too
 	_track = key
 	_track_t = t
+	_mag_last_t = -1.0
+	_update_mag(0.0)
 	_apply_offset()
 
 ## Editor: length of an action in clip/key time.
@@ -672,3 +711,359 @@ func editor_length(action: StringName) -> float:
 func set_item_visible(v: bool) -> void:
 	if throwable_item:
 		throwable_item.visible = v
+
+# ---------------------------------------------------------------- reload prop
+# A magazine / shells / battery that the left hand takes out and puts in during a reload,
+# described by the profile's fp_mag (see WeaponAnimProfile). The weapon's own mesh keeps its
+# magazine; the prop is the one travelling with the hand.
+
+func _set_mag(d: Dictionary) -> void:
+	_mag = d.duplicate(true) if d != null else {}
+	if _mag_hand:
+		_mag_hand.queue_free()
+		_mag_hand = null
+	_mag_last_t = -1.0
+
+func _mag_part() -> Node3D:
+	return _part_nodes.get(String(_mag.get("part", "")))
+
+func _mag_build() -> Node3D:
+	var root := Node3D.new()
+	root.name = "ReloadProp"
+	var src := _mag_part()
+	if src != null:
+		# a copy of the model's own magazine / battery / shells
+		for c in src.get_children():
+			if c is MeshInstance3D:
+				var mi := (c as MeshInstance3D).duplicate() as MeshInstance3D
+				root.add_child(mi)
+		return root
+	var count := maxi(1, int(_mag.get("count", 1)))
+	var size: Vector3 = _mag.get("size", Vector3(0.03, 0.12, 0.05))
+	var mesh_path := String(_mag.get("mesh", ""))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = _mag.get("color", Color(0.22, 0.22, 0.24))
+	mat.roughness = 0.6
+	for i in count:
+		var part: Node3D = null
+		if mesh_path != "" and ResourceLoader.exists(mesh_path):
+			var res := load(mesh_path)
+			if res is PackedScene:
+				part = (res as PackedScene).instantiate() as Node3D
+			elif res is Mesh:
+				var mi0 := MeshInstance3D.new()
+				mi0.mesh = res
+				part = mi0
+		if part == null:
+			var mi := MeshInstance3D.new()
+			if String(_mag.get("shape", "box")) == "cyl":
+				var c := CylinderMesh.new()
+				c.top_radius = size.x
+				c.bottom_radius = size.x
+				c.height = size.y
+				c.radial_segments = 10
+				c.rings = 1
+				mi.mesh = c
+			else:
+				var b := BoxMesh.new()
+				b.size = size
+				mi.mesh = b
+			mi.material_override = mat
+			part = mi
+		# shells / cells sit side by side
+		part.position.x = (float(i) - float(count - 1) * 0.5) * (size.x * 2.3 if String(_mag.get("shape", "box")) == "cyl" else size.x * 1.15)
+		root.add_child(part)
+	return root
+
+func _mag_slot_xf() -> Transform3D:
+	var src := _mag_part()
+	if src != null:
+		return src.global_transform
+	return _item.global_transform * Transform3D(Basis.from_euler(WeaponAnimProfile._rad(_mag.get("slot_rot", Vector3.ZERO))), _mag.get("slot_pos", Vector3.ZERO))
+
+func _mag_hand_xf() -> Transform3D:
+	var h := (_left_hand if _left_hand != null else _left_target).global_transform.orthonormalized()
+	return h * Transform3D(Basis.from_euler(WeaponAnimProfile._rad(_mag.get("hand_rot", Vector3.ZERO))), _mag.get("hand_pos", Vector3.ZERO))
+
+## A split-off part's pivot node ("part:Barrels" or "Barrels"), or null.
+func part_node(n: String) -> Node3D:
+	return _part_nodes.get(n.trim_prefix("part:"))
+
+func _set_parts(d: Dictionary) -> void:
+	var sig := var_to_str(d)
+	if sig == _parts_sig:
+		return
+	_parts_sig = sig
+	_parts_def = d.duplicate(true)
+	_clear_parts()
+	if _item != null and not _parts_def.is_empty():
+		_build_parts()
+
+func _clear_parts() -> void:
+	for mi in _orig_meshes:
+		if is_instance_valid(mi):
+			(mi as MeshInstance3D).mesh = _orig_meshes[mi]
+	_orig_meshes.clear()
+	for n in _part_nodes.values():
+		if is_instance_valid(n):
+			n.queue_free()
+	_part_nodes.clear()
+	_part_base.clear()
+
+## Transform from a node into the item's frame (origin = right grip).
+func _to_item(n: Node) -> Transform3D:
+	var x := Transform3D.IDENTITY
+	var q := n
+	while q != null and q != _item:
+		if q is Node3D:
+			x = (q as Node3D).transform * x
+		q = q.get_parent()
+	return x
+
+## Splits the item's meshes into the profile's parts. Each part is chosen by any of:
+##   "surfaces": [material surface names], "box": [lo, hi] (triangle centres, weapon frame),
+##   "islands": [lo, hi] (whole connected pieces of the model that fit inside the box).
+## Parts listed first win (list shells before the barrels they sit in). "pivot" (weapon frame) is what the part turns around; default is
+## its centre. "parent": another part it hangs from (shells riding in break-open barrels).
+func _build_parts() -> void:
+	if _item == null or _parts_def.is_empty() or not _part_nodes.is_empty():
+		return
+	var mis: Array = []
+	for mi in _item.find_children("*", "MeshInstance3D", true, false):
+		if (mi as MeshInstance3D).mesh is ArrayMesh:
+			mis.append(mi)
+	var pieces := {}   # part -> [[mesh, to_item, material_override]]
+	var lo_hi := {}    # part -> AABB in item frame
+	for mi in mis:
+		var m := mi as MeshInstance3D
+		var to_item := _to_item(m)
+		var key := "%d|%s|%s" % [m.mesh.get_rid().get_id(), _parts_sig, var_to_str(to_item)]
+		if not _split_cache.has(key):
+			_split_cache[key] = _split_mesh(m.mesh as ArrayMesh, to_item, _parts_def)
+		var res: Array = _split_cache[key]
+		if (res[1] as Dictionary).is_empty():
+			continue
+		_orig_meshes[m] = m.mesh
+		m.mesh = res[0]
+		for pn in res[1]:
+			if not pieces.has(pn):
+				pieces[pn] = []
+			pieces[pn].append([res[1][pn], to_item, m.material_override])
+			var bb: AABB = to_item * (res[1][pn] as ArrayMesh).get_aabb()
+			lo_hi[pn] = lo_hi[pn].merge(bb) if lo_hi.has(pn) else bb
+	var order: Array = _parts_def.keys().filter(func(k): return not (_parts_def[k] as Dictionary).has("parent"))
+	order += _parts_def.keys().filter(func(k): return (_parts_def[k] as Dictionary).has("parent"))
+	for pn in order:
+		if not pieces.has(pn):
+			continue
+		var d: Dictionary = _parts_def[pn]
+		var pivot: Vector3 = d.get("pivot", (lo_hi[pn] as AABB).get_center())
+		var node := Node3D.new()
+		node.name = "Part_" + String(pn)
+		var par: Node3D = _part_nodes.get(String(d.get("parent", "")), _item)
+		par.add_child(node)
+		# the pivot sits at `pivot` in item space whatever it hangs from
+		node.transform = _to_item(par).affine_inverse() * Transform3D(Basis(), pivot) if par != _item else Transform3D(Basis(), pivot)
+		for pc in pieces[pn]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = pc[0]
+			mi.material_override = pc[2]
+			mi.transform = Transform3D(Basis(), -pivot) * (pc[1] as Transform3D)
+			node.add_child(mi)
+		_part_nodes[String(pn)] = node
+		_part_base[String(pn)] = node.transform
+
+static func _part_has(d: Dictionary, c: Vector3, sname: String, island_ok: bool) -> bool:
+	if d.has("surfaces") and sname in (d["surfaces"] as Array):
+		return true
+	if d.has("box"):
+		var b: Array = d["box"]
+		if AABB(b[0], (b[1] as Vector3) - (b[0] as Vector3)).grow(0.0001).has_point(c):
+			return true
+	return island_ok
+
+static func _split_mesh(mesh: ArrayMesh, to_item: Transform3D, parts: Dictionary) -> Array:
+	# connected pieces (welded by position), for "islands"
+	var parent := {}
+	var find := func(f: Callable, x: String) -> String:
+		while parent[x] != x:
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		return x
+	var tris := []   # [surface, [i0,i1,i2], centre, root key]
+	var surfs := []
+	for si in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(si)
+		surfs.append(a)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx = a[Mesh.ARRAY_INDEX]
+		var n: int = (idx as PackedInt32Array).size() if idx != null else v.size()
+		for t in range(0, n, 3):
+			var ids := [idx[t], idx[t + 1], idx[t + 2]] if idx != null else [t, t + 1, t + 2]
+			var ks := []
+			for i in ids:
+				var q: Vector3 = v[i]
+				var k := "%d,%d,%d" % [roundi(q.x * 4000), roundi(q.y * 4000), roundi(q.z * 4000)]
+				if not parent.has(k):
+					parent[k] = k
+				ks.append(k)
+			var r0: String = find.call(find, ks[0])
+			for k in ks.slice(1):
+				var r: String = find.call(find, k)
+				if r != r0:
+					parent[r] = r0
+			tris.append([si, ids, to_item * ((v[ids[0]] + v[ids[1]] + v[ids[2]]) / 3.0), ks[0]])
+	var isl := {}   # root -> AABB (item frame)
+	for tr in tris:
+		var r: String = find.call(find, tr[3])
+		tr[3] = r
+		var v: PackedVector3Array = surfs[tr[0]][Mesh.ARRAY_VERTEX]
+		for i in tr[1]:
+			var w: Vector3 = to_item * v[i]
+			isl[r] = (isl[r] as AABB).expand(w) if isl.has(r) else AABB(w, Vector3.ZERO)
+	# which part owns each triangle
+	var owner := []
+	for tr in tris:
+		var o := ""
+		for pn in parts:
+			var d: Dictionary = parts[pn]
+			var ok := false
+			if d.has("islands"):
+				var b: Array = d["islands"]
+				var box := AABB(b[0], (b[1] as Vector3) - (b[0] as Vector3)).grow(0.0005)
+				ok = box.encloses(isl[tr[3]])
+			if _part_has(d, tr[2], mesh.surface_get_name(tr[0]), ok):
+				o = String(pn)
+				break
+		owner.append(o)
+	var rem := ArrayMesh.new()
+	var outs := {}
+	for si in mesh.get_surface_count():
+		var a: Array = surfs[si]
+		var tools := {}
+		for ti in tris.size():
+			var tr: Array = tris[ti]
+			if tr[0] != si:
+				continue
+			var o: String = owner[ti]
+			if not tools.has(o):
+				var st0 := SurfaceTool.new()
+				st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+				tools[o] = st0
+			var st: SurfaceTool = tools[o]
+			for i in tr[1]:
+				if a[Mesh.ARRAY_NORMAL] != null:
+					st.set_normal(a[Mesh.ARRAY_NORMAL][i])
+				if a[Mesh.ARRAY_TEX_UV] != null:
+					st.set_uv(a[Mesh.ARRAY_TEX_UV][i])
+				if a[Mesh.ARRAY_COLOR] != null:
+					st.set_color(a[Mesh.ARRAY_COLOR][i])
+				st.add_vertex(a[Mesh.ARRAY_VERTEX][i])
+		for o in tools:
+			var target: ArrayMesh = rem
+			if o != "":
+				if not outs.has(o):
+					outs[o] = ArrayMesh.new()
+				target = outs[o]
+			(tools[o] as SurfaceTool).commit(target)
+			var last := target.get_surface_count() - 1
+			target.surface_set_material(last, mesh.surface_get_material(si))
+			target.surface_set_name(last, mesh.surface_get_name(si))
+	return [rem, outs]
+
+## Part keys ("part:<name>" in a key's bones) turn / move a part around its pivot.
+func _apply_parts(out: Dictionary) -> void:
+	if _part_nodes.is_empty() and not _parts_def.is_empty() and _item != null:
+		_build_parts()
+	for pn in _part_nodes:
+		var node: Node3D = _part_nodes[pn]
+		if not is_instance_valid(node):
+			continue
+		var base: Transform3D = _part_base[pn]
+		var o: Array = out.get("part:" + String(pn), [])
+		if o.is_empty():
+			node.transform = base
+		else:
+			node.transform = Transform3D(base.basis * Basis(o[1] as Quaternion), base.origin + (o[0] as Vector3))
+
+## Where the prop is at the playhead: "" (not shown), "hand" or "slot". Also fires the
+## drop / eject spawns crossed since the last frame (in game only, not in the editor).
+func _update_mag(delta: float) -> void:
+	_update_falling(delta)
+	if _mag.is_empty() or _item == null or _left_target == null or not is_inside_tree():
+		return
+	var act := StringName(_mag.get("action", "reload"))
+	var where := ""
+	var inside := true
+	if _track == act:
+		if _mag_track != act:
+			_mag_last_t = -1.0
+		var evs: Array = (_mag.get("events", []) as Array).duplicate()
+		evs.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+		for ev in evs:
+			var et := float(ev[0])
+			var what := String(ev[1])
+			var crossed := et > _mag_last_t and et <= _track_t
+			if et > _track_t:
+				break
+			match what:
+				"grab", "new":
+					if what == "grab":
+						inside = false
+					where = "hand"
+				"seat":
+					where = "slot"
+					inside = true
+				"hide":
+					where = ""
+				"drop":
+					if crossed and not editor_mode and where == "hand":
+						_spawn_falling(_mag_hand_xf(), Vector3(0, -0.5, 0.2))
+					where = ""
+				"eject":
+					if crossed and not editor_mode:
+						_spawn_falling(_mag_slot_xf(), Vector3(0.6, 1.6, 0.6))
+					inside = false
+		_mag_last_t = _track_t
+	_mag_track = _track
+	var part := _mag_part()
+	if part != null:
+		part.visible = inside
+		if where == "slot":
+			where = ""   # the model's own part is back in the gun
+	if where == "":
+		if _mag_hand:
+			_mag_hand.visible = false
+		return
+	if _mag_hand == null:
+		_mag_hand = _mag_build()
+		_mag_hand.top_level = true
+		add_child(_mag_hand)
+	_mag_hand.visible = true
+	_mag_hand.global_transform = _mag_hand_xf() if where == "hand" else _mag_slot_xf()
+
+func _spawn_falling(xf: Transform3D, vel_local: Vector3) -> void:
+	var n := _mag_build()
+	n.top_level = true
+	add_child(n)
+	n.global_transform = xf
+	var vel := global_transform.basis * vel_local
+	_falling.append([n, vel, Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6)), 0.0])
+
+func _update_falling(delta: float) -> void:
+	if _falling.is_empty() or delta <= 0.0:
+		return
+	var up := global_transform.basis.y
+	for f in _falling.duplicate():
+		var n: Node3D = f[0]
+		if not is_instance_valid(n):
+			_falling.erase(f)
+			continue
+		f[1] = (f[1] as Vector3) - up * 9.0 * delta
+		f[3] = float(f[3]) + delta
+		n.global_position += (f[1] as Vector3) * delta
+		n.rotate_object_local(Vector3.RIGHT, (f[2] as Vector3).x * delta)
+		n.rotate_object_local(Vector3.UP, (f[2] as Vector3).y * delta)
+		if float(f[3]) > 0.9:
+			n.queue_free()
+			_falling.erase(f)
