@@ -24,6 +24,12 @@
 ##             over the plain rest pose above, so only the parts that differ are stored.
 ##   *_grips   "GripR"/"GripL" -> {"pos", "rot"}: moves where each hand holds the weapon (the
 ##             weapon's grip markers), in every action of that view. pos is in the weapon's space.
+##   fp_left   action -> [{"t", "pos", "w"}]: first-person left hand for IK weapons. While the
+##             action plays the left hand leaves its grip by weight w (0-1) and goes to pos, in
+##             the weapon's own frame (origin = right grip, -Z = barrel, +Y = up, +X = right):
+##             reaching for a magazine, feeding shells, slapping a battery in. Replaces the
+##             view's built-in left-hand path for that action. Keys that replace an action
+##             without an fp_left entry leave the left hand on its grip.
 ##   tp_hold   third-person carry style override ("" = the weapon's own hold_style):
 ##             pistol | rifle | heavy | melee | throwable.
 class_name WeaponAnimProfile
@@ -90,6 +96,8 @@ const TP_CATEGORIES := {
 @export var tp_group_rest: Dictionary = {}
 @export var fp_grips: Dictionary = {}
 @export var tp_grips: Dictionary = {}
+## First-person left-hand keys per action (see the header).
+@export var fp_left: Dictionary = {}
 ## "" or one of HOLD_STYLES (see the header).
 @export var tp_hold := ""
 

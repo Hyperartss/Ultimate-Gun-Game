@@ -1060,6 +1060,8 @@ func _reset_action() -> void:
 	p.clips(fp).erase(action)
 	p.speeds(fp).erase(action)
 	p.keys(fp).erase(action)
+	if fp:
+		p.fp_left.erase(action)
 	sel_key = -1
 	_mark_dirty()
 	_fill_actions_keep()
@@ -1199,7 +1201,7 @@ func _reset_view() -> void:
 	if fp:
 		p.fp_pos = Vector3.ZERO; p.fp_rot = Vector3.ZERO; p.fp_scale = 1.0
 		p.fp_clips = {}; p.fp_speed = {}; p.fp_keys = {}
-		p.fp_bone_rest = {}; p.fp_group_rest = {}; p.fp_grips = {}
+		p.fp_bone_rest = {}; p.fp_group_rest = {}; p.fp_grips = {}; p.fp_left = {}
 	else:
 		p.tp_pos = Vector3.ZERO; p.tp_rot = Vector3.ZERO; p.tp_scale = 1.0
 		p.tp_clips = {}; p.tp_speed = {}; p.tp_keys = {}

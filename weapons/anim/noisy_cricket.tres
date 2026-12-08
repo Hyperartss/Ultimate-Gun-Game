@@ -5,6 +5,40 @@
 [resource]
 script = ExtResource("1_bxunl")
 fp_keys = {
+"draw": [{
+"pos": Vector3(0.02, -0.25, 0.05),
+"rot": Vector3(-35, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0.005, 0),
+"rot": Vector3(1, 0, 0),
+"t": 0.26
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.35
+}],
+"fire": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0.05, 0.16, 0.12),
+"rot": Vector3(65, -10, -15),
+"t": 0.05
+}, {
+"pos": Vector3(0.04, 0.09, 0.08),
+"rot": Vector3(38, -6, -10),
+"t": 0.35
+}, {
+"pos": Vector3(0, 0.01, 0.02),
+"rot": Vector3(3, 0, 0),
+"t": 0.8
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 1.0
+}],
 "idle": [{
 "bones": {
 "Arms/ArmsRig/Skeleton3D:f_index.01.R": {

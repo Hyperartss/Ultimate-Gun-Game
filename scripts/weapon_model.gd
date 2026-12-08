@@ -72,6 +72,12 @@ signal action_finished(action: StringName)
 ## grip / rest by weight w and goes to pos - e.g. pulling and seating the magazine on a reload.
 @export var left_keys: Dictionary = {}
 
+## Left-hand keys in use: the scene's left_keys with the profile's fp_left on top. An action
+## whose keys a profile replaces drops the scene's left-hand path (it was timed to the old keys)
+## unless the profile brings its own.
+var _left := {}
+var _left_set := false
+
 var hand_ik: HandIK
 var _base := &"idle"
 var _busy := &""
@@ -231,6 +237,8 @@ func _ready() -> void:
 	if _keys.is_empty() and not default_keys.is_empty():
 		_keys = default_keys.duplicate()
 		_speeds = default_speeds.duplicate()
+	if not _left_set:
+		_left = left_keys.duplicate()
 	if editor_mode:
 		return
 	if not play_action(&"draw"):
@@ -301,6 +309,8 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 	_fp = fp
 	_base_alias = base_alias
 	_apply_grips()
+	_left = left_keys.duplicate() if fp else {}
+	_left_set = true
 	if p == null:
 		_keys = default_keys.duplicate() if fp else default_tp_keys.duplicate()
 		_speeds = default_speeds.duplicate() if fp else {}
@@ -312,6 +322,12 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 		for k in p.keys(fp):
 			if not (p.keys(fp)[k] as Array).is_empty():
 				_keys[k] = p.keys(fp)[k]
+				if fp:
+					_left.erase(k)
+		if fp:
+			for k in p.fp_left:
+				if not (p.fp_left[k] as Array).is_empty():
+					_left[k] = p.fp_left[k]
 		if base_alias != "" and _keys.has(base_alias):
 			_keys["idle"] = _keys[base_alias]
 			if _speeds.has(base_alias):
@@ -515,7 +531,8 @@ func _setup_hand_ik() -> void:
 	var left_base := hand_ik.target_l
 	var item := hand_ik.target_r.get_parent() as Node3D if hand_ik.target_r else null
 	var left_t: Marker3D = null
-	if not left_keys.is_empty() and left_base != null and item != null:
+	# always made (a profile can add left-hand keys after the view is built)
+	if left_base != null and item != null:
 		left_t = Marker3D.new()
 		left_t.name = "LeftHandTarget"
 		for k in ["curl", "thumb"]:
@@ -528,7 +545,7 @@ func _setup_hand_ik() -> void:
 		hand_ik.pole_l = global_transform.basis * Vector3(-1.0, -1.0, 0.3)
 		if left_t != null:
 			var g := left_base.global_transform
-			var lk: Array = left_keys.get(String(_track), [])
+			var lk: Array = _left.get(String(_track), [])
 			if not lk.is_empty():
 				var s := _sample_left(lk, _track_t)
 				var w: float = s[1]
@@ -643,6 +660,9 @@ func editor_pose(action: StringName, t: float, p: WeaponAnimProfile, fp: bool, b
 			anim_player.stop()
 	_offset = WeaponAnimProfile.sample(_keys.get(String(key), []), t)
 	_bones = WeaponAnimProfile.sample_bones(_keys.get(String(key), []), t)
+	# so the left hand (HandIK.place_weapon) shows this action's left-hand keys too
+	_track = key
+	_track_t = t
 	_apply_offset()
 
 ## Editor: length of an action in clip/key time.

@@ -341,6 +341,40 @@ The third-person animations come from **Set 1 (UAL1/UAL2)**. **Set 2** fills in 
 
 The first-person animations come from the Retro Weapons Pack's FP arms clips. They were baked into `assets/weapons/fp/*.glb` with `tools/blender/export_fp.py`.
 
+### Game-based first-person animations (`tools/game_anims.gd`)
+
+The fiction guns' first-person draw, fire and reload (plus a few extras) are modelled on the game or film each one comes from. They live in each gun's animation profile (`weapons/anim/<weapon>.tres`) as ordinary keys, so they show up in the Animation Editor and you clean them up there like any other edit. They replace the pack-sampled keys for those actions only; idle, walk, sprint and aiming still come from the arms packs.
+
+| Weapon | Based on | Actions |
+|---|---|---|
+| M41A Pulse Rifle | Aliens vs. Predator (2010): canted mag swap under the receiver, slap, bolt tug | draw, fire, reload |
+| Zapper | *basic* (Duck Hunt has no on-screen gun): trigger snap, cowboy barrel-up "reload" | draw, fire, reload |
+| DL-44 | Star Wars Battlefront: overheat vent instead of a reload; Han's hip draw | draw, fire, reload |
+| Ray Gun | CoD Zombies: tip up, flip the top, swap the battery, snap it shut | draw, fire, reload |
+| Needler | Halo: rolled over to load a needle cluster; CE / Reach melee swipes with the needles | draw, fire, reload, melee |
+| Lancer | Gears of War: tipped right, mag dropped, slapped, charging handle racked (chainsaw unchanged) | draw, fire, reload |
+| Proton Pack | Ghostbusters: The Video Game: reload is venting the overheated pack | draw, fire, reload |
+| Flak Cannon | Unreal Tournament: big shove; works the loader (reload partly *basic*) | draw, fire, reload |
+| AWP | Counter-Strike: cant + bolt after each shot (timed to the bolt sound), mag + bolt reload | draw, fire, reload |
+| Golden Gun | GoldenEye 007 (N64): reload drops the gun off the bottom of the screen | draw, fire, reload |
+| Railgun | Quake II: hard recoil, slow recovery; reload is a *basic* weapon-switch dip | draw, fire, reload |
+| Super Shotgun | DOOM (2016) / Eternal: snap open, two shells, flick shut (timed to the open/load/close sounds) | draw, fire, reload |
+| Noisy Cricket | Men in Black: the recoil throws the gun and arm up and back | draw, fire |
+| Rocket Launcher | Quake: centre-screen shove; reload is a *basic* dip | draw, fire, reload |
+| BFG 9000 | DOOM: heavy raise and shove (charge unchanged); reload is a *basic* dip | draw, fire, reload |
+| Elder Wand | Harry Potter: swish and flick; slides out of the sleeve | draw, fire |
+| Gravity Gun | Half-Life 2: rolled-up deploy, hard punt kick | draw, fire |
+| Portal Gun | Portal: push-and-settle shot; *basic* raise | draw, fire |
+| Mega Buster | Mega Man: arm punches forward on each shot; teleport-in drop as the draw | draw, fire |
+| Fire Flower | Super Mario Bros.: pops up with a bounce (throw unchanged) | draw |
+| Bow | Minecraft: rises into the hand; trembles at full draw | draw, charge_hold |
+
+*basic* means the source has no such animation, so it's a plain placeholder in that game's spirit. The standard guns (pistol, SMG, rifle, pump) keep the Retro pack's own animations, and the melee weapons keep their posed swings.
+
+- **Left hand:** profiles now carry a first-person left-hand path per action (`fp_left`: `{t, pos, w}` in the weapon's own frame, w = how far the hand leaves its grip), so the reloads above have the left hand going to the belt, the magazine, the battery or the breech. It replaces the view's built-in left-hand path for that action; an action whose keys a profile replaces without an `fp_left` entry keeps the left hand on its grip. The editor previews it; edit it in the `.tres` (inspector or text) for now. **RESET ACTION** / **RESET VIEW** clear it too.
+- **Re-running:** `godot --headless --path . --script tools/game_anims.gd` only fills in actions a profile doesn't have yet, so it never overwrites your edits. Add `-- --force` to put the generated versions back, and name weapons (`-- --force ray_gun needler`) to limit it.
+- **Checking:** `godot --path . tests/gameanim_strip.tscn -- <out dir> 7:reload 15:fire` saves 8 frames of each action from the editor's view (weapon index in the ladder : action).
+
 ### Missing animations (in neither set)
 
 - **Rifle / two-handed weapon holds (third person)**: idle, aim, shoot and reload. Rifles, shotguns, SMGs, the needler and the gravity gun all use Set 1's *pistol* clips in third person.
@@ -397,6 +431,7 @@ weapons/             ladder + WeaponData .tres + view/world model scenes
 assets/weapons/      baked FP/TP weapon glbs and prop models
 tools/build_assets.gd          regenerates materials, weapon scenes, .tres, scenes
 tools/retarget_setup.gd        writes retarget import settings for animation/character files
+tools/game_anims.gd            writes the game-based first-person animations into weapons/anim/
 tools/blender/                 Blender scripts used to bake the FP animations
 ```
 

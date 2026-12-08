@@ -4,3 +4,22 @@
 
 [resource]
 script = ExtResource("1_08fo7")
+fp_keys = {
+"draw": [{
+"pos": Vector3(0, -0.2, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0.03, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.18
+}, {
+"pos": Vector3(0, -0.01, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.26
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.34
+}]
+}

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="WeaponAnimProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_anim_profile.gd" id="1_3gvp6"]
+
+[resource]
+script = ExtResource("1_3gvp6")
+fp_keys = {
+"draw": [{
+"pos": Vector3(0, -0.32, 0.05),
+"rot": Vector3(-30, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.3
+}],
+"fire": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, 0.02, 0.04),
+"rot": Vector3(12, 0, 0),
+"t": 0.03
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.2
+}],
+"reload": [{
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 0.0
+}, {
+"pos": Vector3(0, -0.32, 0.05),
+"rot": Vector3(-30, 0, 0),
+"t": 0.25
+}, {
+"pos": Vector3(0, -0.32, 0.05),
+"rot": Vector3(-30, 0, 0),
+"t": 0.95
+}, {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0),
+"t": 1.2
+}]
+}
