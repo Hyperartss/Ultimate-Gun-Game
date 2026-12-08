@@ -43,9 +43,20 @@
 ##             ones pop out of the slot: shells, a casing), "hide".
 ##             "part": "<name>" uses one of fp_parts (the model's own magazine) instead of a
 ##             placeholder: it leaves the gun on grab / eject and is back after seat.
+##             "prop_part": "<name>" makes the hand prop a copy of that part (the rocket you load
+##             is the model's own rocket) without hiding the part itself.
+##             "slots": [Vector3...] with [t, "seat", i] events seats each round in its own spot.
+##             "parts": [names] instead of "part": one model part per round (the Super Shotgun's
+##             two shells); an event's 3rd value picks which.
+##             "rounds": [t0, t1, ... tN]: the reload loads N rounds one after another, round k
+##             between t(k-1) and tk (t0 = when the first one starts). A partial reload skips the
+##             first rounds, so with 1 of 4 missing only the last round plays (reload_plan).
+##   fp_ammo_parts  [part names]: one part per round left (Quake rockets in the rack).
 ##   fp_parts  pieces of the first-person model that move on their own: {name: {"surfaces":
 ##             [...], "box": [lo, hi], "islands": [lo, hi], "pivot": Vector3, "parent": name}}
-##             (weapon frame). Key them like bones as "part:<name>" (Barrels breaking open,
+##             (weapon frame), "group": true (a pivot with no geometry that other parts hang
+##             from, e.g. a rack that slides), "mirror_y": "center" / "auto" / a height (adds the missing bottom half),
+##             "two_sided": true. Key them like bones as "part:<name>" (Barrels breaking open,
 ##             a Ray Gun's barrel flipping up); they show in the editor's target list.
 ##   tp_hold   third-person carry style override ("" = the weapon's own hold_style):
 ##             pistol | rifle | heavy | melee | throwable.
@@ -119,6 +130,9 @@ const TP_CATEGORIES := {
 @export var fp_mag: Dictionary = {}
 ## First-person weapon parts split off the model (see the header).
 @export var fp_parts: Dictionary = {}
+## fp_parts that show the rounds left, one each (rockets in a rack): part i shows while the gun
+## holds more than i rounds, and during the reload each "seat" event brings one back.
+@export var fp_ammo_parts: Array = []
 ## "" or one of HOLD_STYLES (see the header).
 @export var tp_hold := ""
 
@@ -238,6 +252,23 @@ func bone_rest_for(fp: bool, action: String) -> Dictionary:
 	for n in b:
 		out[n] = b[n]
 	return out
+
+## Partial reload: [fraction of the full reload time it takes, skip window (x = from,
+## y = to, in key time)] when `missing` of `magazine` rounds are gone. Needs fp_mag "rounds";
+## other weapons always do the full reload ([1.0, Vector2.ZERO]).
+func reload_plan(missing: int, magazine: int) -> Array:
+	var r: Array = fp_mag.get("rounds", [])
+	if r.size() < 2 or magazine <= 0 or missing >= magazine:
+		return [1.0, Vector2.ZERO]
+	var n := r.size() - 1
+	var need := clampi(ceili(float(missing) * float(n) / float(magazine)), 1, n)
+	if need >= n:
+		return [1.0, Vector2.ZERO]
+	var skip := Vector2(float(r[0]), float(r[n - need]))
+	var total := keys_length(keys_of(true, String(fp_mag.get("action", "reload"))))
+	if total <= 0.0:
+		return [1.0, Vector2.ZERO]
+	return [clampf((total - (skip.y - skip.x)) / total, 0.1, 1.0), skip]
 
 func speed_of(fp: bool, action: String) -> float:
 	return maxf(0.05, float(speeds(fp).get(action, 1.0)))

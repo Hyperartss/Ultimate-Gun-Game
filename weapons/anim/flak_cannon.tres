@@ -40,29 +40,57 @@ fp_keys = {
 "rot": Vector3(0, 0, 0),
 "t": 0.0
 }, {
-"pos": Vector3(-0.03, 0, 0.05),
-"rot": Vector3(4, 6, 18),
-"t": 0.25
+"pos": Vector3(-0.03, 0.02, 0.03),
+"rot": Vector3(4, 8, 14),
+"t": 0.2
 }, {
-"pos": Vector3(-0.03, 0, 0.07),
-"rot": Vector3(3, 6, 17),
-"t": 0.55
-}, {
-"pos": Vector3(-0.03, 0, 0.04),
-"rot": Vector3(5, 6, 18),
-"t": 0.75
-}, {
-"pos": Vector3(-0.03, 0, 0.07),
-"rot": Vector3(3, 6, 17),
-"t": 1.0
-}, {
-"pos": Vector3(-0.03, 0, 0.04),
-"rot": Vector3(5, 6, 18),
+"pos": Vector3(-0.03, 0.02, 0.03),
+"rot": Vector3(4, 8, 14),
 "t": 1.2
 }, {
 "pos": Vector3(0, 0, 0),
 "rot": Vector3(0, 0, 0),
-"t": 1.6
+"t": 1.5
+}, {
+"bones": {
+"part:Front": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.2
+}, {
+"bones": {
+"part:Front": {
+"pos": Vector3(0, 0, 0.07),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.45
+}, {
+"bones": {
+"part:Front": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.65
+}, {
+"bones": {
+"part:Front": {
+"pos": Vector3(0, 0, 0.07),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 0.9
+}, {
+"bones": {
+"part:Front": {
+"pos": Vector3(0, 0, 0),
+"rot": Vector3(0, 0, 0)
+}
+},
+"t": 1.1
 }]
 }
 fp_left = {
@@ -71,38 +99,33 @@ fp_left = {
 "t": 0.0,
 "w": 0.0
 }, {
-"pos": Vector3(0.05, 0.15, -0.12),
-"t": 0.25,
+"pos": Vector3(0, 0.14, -0.2),
+"t": 0.2,
 "w": 1.0
 }, {
-"pos": Vector3(0.05, 0.15, 0.02),
-"t": 0.55,
+"pos": Vector3(0, 0.14, -0.13),
+"t": 0.45,
 "w": 1.0
 }, {
-"pos": Vector3(0.05, 0.15, -0.12),
-"t": 0.75,
+"pos": Vector3(0, 0.14, -0.2),
+"t": 0.65,
 "w": 1.0
 }, {
-"pos": Vector3(0.05, 0.15, 0.02),
-"t": 1.0,
+"pos": Vector3(0, 0.14, -0.13),
+"t": 0.9,
 "w": 1.0
 }, {
-"pos": Vector3(0.05, 0.15, -0.12),
-"t": 1.2,
+"pos": Vector3(0, 0.14, -0.2),
+"t": 1.1,
 "w": 1.0
 }, {
 "pos": Vector3(0, 0.11, -0.2),
-"t": 1.5,
+"t": 1.35,
 "w": 0.0
 }]
 }
-fp_mag = {
-"action": "reload",
-"color": Color(0.85, 0.7, 0.25, 1),
-"events": [[0.1, "new"], [0.25, "seat"], [0.5, "hide"], [0.6, "new"], [0.75, "seat"], [1.0, "hide"]],
-"kind": "shells",
-"shape": "cyl",
-"size": Vector3(0.018, 0.06, 0),
-"slot_pos": Vector3(0.05, 0.15, -0.05),
-"slot_rot": Vector3(90, 0, 0)
+fp_parts = {
+"Front": {
+"islands": [Vector3(-0.1, 0.09, -0.31), Vector3(0.1, 0.23, -0.055)]
+}
 }

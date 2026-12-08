@@ -81,6 +81,11 @@ var _left_set := false
 # --- reload prop (WeaponAnimProfile.fp_mag): magazine, shells or battery
 var _mag := {}
 var _mag_inside := true     # the model's own magazine part is in the gun
+var _mag_seats := 0         # seat events passed in the current reload (rounds pushed in so far)
+## Rounds in the gun (the player sets it every frame; -1 = unknown, show everything). Parts in
+## the profile's fp_ammo_parts show one per round: rockets in a rack, shells in a tube.
+var ammo := -1
+var _ammo_parts: Array = []
 # --- weapon parts split off the model (WeaponAnimProfile.fp_parts): barrels that break open,
 # the model's own magazine / battery / shells. Animated with "part:<name>" bone keys.
 var _parts_def := {}
@@ -112,6 +117,7 @@ var _track := &""        # action whose keys are playing
 var _track_t := 0.0      # time in clip/key time
 var _track_rate := 1.0
 var _track_len := 0.0
+var _skip := Vector2.ZERO   # key time a partial reload jumps over
 var _track_loop := false
 var _offset := [Vector3.ZERO, Vector3.ZERO]
 var _blend_from := [Vector3.ZERO, Vector3.ZERO]
@@ -344,6 +350,7 @@ func apply_profile(p: WeaponAnimProfile, fp: bool, base_alias: String = "") -> v
 				if fp:
 					_left.erase(k)
 		if fp:
+			_ammo_parts = p.fp_ammo_parts.duplicate()
 			_set_parts(p.fp_parts)
 			_set_mag(p.fp_mag)
 			for k in p.fp_left:
@@ -416,16 +423,21 @@ func _play_base(instant: bool, glide_bones: bool = false, blend := -1.0) -> void
 	_blend_dur = 0.24 if aim_switch else 0.12
 
 ## Plays a one-shot. duration > 0 stretches it to that many seconds. Returns false if missing.
-func play_action(action: StringName, duration: float = 0.0) -> bool:
+## skip: a stretch of the action's key time to jump over (x = from, y = to), for a partial
+## reload that only loads the rounds that are missing (see WeaponAnimProfile.reload_plan).
+func play_action(action: StringName, duration: float = 0.0, skip := Vector2.ZERO) -> bool:
 	if not has_action(action):
 		return false
 	var length := _natural_length(action)
+	if skip.y > skip.x:
+		length -= skip.y - skip.x
 	var speed := length / duration if duration > 0.0 and length > 0.0 else _speed(action)
 	if _has_clip(action):
 		anim_player.stop()
 		anim_player.play(_clip(action), 0.05, speed)
 	_busy = action
 	_start_track(action, speed, false)
+	_skip = skip
 	return true
 
 func cancel_action() -> void:
@@ -456,6 +468,7 @@ func _start_track(action: StringName, rate: float, loop: bool, glide_bones: bool
 	_blend_t = 0.0 if _track != action else _blend_t
 	_track = action
 	_track_t = 0.0
+	_skip = Vector2.ZERO
 	_track_rate = rate
 	_track_loop = loop
 	_track_len = _natural_length(action)
@@ -481,6 +494,8 @@ func _process(delta: float) -> void:
 		_update_mag(0.0)   # the hand bone has moved to the posed frame by now
 		return
 	_track_t += delta * _track_rate
+	if _busy != &"" and _skip.y > _skip.x and _track_t >= _skip.x and _track_t < _skip.y:
+		_track_t += _skip.y - _skip.x   # jump over the rounds this reload doesn't load
 	if _busy != &"" and _track_t >= _track_len:
 		_finish_action()
 	elif _track_loop and _track_len > 0.0 and _track_t > _track_len:
@@ -717,22 +732,34 @@ func set_item_visible(v: bool) -> void:
 # described by the profile's fp_mag (see WeaponAnimProfile). The weapon's own mesh keeps its
 # magazine; the prop is the one travelling with the hand.
 
+var _mag_sig := ""
 func _set_mag(d: Dictionary) -> void:
+	var sig := var_to_str(d)
+	if sig == _mag_sig:
+		return
+	_mag_sig = sig
 	_mag = d.duplicate(true) if d != null else {}
 	if _mag_hand:
 		_mag_hand.queue_free()
 		_mag_hand = null
 	_mag_last_t = -1.0
 
+var _mag_cur := 0
+var _mag_hand_i := -1
 func _mag_part() -> Node3D:
-	return _part_nodes.get(String(_mag.get("part", "")))
+	var names := _mag_part_names()
+	if names.is_empty():
+		return null
+	return _part_nodes.get(String(names[clampi(_mag_cur, 0, names.size() - 1)]))
 
 func _mag_build() -> Node3D:
 	var root := Node3D.new()
 	root.name = "ReloadProp"
 	var src := _mag_part()
+	if src == null:
+		src = _part_nodes.get(String(_mag.get("prop_part", "")))
 	if src != null:
-		# a copy of the model's own magazine / battery / shells
+		# a copy of the model's own magazine / battery / shells / rocket
 		for c in src.get_children():
 			if c is MeshInstance3D:
 				var mi := (c as MeshInstance3D).duplicate() as MeshInstance3D
@@ -775,10 +802,14 @@ func _mag_build() -> Node3D:
 		root.add_child(part)
 	return root
 
+var _mag_slot_i := -1
 func _mag_slot_xf() -> Transform3D:
 	var src := _mag_part()
 	if src != null:
 		return src.global_transform
+	var slots: Array = _mag.get("slots", [])
+	if _mag_slot_i >= 0 and _mag_slot_i < slots.size():
+		return _item.global_transform * Transform3D(Basis.from_euler(WeaponAnimProfile._rad(_mag.get("slot_rot", Vector3.ZERO))), slots[_mag_slot_i])
 	return _item.global_transform * Transform3D(Basis.from_euler(WeaponAnimProfile._rad(_mag.get("slot_rot", Vector3.ZERO))), _mag.get("slot_pos", Vector3.ZERO))
 
 func _mag_hand_xf() -> Transform3D:
@@ -851,20 +882,27 @@ func _build_parts() -> void:
 			pieces[pn].append([res[1][pn], to_item, m.material_override])
 			var bb: AABB = to_item * (res[1][pn] as ArrayMesh).get_aabb()
 			lo_hi[pn] = lo_hi[pn].merge(bb) if lo_hi.has(pn) else bb
-	var order: Array = _parts_def.keys().filter(func(k): return not (_parts_def[k] as Dictionary).has("parent"))
-	order += _parts_def.keys().filter(func(k): return (_parts_def[k] as Dictionary).has("parent"))
+	var depth := func(k) -> int:
+		var dd := 0
+		var q = k
+		while (_parts_def.get(q, {}) as Dictionary).has("parent") and dd < 8:
+			q = _parts_def[q]["parent"]
+			dd += 1
+		return dd
+	var order: Array = _parts_def.keys()
+	order.sort_custom(func(a, b): return depth.call(a) < depth.call(b))
 	for pn in order:
-		if not pieces.has(pn):
-			continue
 		var d: Dictionary = _parts_def[pn]
-		var pivot: Vector3 = d.get("pivot", (lo_hi[pn] as AABB).get_center())
+		if not pieces.has(pn) and not d.get("group", false):
+			continue
+		var pivot: Vector3 = d.get("pivot", (lo_hi[pn] as AABB).get_center() if lo_hi.has(pn) else Vector3.ZERO)
 		var node := Node3D.new()
 		node.name = "Part_" + String(pn)
 		var par: Node3D = _part_nodes.get(String(d.get("parent", "")), _item)
 		par.add_child(node)
 		# the pivot sits at `pivot` in item space whatever it hangs from
 		node.transform = _to_item(par).affine_inverse() * Transform3D(Basis(), pivot) if par != _item else Transform3D(Basis(), pivot)
-		for pc in pieces[pn]:
+		for pc in pieces.get(pn, []):
 			var mi := MeshInstance3D.new()
 			mi.mesh = pc[0]
 			mi.material_override = pc[2]
@@ -969,7 +1007,75 @@ static func _split_mesh(mesh: ArrayMesh, to_item: Transform3D, parts: Dictionary
 			var last := target.get_surface_count() - 1
 			target.surface_set_material(last, mesh.surface_get_material(si))
 			target.surface_set_name(last, mesh.surface_get_name(si))
+	for pn in outs:
+		var d: Dictionary = parts[pn]
+		if d.has("mirror_y"):
+			outs[pn] = _mirror_mesh(outs[pn], to_item, d["mirror_y"])
+		if d.get("two_sided", false):
+			_two_sided(outs[pn])
 	return [rem, outs]
+
+## Closes a part that the model only has the top half of (the Quake rack rockets are a strip
+## of upper faces): adds a mirror copy under it, flipped about the horizontal plane at y
+## (weapon frame; "center" = halfway up the part, "auto" = its lowest point), so it's solid from every side.
+static func _mirror_mesh(m: ArrayMesh, to_item: Transform3D, plane) -> ArrayMesh:
+	var inv := to_item.affine_inverse()
+	var py := 0.0
+	if typeof(plane) == TYPE_STRING:
+		var lo := INF
+		var hi := -INF
+		for si in m.get_surface_count():
+			for v in (m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				lo = minf(lo, (to_item * v).y)
+				hi = maxf(hi, (to_item * v).y)
+		py = (lo + hi) * 0.5 if String(plane) == "center" else lo
+	else:
+		py = float(plane)
+	var out := ArrayMesh.new()
+	for si in m.get_surface_count():
+		var a := m.surface_get_arrays(si)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var nrm = a[Mesh.ARRAY_NORMAL]
+		var uv = a[Mesh.ARRAY_TEX_UV]
+		var col = a[Mesh.ARRAY_COLOR]
+		var idx = a[Mesh.ARRAY_INDEX]
+		var n: int = (idx as PackedInt32Array).size() if idx != null else v.size()
+		for pass_i in 2:
+			for tt in range(0, n, 3):
+				var ids := [idx[tt], idx[tt + 1], idx[tt + 2]] if idx != null else [tt, tt + 1, tt + 2]
+				if pass_i == 1:
+					ids.reverse()   # mirrored: flip the winding so it faces outwards
+				for i in ids:
+					var p: Vector3 = v[i]
+					var nn: Vector3 = nrm[i] if nrm != null else Vector3.UP
+					if pass_i == 1:
+						var w := to_item * p
+						w.y = 2.0 * py - w.y
+						p = inv * w
+						var wn := to_item.basis * nn
+						wn.y = -wn.y
+						nn = (inv.basis * wn).normalized()
+					st.set_normal(nn)
+					if uv != null:
+						st.set_uv(uv[i])
+					if col != null:
+						st.set_color(col[i])
+					st.add_vertex(p)
+		st.commit(out)
+		out.surface_set_material(out.get_surface_count() - 1, m.surface_get_material(si))
+		out.surface_set_name(out.get_surface_count() - 1, m.surface_get_name(si))
+	return out
+
+## Draws both sides of a part's faces (no see-through gaps from behind).
+static func _two_sided(m: ArrayMesh) -> void:
+	for si in m.get_surface_count():
+		var mat := m.surface_get_material(si)
+		if mat is BaseMaterial3D:
+			var d := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+			d.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.surface_set_material(si, d)
 
 ## Part keys ("part:<name>" in a key's bones) turn / move a part around its pivot.
 func _apply_parts(out: Dictionary) -> void:
@@ -985,6 +1091,15 @@ func _apply_parts(out: Dictionary) -> void:
 			node.transform = base
 		else:
 			node.transform = Transform3D(base.basis * Basis(o[1] as Quaternion), base.origin + (o[0] as Vector3))
+	if not _ammo_parts.is_empty():
+		var reloading := not _mag.is_empty() and _track == StringName(_mag.get("action", "reload"))
+		var count := ammo if ammo >= 0 else _ammo_parts.size()
+		if reloading:
+			count = (_mag_seats if editor_mode or ammo < 0 else ammo + _mag_seats)
+		for i in _ammo_parts.size():
+			var pn: Node3D = _part_nodes.get(String(_ammo_parts[i]))
+			if pn:   # "" or an unknown name = a round you can't see (one in the tube)
+				pn.visible = i < count
 
 ## Where the prop is at the playhead: "" (not shown), "hand" or "slot". Also fires the
 ## drop / eject spawns crossed since the last frame (in game only, not in the editor).
@@ -993,54 +1108,88 @@ func _update_mag(delta: float) -> void:
 	if _mag.is_empty() or _item == null or _left_target == null or not is_inside_tree():
 		return
 	var act := StringName(_mag.get("action", "reload"))
+	var names := _mag_part_names()
+	var inside := []          # per model part: is it in the gun right now
+	inside.resize(names.size())
+	inside.fill(true)
 	var where := ""
-	var inside := true
+	var seats := 0
+	_mag_slot_i = -1
+	var cur := 0               # which model part the prop / slot is about
 	if _track == act:
 		if _mag_track != act:
 			_mag_last_t = -1.0
 		var evs: Array = (_mag.get("events", []) as Array).duplicate()
 		evs.sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+		var skipping := _skip.y > _skip.x
 		for ev in evs:
 			var et := float(ev[0])
-			var what := String(ev[1])
-			var crossed := et > _mag_last_t and et <= _track_t
 			if et > _track_t:
 				break
+			if skipping and et > _skip.x and et <= _skip.y:
+				continue   # a round this partial reload doesn't need
+			var what := String(ev[1])
+			var crossed := et > _mag_last_t and et <= _track_t
+			var idx := int(ev[2]) if (ev as Array).size() > 2 else 0
+			if not names.is_empty():
+				cur = clampi(idx, 0, names.size() - 1)
 			match what:
 				"grab", "new":
-					if what == "grab":
-						inside = false
+					if what == "grab" and not names.is_empty():
+						inside[cur] = false
 					where = "hand"
 				"seat":
 					where = "slot"
-					inside = true
+					if not names.is_empty():
+						inside[cur] = true
+					seats += 1
+					_mag_slot_i = idx if (ev as Array).size() > 2 else -1
 				"hide":
 					where = ""
 				"drop":
 					if crossed and not editor_mode and where == "hand":
+						_mag_cur = cur
 						_spawn_falling(_mag_hand_xf(), Vector3(0, -0.5, 0.2))
 					where = ""
 				"eject":
+					if not names.is_empty():
+						inside[cur] = false
 					if crossed and not editor_mode:
+						_mag_cur = cur
 						_spawn_falling(_mag_slot_xf(), Vector3(0.6, 1.6, 0.6))
-					inside = false
 		_mag_last_t = _track_t
+	_mag_seats = seats if _track == act else 0
 	_mag_track = _track
-	var part := _mag_part()
-	if part != null:
-		part.visible = inside
-		if where == "slot":
-			where = ""   # the model's own part is back in the gun
+	_mag_cur = cur
+	for i in names.size():
+		var pn: Node3D = _part_nodes.get(String(names[i]))
+		if pn:
+			pn.visible = inside[i]
+	if not names.is_empty() and where == "slot":
+		where = ""   # the model's own part is back in the gun
 	if where == "":
 		if _mag_hand:
 			_mag_hand.visible = false
 		return
+	if _mag_hand != null and _mag_hand_i != cur:
+		_mag_hand.queue_free()
+		_mag_hand = null
 	if _mag_hand == null:
 		_mag_hand = _mag_build()
+		_mag_hand_i = cur
 		_mag_hand.top_level = true
 		add_child(_mag_hand)
 	_mag_hand.visible = true
 	_mag_hand.global_transform = _mag_hand_xf() if where == "hand" else _mag_slot_xf()
+
+## The model parts the reload takes out and puts back: fp_mag "parts" (one per round, events
+## pick one with their 3rd value) or the single "part".
+func _mag_part_names() -> Array:
+	if _mag.has("parts"):
+		return _mag["parts"]
+	if String(_mag.get("part", "")) != "":
+		return [_mag["part"]]
+	return []
 
 func _spawn_falling(xf: Transform3D, vel_local: Vector3) -> void:
 	var n := _mag_build()

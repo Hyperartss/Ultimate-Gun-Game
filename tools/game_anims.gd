@@ -52,8 +52,8 @@ static func anims() -> Dictionary:
 	return {
 	# ---------------------------------------------------------------- Aliens: M41A Pulse Rifle
 	"pulse_rifle": {
-		"based_on": "Aliens vs. Predator (2010) marine M41A: canted mag swap from under the receiver, slap, then a tug on the bolt. Fast stuttering full-auto kick. Aim: stock to the cheek, iron sights centred (Aliens: Colonial Marines style ADS).",
-		"keys": _ads(Vector3(-0.17, 0.18, 0.1), Vector3(-5, -5, 0), 0.8, 0.07).merged({
+		"based_on": "Aliens vs. Predator (2010) marine M41A: canted mag swap from under the receiver, slap, then a tug on the bolt. Fast stuttering full-auto kick. Aim: held low so the sightline runs over the top of the rifle (the model's top would block real sights).",
+		"keys": _ads(Vector3(-0.17, 0.04, 0.1), Vector3(-5, -5, 0), 0.8, 0.07).merged({
 			"draw": [[0.0, V.call(0.12, -0.3, 0.08), V.call(-35, -25, -25)], [0.3, V.call(0, 0.01, 0), V.call(2, 0, 0)], [0.45, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.03, V.call(0, 0.004, 0.03), V.call(2.5, 0.3, 0)], [0.07, Z, Z]],
 			"reload": [[0.0, Z, Z], [0.25, V.call(-0.04, -0.03, 0.04), V.call(-6, 8, -32)],
@@ -71,20 +71,21 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Duck Hunt: Zapper
 	"zapper": {
-		"based_on": "basic - Duck Hunt is a light-gun game with no on-screen gun. Trigger snap on fire; reload is a cowboy barrel-up check. Aim: pointed straight down the middle, like at the TV. Reload swaps the battery that's on the model.",
+		"based_on": "basic - Duck Hunt is a light-gun game with no on-screen gun. Trigger snap on fire. Reload: muzzle down, the battery slides out of the bottom of the handle and a fresh one goes in (the model's battery lives inside the handle).",
 		"basic": ["draw", "fire", "reload"],
 		"keys": _ads(Vector3(-0.17, 0.1, 0.1), Vector3(-3, -5, 0), 1.0, 0.18).merged({
 			"draw": _rise(Vector3(0.03, -0.28, 0.05), Vector3(-40, 0, -8)),
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.01, 0.02), V.call(6, 0, 0)], [0.18, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.25, V.call(0.02, 0.08, 0.06), V.call(55, 0, -15)], [0.8, V.call(0.02, 0.08, 0.06), V.call(55, 0, -15)],
-				[1.0, V.call(0, -0.02, 0), V.call(-6, 0, 0)], [1.2, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.25, V.call(-0.04, 0.1, -0.02), V.call(-60, 0, 10)], [0.8, V.call(-0.04, 0.1, -0.02), V.call(-60, 0, 10)],
+				[1.0, V.call(0, -0.02, 0), V.call(6, 0, 0)], [1.2, Z, Z]],
 		}),
 		"left": {
-			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.25, V.call(0, -0.02, -0.095), 1.0], [0.45, V.call(-0.12, -0.3, 0.08), 1.0],
-				[0.55, V.call(-0.08, -0.22, 0.06), 1.0], [0.72, V.call(0, -0.02, -0.095), 1.0], [0.95, V.call(-0.03, -0.025, 0.01), 0.0]],
+			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.25, V.call(0, -0.06, 0.025), 1.0], [0.4, V.call(0, -0.14, 0.04), 1.0], [0.48, V.call(-0.12, -0.3, 0.08), 1.0],
+				[0.58, V.call(-0.02, -0.16, 0.04), 1.0], [0.72, V.call(0, -0.06, 0.025), 1.0], [0.95, V.call(-0.03, -0.025, 0.01), 0.0]],
 		},
 		"mag": {"kind": "battery", "part": "Battery", "events": [[0.25, "grab"], [0.4, "drop"], [0.5, "new"], [0.72, "seat"]]},
 		"parts": {"Battery": {"islands": [V.call(-0.012, -0.042, -0.107), V.call(0.012, 0.006, -0.083)]}},
+		"bone_rest": {"part:Battery": {"pos": V.call(0, -0.0025, 0.12), "rot": Z}},
 	},
 	# ---------------------------------------------------------------- Star Wars: DL-44
 	"dl44": {
@@ -103,25 +104,21 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Call of Duty Zombies: Ray Gun
 	"ray_gun": {
-		"based_on": "CoD Zombies Ray Gun: tip it up, flip the top open, pull the spent battery, seat a fresh one and snap the top shut. Heavy pistol kick. Aim: CoD-style ADS over the top of the Ray Gun. The model's barrel flips up and its own glowing cell is swapped.",
+		"based_on": "CoD Zombies Ray Gun, after Aubi's 'Simple Ray Gun Reload Animation' (youtube.com/watch?v=VJ9RFc9DCSo): the barrel section in front of the cells drops straight down on its hinge, a little capsule goes into the opening, then a flick of the gun snaps the barrel shut. Heavy pistol kick.",
 		"keys": _ads(Vector3(-0.17, 0.1, 0.12), Vector3(-3, -5, 0), 1.6, 0.3).merged({
 			"draw": [[0.0, V.call(0.04, -0.28, 0.06), V.call(-45, 8, -10)], [0.32, V.call(0, 0.005, 0), V.call(2, 0, 0)], [0.42, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.015, 0.06), V.call(11, 0, -3)], [0.3, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.3, V.call(-0.06, 0.03, 0.04), V.call(35, 12, 22)], [0.5, V.call(-0.06, 0.04, 0.04), V.call(37, 12, 24)],
-				[1.2, V.call(-0.06, 0.03, 0.04), V.call(35, 12, 22)], [1.35, V.call(-0.06, 0.025, 0.04), V.call(33, 12, 20)],
-				[1.45, V.call(-0.05, -0.01, 0.03), V.call(10, 8, 10)], [1.5, V.call(-0.05, 0, 0.03), V.call(14, 8, 12)], [1.8, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.25, V.call(-0.08, 0.06, 0), V.call(0, 45, 5)], [1.15, V.call(-0.08, 0.06, 0), V.call(0, 45, 5)],
+				[1.22, V.call(-0.08, 0.08, 0.01), V.call(25, 45, 5)], [1.4, V.call(-0.08, 0.06, 0), V.call(2, 45, 5)], [1.8, Z, Z]],
 		}),
 		"left": {
-			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.3, V.call(0, 0.08, -0.1), 1.0], [0.5, V.call(-0.08, 0.14, 0), 1.0],
-				[0.75, V.call(-0.15, -0.3, 0.05), 1.0], [1.0, V.call(-0.06, 0.15, -0.05), 1.0], [1.25, V.call(0, 0.08, -0.1), 1.0],
-				[1.4, V.call(0, 0.11, -0.12), 1.0], [1.5, V.call(0, 0.07, -0.12), 1.0], [1.75, V.call(-0.03, -0.025, 0.01), 0.0]],
+			"reload": [[0.0, V.call(-0.03, -0.025, 0.01), 0.0], [0.35, V.call(-0.15, -0.3, 0.05), 1.0], [0.85, V.call(-0.03, 0.12, -0.16), 1.0],
+				[1.0, V.call(0, 0.08, -0.13), 1.0], [1.1, V.call(-0.05, 0.03, -0.05), 1.0], [1.4, V.call(-0.03, -0.025, 0.01), 0.0]],
 		},
-		"mag": {"kind": "break", "part": "Battery", "events": [[0.3, "grab"], [0.65, "drop"], [0.8, "new"], [1.25, "seat"]]},
-		"parts": {
-			"Battery": {"surfaces": ["glass", "plasma_in_the_middle"]},
-			"Barrel": {"box": [V.call(-0.06, 0.0, -0.26), V.call(0.06, 0.2, -0.125)], "pivot": V.call(0, 0.1, -0.125)},
-		},
-		"part_keys": {"reload": {"Barrel": [[0.25, Z], [0.35, V.call(45, 0, 0)], [1.3, V.call(45, 0, 0)], [1.42, Z]]}},
+		"mag": {"kind": "capsule", "shape": "cyl", "size": V.call(0.008, 0.03, 0), "color": Color(0.3, 1.0, 0.9), "slot_pos": V.call(0, 0.08, -0.115), "slot_rot": V.call(90, 0, 0),
+			"events": [[0.5, "new"], [1.0, "seat"], [1.05, "hide"]]},
+		"parts": {"Barrel": {"box": [V.call(-0.08, 0.0, -0.32), V.call(0.08, 0.2, -0.12)], "pivot": V.call(0, 0.06, -0.12)}},
+		"part_keys": {"reload": {"Barrel": [[0.1, Z], [0.3, V.call(-90, 0, 0)], [1.15, V.call(-90, 0, 0)], [1.22, Z]]}},
 	},
 	# ---------------------------------------------------------------- Halo: Needler
 	"needler": {
@@ -174,22 +171,19 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Unreal Tournament: Flak Cannon
 	"flak_cannon": {
-		"based_on": "Unreal Tournament (99) flak cannon: big shove on the shot; reload works the loader on top twice. UT loads a shell per shot, so the full reload is partly a placeholder.",
+		"based_on": "Unreal Tournament (99) flak cannon: big shove on the shot. Reload charges it: the left hand drags the front section back along its pistons and shoves it home, twice (UT loads a shell per shot, so the full reload is partly basic).",
 		"basic": ["reload"],
 		"keys": {
 			"draw": [[0.0, V.call(-0.1, -0.35, 0.05), V.call(-30, 30, 40)], [0.35, V.call(0, 0.01, 0), V.call(2, 0, 0)], [0.5, Z, Z]],
 			"fire": [[0.0, Z, Z], [0.05, V.call(0, 0.02, 0.09), V.call(9, 0, 0)], [0.18, V.call(0, 0.005, 0.03), V.call(2, 0, 0)], [0.5, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.25, V.call(-0.03, 0, 0.05), V.call(4, 6, 18)], [0.55, V.call(-0.03, 0, 0.07), V.call(3, 6, 17)],
-				[0.75, V.call(-0.03, 0, 0.04), V.call(5, 6, 18)], [1.0, V.call(-0.03, 0, 0.07), V.call(3, 6, 17)],
-				[1.2, V.call(-0.03, 0, 0.04), V.call(5, 6, 18)], [1.6, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.2, V.call(-0.03, 0.02, 0.03), V.call(4, 8, 14)], [1.2, V.call(-0.03, 0.02, 0.03), V.call(4, 8, 14)], [1.5, Z, Z]],
 		},
 		"left": {
-			"reload": [[0.0, V.call(0, 0.11, -0.2), 0.0], [0.25, V.call(0.05, 0.15, -0.12), 1.0], [0.55, V.call(0.05, 0.15, 0.02), 1.0],
-				[0.75, V.call(0.05, 0.15, -0.12), 1.0], [1.0, V.call(0.05, 0.15, 0.02), 1.0], [1.2, V.call(0.05, 0.15, -0.12), 1.0],
-				[1.5, V.call(0, 0.11, -0.2), 0.0]],
+			"reload": [[0.0, V.call(0, 0.11, -0.2), 0.0], [0.2, V.call(0, 0.14, -0.2), 1.0], [0.45, V.call(0, 0.14, -0.13), 1.0], [0.65, V.call(0, 0.14, -0.2), 1.0],
+				[0.9, V.call(0, 0.14, -0.13), 1.0], [1.1, V.call(0, 0.14, -0.2), 1.0], [1.35, V.call(0, 0.11, -0.2), 0.0]],
 		},
-		"mag": {"kind": "shells", "shape": "cyl", "size": V.call(0.018, 0.06, 0), "color": Color(0.85, 0.7, 0.25), "slot_pos": V.call(0.05, 0.15, -0.05), "slot_rot": V.call(90, 0, 0),
-			"events": [[0.1, "new"], [0.25, "seat"], [0.5, "hide"], [0.6, "new"], [0.75, "seat"], [1.0, "hide"]]},
+		"parts": {"Front": {"islands": [V.call(-0.1, 0.09, -0.31), V.call(0.1, 0.23, -0.055)]}},
+		"part_keys": {"reload": {"Front": [[0.2, Z, Z], [0.45, V.call(0, 0, 0.07), Z], [0.65, Z, Z], [0.9, V.call(0, 0, 0.07), Z], [1.1, Z, Z]]}},
 	},
 	# ---------------------------------------------------------------- Counter-Strike: AWP
 	"awp": {
@@ -250,7 +244,7 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Doom: Super Shotgun
 	"super_shotgun": {
-		"based_on": "DOOM (2016) / Eternal super shotgun: pulled up and snapped open, two shells in, flicked up to close. Timed to the open / load / close sounds (0, 40, 80 percent of the reload). Huge kick. No ADS. The barrels hinge open and the model's own two shells fly out and go back in.",
+		"based_on": "DOOM (2016) / Eternal super shotgun: pulled up and snapped open, the barrels hinge down, each spent shell pops out and a fresh one goes in (only the ones you fired), flicked shut. Huge kick. No ADS.",
 		"keys": {
 			"draw": _rise(Vector3(0, -0.32, 0.05), Vector3(-20, 0, 0)),
 			"fire": [[0.0, Z, Z], [0.04, V.call(0, 0.04, 0.14), V.call(20, 0, -3)], [0.35, V.call(0, 0.005, 0.02), V.call(2, 0, 0)], [0.5, Z, Z]],
@@ -259,13 +253,15 @@ static func anims() -> Dictionary:
 				[1.08, V.call(-0.05, 0.15, 0.08), V.call(-5, 10, 20)], [1.15, V.call(0, 0.06, 0.03), V.call(14, 0, 0)], [1.4, Z, Z]],
 		},
 		"left": {
-			"reload": [[0.0, V.call(0, 0.01, -0.33), 0.0], [0.2, V.call(-0.08, -0.2, 0), 1.0], [0.4, V.call(-0.03, 0.06, -0.08), 1.0],
-				[0.6, V.call(0, 0.05, -0.12), 1.0], [0.8, V.call(-0.02, 0.06, -0.08), 1.0], [1.0, V.call(0, 0.01, -0.33), 0.4],
-				[1.15, V.call(0, 0.01, -0.33), 0.0]],
+			"reload": [[0.0, V.call(0, 0.01, -0.33), 0.0], [0.3, V.call(-0.08, -0.2, 0), 1.0], [0.45, V.call(-0.01, 0.07, -0.08), 1.0], [0.55, V.call(0.02, 0.05, -0.1), 1.0],
+				[0.66, V.call(-0.08, -0.2, 0), 1.0], [0.82, V.call(-0.04, 0.07, -0.08), 1.0], [0.93, V.call(-0.02, 0.05, -0.1), 1.0],
+				[1.05, V.call(0, 0.01, -0.33), 0.4], [1.15, V.call(0, 0.01, -0.33), 0.0]],
 		},
-		"mag": {"kind": "break", "part": "Shells", "events": [[0.22, "eject"], [0.3, "new"], [0.6, "seat"]]},
+		"mag": {"kind": "break", "parts": ["Shell1", "Shell2"], "rounds": [0.3, 0.66, 1.0],
+			"events": [[0.31, "eject", 1], [0.34, "new", 1], [0.55, "seat", 1], [0.67, "eject", 0], [0.7, "new", 0], [0.93, "seat", 0]]},
 		"parts": {
-			"Shells": {"surfaces": ["buckshot", "buckshot_brass"], "parent": "Barrels"},
+			"Shell1": {"islands": [V.call(-0.04, 0.035, -0.135), V.call(0.0, 0.075, -0.055)], "parent": "Barrels"},
+			"Shell2": {"islands": [V.call(0.005, 0.035, -0.135), V.call(0.04, 0.075, -0.055)], "parent": "Barrels"},
 			"Barrels": {"islands": [V.call(-0.06, 0.0, -0.84), V.call(0.06, 0.095, -0.06)], "pivot": V.call(0, 0.028, -0.068)},
 		},
 		"part_keys": {"reload": {"Barrels": [[0.12, Z], [0.2, V.call(-38, 0, 0)], [1.08, V.call(-38, 0, 0)], [1.15, Z]]}},
@@ -281,20 +277,29 @@ static func anims() -> Dictionary:
 	},
 	# ---------------------------------------------------------------- Quake: Rocket Launcher
 	"rocket_launcher": {
-		"based_on": "Quake rocket launcher: dead-centre, shoved back on each rocket. Quake has no reload animation, so loading a rocket in the top is basic. No ADS.",
+		"based_on": "Quake II rocket launcher: dead-centre, shoved back on each rocket. It holds 4: one in the tube and 3 on the side rack. After each shot the rightmost rack rocket feeds into the tube and the rack slides right. The reload loads only the rockets you fired, the model's own rocket each time: into the tube when it's empty, then onto the rack from the right (Quake has no reload animation, so this is basic). No ADS.",
 		"basic": ["reload"],
 		"keys": {
 			"draw": _rise(Vector3(0, -0.32, 0.05), Vector3(-20, 0, 0)),
 			"fire": [[0.0, Z, Z], [0.05, V.call(0, 0.03, 0.12), V.call(8, 0, 0)], [0.4, V.call(0, 0.005, 0.02), V.call(1, 0, 0)], [0.6, Z, Z]],
-			"reload": [[0.0, Z, Z], [0.3, V.call(0.03, 0.04, 0.04), V.call(-6, -4, 22)], [1.2, V.call(0.03, 0.04, 0.04), V.call(-6, -4, 22)],
-				[1.3, V.call(0.03, 0.035, 0.04), V.call(-7, -4, 22)], [1.6, Z, Z]],
+			"reload": [[0.0, Z, Z], [0.3, V.call(0.1, 0.12, 0.02), V.call(8, -40, -10)], [2.15, V.call(0.1, 0.12, 0.02), V.call(8, -40, -10)], [2.4, Z, Z]],
 		},
 		"left": {
-			"reload": [[0.0, V.call(0, 0.06, -0.32), 0.0], [0.25, V.call(-0.1, -0.3, 0.08), 1.0], [0.8, V.call(0, 0.18, -0.12), 1.0],
-				[1.0, V.call(0, 0.12, -0.12), 1.0], [1.15, V.call(0, 0.16, -0.12), 1.0], [1.45, V.call(0, 0.06, -0.32), 0.0]],
+			"reload": [[0.0, V.call(0, 0.06, -0.32), 0.0], [0.35, V.call(-0.14, -0.3, 0.1), 1.0], [0.57, V.call(-0.0300, 0.150, 0.210), 1.0], [0.70, V.call(0.0000, 0.130, 0.080), 1.0], [0.80, V.call(-0.14, -0.3, 0.1), 1.0],
+				[1.02, V.call(-0.0495, 0.172, 0.099), 1.0], [1.15, V.call(-0.0195, 0.152, -0.031), 1.0], [1.25, V.call(-0.14, -0.3, 0.1), 1.0], [1.47, V.call(-0.0965, 0.172, 0.099), 1.0],
+				[1.60, V.call(-0.0665, 0.152, -0.031), 1.0], [1.70, V.call(-0.14, -0.3, 0.1), 1.0], [1.92, V.call(-0.1435, 0.172, 0.099), 1.0], [2.05, V.call(-0.1135, 0.152, -0.031), 1.0], [2.25, V.call(0, 0.06, -0.32), 0.0]],
 		},
-		"mag": {"kind": "rocket", "shape": "cyl", "size": V.call(0.025, 0.16, 0), "color": Color(0.5, 0.45, 0.35), "slot_pos": V.call(0, 0.12, -0.12), "slot_rot": V.call(90, 0, 0),
-			"events": [[0.45, "new"], [1.0, "seat"], [1.15, "hide"]]},
+		"mag": {"kind": "rocket", "prop_part": "Rocket1", "rounds": [0.35, 0.8, 1.25, 1.7, 2.15],
+			"slots": [V.call(0.0000, 0.1300, 0.080), V.call(-0.0195, 0.1525, -0.031), V.call(-0.0665, 0.1525, -0.031), V.call(-0.1135, 0.1525, -0.031)],
+			"events": [[0.38, "new"], [0.70, "seat", 0], [0.72, "hide"], [0.83, "new"], [1.15, "seat", 1], [1.17, "hide"], [1.28, "new"], [1.60, "seat", 2], [1.62, "hide"], [1.73, "new"], [2.05, "seat", 3], [2.07, "hide"]]},
+		"parts": {
+			"Rack": {"group": true, "pivot": V.call(-0.0665, 0.15, -0.03)},
+			"Rocket1": {"box": [V.call(-0.1370, 0.125, -0.125), V.call(-0.0900, 0.18, 0.06)], "parent": "Rack", "mirror_y": "center", "two_sided": true},
+			"Rocket2": {"box": [V.call(-0.0900, 0.125, -0.125), V.call(-0.0430, 0.18, 0.06)], "parent": "Rack", "mirror_y": "center", "two_sided": true},
+			"Rocket3": {"box": [V.call(-0.0430, 0.125, -0.125), V.call(0.0040, 0.18, 0.06)], "parent": "Rack", "mirror_y": "center", "two_sided": true},
+		},
+		"ammo_parts": ["", "Rocket3", "Rocket2", "Rocket1"],
+		"part_keys": {"fire": {"Rack": [[0.0, V.call(-0.047, 0, 0), Z], [0.15, V.call(-0.047, 0, 0), Z], [0.4, Z, Z]]}},
 	},
 	# ---------------------------------------------------------------- Doom: BFG 9000
 	"bfg": {
@@ -392,7 +397,9 @@ func _initialize() -> void:
 				keys.append({"t": float(r[0]), "pos": r[1], "rot": r[2]})
 			for pn in e.get("part_keys", {}).get(act, {}):
 				for r in e["part_keys"][act][pn]:
-					keys.append({"t": float(r[0]), "bones": {"part:" + String(pn): {"pos": Z, "rot": r[1]}}})
+					# [t, rot] or [t, pos, rot]
+					var pp: Vector3 = r[1] if r.size() > 2 else Z
+					keys.append({"t": float(r[0]), "bones": {"part:" + String(pn): {"pos": pp, "rot": r[r.size() - 1]}}})
 			p.fp_keys[act] = keys
 			var left: Array = e.get("left", {}).get(act, [])
 			if left.is_empty():
@@ -409,10 +416,14 @@ func _initialize() -> void:
 				done.append("parts")
 			else:
 				kept.append("parts")
+		if e.has("ammo_parts") and (force or p.fp_ammo_parts.is_empty()):
+			p.fp_ammo_parts = (e["ammo_parts"] as Array).duplicate()
 		if e.has("bone_rest"):
 			for b in e["bone_rest"]:
 				if force or not p.fp_bone_rest.has(b):
 					p.fp_bone_rest[b] = (e["bone_rest"][b] as Dictionary).duplicate()
+		if force and not e.has("mag"):
+			p.fp_mag = {}
 		if e.has("mag"):
 			if force or p.fp_mag.is_empty():
 				p.fp_mag = (e["mag"] as Dictionary).duplicate(true)

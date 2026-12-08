@@ -108,23 +108,31 @@ fp_left = {
 "w": 0.0
 }, {
 "pos": Vector3(-0.08, -0.2, 0),
-"t": 0.2,
+"t": 0.3,
 "w": 1.0
 }, {
-"pos": Vector3(-0.03, 0.06, -0.08),
-"t": 0.4,
+"pos": Vector3(-0.01, 0.07, -0.08),
+"t": 0.45,
 "w": 1.0
 }, {
-"pos": Vector3(0, 0.05, -0.12),
-"t": 0.6,
+"pos": Vector3(0.02, 0.05, -0.1),
+"t": 0.55,
 "w": 1.0
 }, {
-"pos": Vector3(-0.02, 0.06, -0.08),
-"t": 0.8,
+"pos": Vector3(-0.08, -0.2, 0),
+"t": 0.66,
+"w": 1.0
+}, {
+"pos": Vector3(-0.04, 0.07, -0.08),
+"t": 0.82,
+"w": 1.0
+}, {
+"pos": Vector3(-0.02, 0.05, -0.1),
+"t": 0.93,
 "w": 1.0
 }, {
 "pos": Vector3(0, 0.01, -0.33),
-"t": 1.0,
+"t": 1.05,
 "w": 0.4
 }, {
 "pos": Vector3(0, 0.01, -0.33),
@@ -134,17 +142,22 @@ fp_left = {
 }
 fp_mag = {
 "action": "reload",
-"events": [[0.22, "eject"], [0.3, "new"], [0.6, "seat"]],
+"events": [[0.31, "eject", 1], [0.34, "new", 1], [0.55, "seat", 1], [0.67, "eject", 0], [0.7, "new", 0], [0.93, "seat", 0]],
 "kind": "break",
-"part": "Shells"
+"parts": ["Shell1", "Shell2"],
+"rounds": [0.3, 0.66, 1.0]
 }
 fp_parts = {
 "Barrels": {
 "islands": [Vector3(-0.06, 0, -0.84), Vector3(0.06, 0.095, -0.06)],
 "pivot": Vector3(0, 0.028, -0.068)
 },
-"Shells": {
-"parent": "Barrels",
-"surfaces": ["buckshot", "buckshot_brass"]
+"Shell1": {
+"islands": [Vector3(-0.04, 0.035, -0.135), Vector3(0, 0.075, -0.055)],
+"parent": "Barrels"
+},
+"Shell2": {
+"islands": [Vector3(0.005, 0.035, -0.135), Vector3(0.04, 0.075, -0.055)],
+"parent": "Barrels"
 }
 }

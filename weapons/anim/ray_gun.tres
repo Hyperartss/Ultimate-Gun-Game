@@ -75,29 +75,21 @@ fp_keys = {
 "rot": Vector3(0, 0, 0),
 "t": 0.0
 }, {
-"pos": Vector3(-0.06, 0.03, 0.04),
-"rot": Vector3(35, 12, 22),
-"t": 0.3
+"pos": Vector3(-0.08, 0.06, 0),
+"rot": Vector3(0, 45, 5),
+"t": 0.25
 }, {
-"pos": Vector3(-0.06, 0.04, 0.04),
-"rot": Vector3(37, 12, 24),
-"t": 0.5
+"pos": Vector3(-0.08, 0.06, 0),
+"rot": Vector3(0, 45, 5),
+"t": 1.15
 }, {
-"pos": Vector3(-0.06, 0.03, 0.04),
-"rot": Vector3(35, 12, 22),
-"t": 1.2
+"pos": Vector3(-0.08, 0.08, 0.01),
+"rot": Vector3(25, 45, 5),
+"t": 1.22
 }, {
-"pos": Vector3(-0.06, 0.025, 0.04),
-"rot": Vector3(33, 12, 20),
-"t": 1.35
-}, {
-"pos": Vector3(-0.05, -0.01, 0.03),
-"rot": Vector3(10, 8, 10),
-"t": 1.45
-}, {
-"pos": Vector3(-0.05, 0, 0.03),
-"rot": Vector3(14, 8, 12),
-"t": 1.5
+"pos": Vector3(-0.08, 0.06, 0),
+"rot": Vector3(2, 45, 5),
+"t": 1.4
 }, {
 "pos": Vector3(0, 0, 0),
 "rot": Vector3(0, 0, 0),
@@ -109,23 +101,23 @@ fp_keys = {
 "rot": Vector3(0, 0, 0)
 }
 },
-"t": 0.25
+"t": 0.1
 }, {
 "bones": {
 "part:Barrel": {
 "pos": Vector3(0, 0, 0),
-"rot": Vector3(45, 0, 0)
+"rot": Vector3(-90, 0, 0)
 }
 },
-"t": 0.35
+"t": 0.3
 }, {
 "bones": {
 "part:Barrel": {
 "pos": Vector3(0, 0, 0),
-"rot": Vector3(45, 0, 0)
+"rot": Vector3(-90, 0, 0)
 }
 },
-"t": 1.3
+"t": 1.15
 }, {
 "bones": {
 "part:Barrel": {
@@ -133,7 +125,7 @@ fp_keys = {
 "rot": Vector3(0, 0, 0)
 }
 },
-"t": 1.42
+"t": 1.22
 }]
 }
 fp_left = {
@@ -142,51 +134,40 @@ fp_left = {
 "t": 0.0,
 "w": 0.0
 }, {
-"pos": Vector3(0, 0.08, -0.1),
-"t": 0.3,
-"w": 1.0
-}, {
-"pos": Vector3(-0.08, 0.14, 0),
-"t": 0.5,
-"w": 1.0
-}, {
 "pos": Vector3(-0.15, -0.3, 0.05),
-"t": 0.75,
+"t": 0.35,
 "w": 1.0
 }, {
-"pos": Vector3(-0.06, 0.15, -0.05),
+"pos": Vector3(-0.03, 0.12, -0.16),
+"t": 0.85,
+"w": 1.0
+}, {
+"pos": Vector3(0, 0.08, -0.13),
 "t": 1.0,
 "w": 1.0
 }, {
-"pos": Vector3(0, 0.08, -0.1),
-"t": 1.25,
-"w": 1.0
-}, {
-"pos": Vector3(0, 0.11, -0.12),
-"t": 1.4,
-"w": 1.0
-}, {
-"pos": Vector3(0, 0.07, -0.12),
-"t": 1.5,
+"pos": Vector3(-0.05, 0.03, -0.05),
+"t": 1.1,
 "w": 1.0
 }, {
 "pos": Vector3(-0.03, -0.025, 0.01),
-"t": 1.75,
+"t": 1.4,
 "w": 0.0
 }]
 }
 fp_mag = {
 "action": "reload",
-"events": [[0.3, "grab"], [0.65, "drop"], [0.8, "new"], [1.25, "seat"]],
-"kind": "break",
-"part": "Battery"
+"color": Color(0.3, 1, 0.9, 1),
+"events": [[0.5, "new"], [1.0, "seat"], [1.05, "hide"]],
+"kind": "capsule",
+"shape": "cyl",
+"size": Vector3(0.008, 0.03, 0),
+"slot_pos": Vector3(0, 0.08, -0.115),
+"slot_rot": Vector3(90, 0, 0)
 }
 fp_parts = {
 "Barrel": {
-"box": [Vector3(-0.06, 0, -0.26), Vector3(0.06, 0.2, -0.125)],
-"pivot": Vector3(0, 0.1, -0.125)
-},
-"Battery": {
-"surfaces": ["glass", "plasma_in_the_middle"]
+"box": [Vector3(-0.08, 0, -0.32), Vector3(0.08, 0.2, -0.12)],
+"pivot": Vector3(0, 0.06, -0.12)
 }
 }

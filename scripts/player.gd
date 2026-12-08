@@ -893,6 +893,7 @@ func _update_view(delta: float) -> void:
 		base = &"block"
 	elif charging and viewmodel.has_action(&"charge_hold"):
 		base = &"charge_hold"
+	viewmodel.ammo = ammo
 	viewmodel.set_base(base)
 	_sway = _sway.lerp(Vector2.ZERO, minf(1.0, delta * 8.0))
 	var bob := Vector3.ZERO
@@ -959,6 +960,10 @@ func start_reload() -> void:
 		_begin_reload_phase(&"reload_start")
 	else:
 		var dur := w.reload_time if w.reload_time > 0.0 else _anim_len(&"reload", 2.0)
+		# guns that load round by round (rockets, the Super Shotgun's shells) only load what's missing
+		var plan := WeaponAnimProfile.for_weapon(w).reload_plan(w.magazine - ammo, w.magazine)
+		dur *= float(plan[0])
+		_reload_skip = plan[1]
 		reload_t = dur
 		reload_phase = &"reload"
 		play_reload_fx(is_local_human(), &"reload", dur)
@@ -1668,10 +1673,12 @@ func play_fire_fx(ends: PackedVector3Array, first_person: bool) -> void:
 			if is_instance_valid(self) and alive and weapon() == w:
 				Sfx.play_stream(world, bolt, head.global_position, 1.0, first_person, -4.0 + w.db("bolt")))
 
+var _reload_skip := Vector2.ZERO
 func play_reload_fx(first_person: bool, phase: StringName, duration: float) -> void:
 	var w := weapon()
 	if first_person and viewmodel:
-		viewmodel.play_action(phase, duration)
+		viewmodel.play_action(phase, duration, _reload_skip if phase == &"reload" else Vector2.ZERO)
+		_reload_skip = Vector2.ZERO
 	if phase == &"reload" or phase == &"reload_start":
 		_tp_action(&"reload", duration if phase == &"reload" else 0.0)
 	if w.snd("reload_open"):

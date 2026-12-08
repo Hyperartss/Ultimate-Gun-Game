@@ -67,6 +67,9 @@ var sv: SubViewport
 var view_box: SubViewportContainer
 var overlay: Control
 var target_list: ItemList
+var mag_box: VBoxContainer
+var mag_info: Label
+var mag_list: ItemList
 var target_filter: LineEdit
 var pos_label: Label
 var rot_label: Label
@@ -202,10 +205,16 @@ func _refresh_all() -> void:
 	_fill_clips()
 	_fill_group_opt()
 	_fill_targets()
+	_fill_mag_ui()
 	_sync_fields()
 	_pose()
 
 func _keys() -> Array:
+	if sel_bone == "&LEFT":
+		var lp := prof().fp_left
+		if not lp.has(action):
+			lp[action] = []
+		return lp[action]
 	var d := prof().keys(fp)
 	if not d.has(action):
 		d[action] = []
@@ -218,7 +227,7 @@ func _sort_keys() -> void:
 	sel_key = k.find(sel) if sel != null else -1
 
 func _clean_keys() -> void:
-	for d in [prof().fp_keys, prof().tp_keys]:
+	for d in [prof().fp_keys, prof().tp_keys, prof().fp_left]:
 		for a in d.keys():
 			if (d[a] as Array).is_empty():
 				d.erase(a)
@@ -632,15 +641,30 @@ func _sync_fields() -> void:
 	key_time_row.visible = edit_key_mode and have_key
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
-	if (_is_grip() or sel_bone == GUN) and edit_key_mode:
+	if sel_bone == "&LEFT" and not edit_key_mode:
+		edit_key_mode = true   # the left-hand path is keys only
+		rest_btn.button_pressed = false
+		key_btn.button_pressed = true
+	if _rest_only() and edit_key_mode:
 		edit_key_mode = false   # grips (and the gun-in-hands, which moves them) are rest pose only
 		rest_btn.button_pressed = true
 		key_btn.button_pressed = false
-	var what: String = "WEAPON" if sel_bone == "" else ("GUN (hands stay put)" if _is_gun() else (GRIP_LABELS[sel_bone] if _is_grip() else "BONE " + _bone_label(sel_bone)))
+	var what: String = "WEAPON" if sel_bone == "" else ("GUN (hands stay put)" if _is_gun() else (GRIP_LABELS[sel_bone] if _is_grip() else (RELOAD_LABELS[sel_bone] if _is_reload_t() else "BONE " + _bone_label(sel_bone))))
 	scale_row.visible = not edit_key_mode and sel_bone == ""
 	pos_label.text = "Position (m)" if sel_bone == "" or sel_bone == GUN else ("Grip move (weapon space, m)" if _is_grip() else "Bone move (parent space)")
 	rot_label.text = "Rotation (degrees)" if sel_bone == "" or sel_bone == GUN else ("Grip rotation (degrees)" if _is_grip() else "Bone rotation (degrees)")
-	if _is_grip():
+	if sel_bone == "&LEFT":
+		pos_label.text = "Hand point (weapon space, m)"
+		rot_label.text = "Reach: first box, 0 = on its grip, 1 = at the point"
+	elif sel_bone == "&SLOT" or sel_bone == "&HAND":
+		pos_label.text = "Prop position (%s space, m)" % ("weapon" if sel_bone == "&SLOT" else "hand")
+		rot_label.text = "Prop rotation (degrees)"
+	if sel_bone == "&SLOT" or sel_bone == "&HAND":
+		edit_title.text = "%s\n(every reload; drag it in the view)" % what
+		var rr := _rest_get()
+		pos = rr[0]
+		rot = rr[1]
+	elif _is_grip():
 		edit_title.text = "%s - where this hand holds the weapon\n(%s, every action)" % [what, "first person" if fp else "third person"]
 		var g := _rest_get()
 		pos = g[0]
@@ -749,6 +773,176 @@ func _gun_set(pos: Vector3, rot: Vector3) -> void:
 
 const GRIP_LABELS := {"@GripR": "RIGHT HAND GRIP", "@GripL": "LEFT HAND GRIP"}
 
+# ---- reload system targets (first person, hand-IK weapons)
+## &LEFT: the left hand's path during this action (WeaponAnimProfile.fp_left), keys only.
+## &SLOT: where the reload prop sits in the gun (fp_mag slot_pos / slot_rot, or the slot of
+##        the selected seat event), rest only. &HAND: the prop's offset in the left hand.
+const RELOAD_LABELS := {"&LEFT": "LEFT HAND PATH (this action)", "&SLOT": "RELOAD PROP: SLOT IN THE GUN", "&HAND": "RELOAD PROP: IN THE HAND"}
+const MAG_EVENTS := ["grab", "drop", "new", "seat", "eject", "hide"]
+var mag_event := -1           # selected reload event (index into fp_mag.events)
+
+func _is_reload_t(n: String = "") -> bool:
+	return (sel_bone if n == "" else n).begins_with("&")
+
+## Grips, the gun in the hands and the reload prop's slot / hand offsets are rest pose only.
+func _rest_only() -> bool:
+	return _is_grip() or sel_bone == GUN or sel_bone == "&SLOT" or sel_bone == "&HAND"
+
+func _reload_targets() -> Array:
+	if not fp or vm == null or vm.ik_holder == null:
+		return []
+	var out := ["&LEFT"]
+	var m: Dictionary = prof().fp_mag
+	if not m.is_empty():
+		if String(m.get("part", "")) == "":
+			out.append("&SLOT")
+		out.append("&HAND")
+	return out
+
+func _mag_on_timeline() -> bool:
+	return fp and not prof().fp_mag.is_empty() and action == String(prof().fp_mag.get("action", "reload"))
+
+func _mag_events() -> Array:
+	var m := prof().fp_mag
+	if not m.has("events"):
+		m["events"] = []
+	return m["events"]
+
+func _sort_mag_events() -> void:
+	var sel = _mag_events()[mag_event] if mag_event >= 0 and mag_event < _mag_events().size() else null
+	_mag_events().sort_custom(func(a, b): return float(a[0]) < float(b[0]))
+	mag_event = _mag_events().find(sel) if sel != null else -1
+
+## The fp_mag key the &SLOT target edits: a seat event's own slot when one is selected and the
+## prop has per-seat "slots", else slot_pos.
+func _slot_ref() -> Array:
+	var m := prof().fp_mag
+	var slots: Array = m.get("slots", [])
+	if not slots.is_empty():
+		var i := 0
+		if mag_event >= 0 and mag_event < _mag_events().size():
+			var ev: Array = _mag_events()[mag_event]
+			if ev.size() > 2:
+				i = int(ev[2])
+		return ["slots", clampi(i, 0, slots.size() - 1)]
+	return ["slot_pos", -1]
+
+func _reload_rest_get() -> Array:
+	var m := prof().fp_mag
+	if sel_bone == "&HAND":
+		return [m.get("hand_pos", Vector3.ZERO), m.get("hand_rot", Vector3.ZERO)]
+	var r := _slot_ref()
+	var pos: Vector3 = (m["slots"] as Array)[r[1]] if r[1] >= 0 else m.get("slot_pos", Vector3.ZERO)
+	return [pos, m.get("slot_rot", Vector3.ZERO)]
+
+func _reload_rest_set(pos: Vector3, rot: Vector3) -> void:
+	var m := prof().fp_mag
+	if sel_bone == "&HAND":
+		m["hand_pos"] = pos
+		m["hand_rot"] = rot
+		return
+	var r := _slot_ref()
+	if r[1] >= 0:
+		(m["slots"] as Array)[r[1]] = pos
+	else:
+		m["slot_pos"] = pos
+	m["slot_rot"] = rot
+
+## Where a reload target is in the view (for its dot and for dragging).
+func _reload_world(n: String) -> Transform3D:
+	if vm == null or vm._item == null:
+		return Transform3D()
+	var item: Transform3D = vm._item.global_transform
+	match n:
+		"&LEFT":
+			var lk: Array = prof().fp_left.get(action, [])
+			if lk.is_empty():
+				var gl: Node3D = vm.grip_node("GripL")
+				return gl.global_transform if gl else item
+			return Transform3D(item.basis, item * (WeaponModel._sample_left(lk, t)[0] as Vector3))
+		"&SLOT":
+			var v := _reload_rest_get()
+			return item * Transform3D(Basis.from_euler(WeaponAnimProfile._rad(v[1])), v[0])
+		"&HAND":
+			return vm._mag_hand_xf() if vm._left_target != null else item
+	return Transform3D()
+
+## Moves a reload target by a world-space amount (stored in the weapon's or the hand's frame).
+func _move_reload_world(d: Vector3) -> void:
+	var b: Basis = vm._item.global_transform.basis if vm and vm._item else Basis()
+	if sel_bone == "&HAND" and vm and vm._left_target:
+		var h: Node3D = vm._left_hand if vm._left_hand != null else vm._left_target
+		b = h.global_transform.basis
+	var v := _target_values()
+	_write_values(v[0] + b.orthonormalized().inverse() * d, v[1])
+	_sync_fields()
+
+func _add_mag_event(kind: String) -> void:
+	var ev := [snappedf(t, 0.01), kind]
+	if kind == "seat" and not (prof().fp_mag.get("slots", []) as Array).is_empty():
+		ev.append(0)
+	_mag_events().append(ev)
+	mag_event = _mag_events().size() - 1
+	_sort_mag_events()
+	if not prof().fp_mag.has("action"):
+		prof().fp_mag["action"] = "reload"
+	_mark_dirty()
+	_fill_mag_ui()
+	_pose()
+
+func _delete_mag_event() -> void:
+	if mag_event >= 0 and mag_event < _mag_events().size():
+		_mag_events().remove_at(mag_event)
+		mag_event = -1
+		_mark_dirty()
+		_fill_mag_ui()
+		_pose()
+
+func _move_mag_event_here() -> void:
+	if mag_event >= 0 and mag_event < _mag_events().size():
+		_mag_events()[mag_event][0] = snappedf(t, 0.01)
+		_sort_mag_events()
+		_mark_dirty()
+		_fill_mag_ui()
+		_pose()
+
+func _select_mag_event(i: int) -> void:
+	mag_event = i
+	if i >= 0 and i < _mag_events().size():
+		t = float(_mag_events()[i][0])
+		_set_playing(false)
+		_sync_fields()
+		_pose()
+	_fill_mag_ui()
+
+## Fills the RELOAD panel: what the weapon loads and its event list.
+func _fill_mag_ui() -> void:
+	if mag_box == null:
+		return
+	var show := fp and vm != null and vm.ik_holder != null
+	mag_box.visible = show
+	if not show:
+		return
+	var m := prof().fp_mag
+	var parts := prof().fp_parts.keys()
+	var what := "nothing (no reload prop)" if m.is_empty() else (String(m.get("kind", "prop")) + (" - the model's own " + String(m["part"]) if m.has("part") else (" - copy of part " + String(m["prop_part"]) if m.has("prop_part") else " - placeholder " + String(m.get("shape", "box")))))
+	mag_info.text = "Loads: %s
+On the timeline of: %s
+Parts split off the model: %s%s" % [what, String(m.get("action", "reload")),
+		", ".join(parts) if not parts.is_empty() else "none",
+		(("\nRounds you can see: " + ", ".join(prof().fp_ammo_parts.filter(func(x): return String(x) != ""))) if not prof().fp_ammo_parts.is_empty() else "") +
+		(("\nLoads round by round: %d rounds, a partial reload skips the ones still loaded (fp_mag rounds)" % ((m["rounds"] as Array).size() - 1)) if (m.get("rounds", []) as Array).size() > 1 else "")]
+	mag_list.clear()
+	var evs := _mag_events() if not m.is_empty() else []
+	for i in evs.size():
+		var ev: Array = evs[i]
+		var j := mag_list.add_item("%.2fs   %s%s" % [float(ev[0]), String(ev[1]).to_upper(), ("  #%d" % int(ev[2])) if ev.size() > 2 else ""])
+		if i == mag_event:
+			mag_list.select(j)
+	if timeline:
+		timeline.queue_redraw()
+
+
 func _is_grip(n: String = "") -> bool:
 	return (sel_bone if n == "" else n).begins_with("@")
 
@@ -789,17 +983,25 @@ func _rotate_grip_world(dq: Quaternion) -> void:
 # ---- channels: a key holds the weapon channel ("pos"/"rot") and/or bone channels
 
 func _chan_has(key: Dictionary) -> bool:
+	if sel_bone == "&LEFT":
+		return key.has("pos")
 	if sel_bone == "":
 		return key.has("pos")
 	return key.has("bones") and key["bones"].has(sel_bone)
 
 func _chan_get(key: Dictionary) -> Array:
+	if sel_bone == "&LEFT":
+		return [key.get("pos", Vector3.ZERO), Vector3(float(key.get("w", 1.0)), 0, 0)]
 	if sel_bone == "":
 		return [key.get("pos", Vector3.ZERO), key.get("rot", Vector3.ZERO)]
 	var b: Dictionary = key["bones"][sel_bone]
 	return [b.get("pos", Vector3.ZERO), b.get("rot", Vector3.ZERO)]
 
 func _chan_set(key: Dictionary, pos: Vector3, rot: Vector3) -> void:
+	if sel_bone == "&LEFT":
+		key["pos"] = pos
+		key["w"] = clampf(rot.x, 0.0, 1.0)
+		return
 	if sel_bone == "":
 		key["pos"] = pos
 		key["rot"] = rot
@@ -810,6 +1012,12 @@ func _chan_set(key: Dictionary, pos: Vector3, rot: Vector3) -> void:
 
 func _chan_sample(time: float) -> Array:
 	var k := _keys()
+	if sel_bone == "&LEFT":
+		if k.is_empty():
+			var gl: Node3D = vm.grip_node("GripL") if vm else null
+			return [gl.position if gl else Vector3.ZERO, Vector3.ZERO]
+		var sl := WeaponModel._sample_left(k, time)
+		return [sl[0], Vector3(float(sl[1]), 0, 0)]
 	if sel_bone == "":
 		return WeaponAnimProfile.sample(k, time)
 	return WeaponAnimProfile.sample_bones(k, time).get(sel_bone, [Vector3.ZERO, Vector3.ZERO])
@@ -833,6 +1041,8 @@ func _rest_scale() -> float:
 	return float(d.get("scale", r[2]))
 
 func _rest_get() -> Array:
+	if sel_bone == "&SLOT" or sel_bone == "&HAND":
+		return _reload_rest_get()
 	if sel_bone == GUN:
 		var gr := prof().rest(fp)
 		return [gr[0], gr[1]]
@@ -850,6 +1060,9 @@ func _rest_get() -> Array:
 	return [b.get("pos", Vector3.ZERO), b.get("rot", Vector3.ZERO)]
 
 func _rest_set(pos: Vector3, rot: Vector3) -> void:
+	if sel_bone == "&SLOT" or sel_bone == "&HAND":
+		_reload_rest_set(pos, rot)
+		return
 	if sel_bone == GUN:
 		_gun_set(pos, rot)
 		return
@@ -896,12 +1109,14 @@ func _ensure_key() -> Dictionary:
 
 func _target_values() -> Array:
 	## [pos, rot] currently being edited (creates a key at the playhead in key mode).
-	if edit_key_mode and not _is_grip() and sel_bone != GUN:
+	if sel_bone == "&LEFT":
+		edit_key_mode = true
+	if edit_key_mode and not _rest_only():
 		return _chan_get(_ensure_key())
 	return _rest_get()
 
 func _write_values(pos: Vector3, rot: Vector3) -> void:
-	if edit_key_mode and not _is_grip() and sel_bone != GUN:
+	if edit_key_mode and not _rest_only():
 		_chan_set(_ensure_key(), pos, rot)
 	else:
 		_rest_set(pos, rot)
@@ -996,7 +1211,9 @@ func _delete_key() -> void:
 	var k := _keys()
 	if sel_key >= 0 and sel_key < k.size():
 		var key: Dictionary = k[sel_key]
-		if sel_bone == "":
+		if sel_bone == "&LEFT":
+			key.erase("pos")
+		elif sel_bone == "":
 			key.erase("pos")
 			key.erase("rot")
 		elif key.has("bones"):
@@ -1202,6 +1419,7 @@ func _reset_view() -> void:
 		p.fp_pos = Vector3.ZERO; p.fp_rot = Vector3.ZERO; p.fp_scale = 1.0
 		p.fp_clips = {}; p.fp_speed = {}; p.fp_keys = {}
 		p.fp_bone_rest = {}; p.fp_group_rest = {}; p.fp_grips = {}; p.fp_left = {}
+		p.fp_mag = {}; p.fp_parts = {}; p.fp_ammo_parts = []
 	else:
 		p.tp_pos = Vector3.ZERO; p.tp_rot = Vector3.ZERO; p.tp_scale = 1.0
 		p.tp_clips = {}; p.tp_speed = {}; p.tp_keys = {}
@@ -1317,6 +1535,9 @@ func _on_view_input(e: InputEvent) -> void:
 			elif _is_grip():
 				_set_playing(false)
 				_move_grip_world(-cam.global_basis.z * d * 0.005)
+			elif _is_reload_t():
+				_set_playing(false)
+				_move_bone_world(-cam.global_basis.z * d * 0.005)
 			elif sel_bone != "":
 				_set_playing(false)
 				_rotate_bone_world(Quaternion(-cam.global_basis.z, d * 0.08))
@@ -1345,6 +1566,12 @@ func _on_view_input(e: InputEvent) -> void:
 				_nudge_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) * 0.0009)
 		elif _is_gun():
 			# the pack gun's root bone: drag moves the gun, Shift+drag turns it
+			if mm.shift_pressed:
+				_rotate_bone_world(Quaternion(cam.global_basis.y, mm.relative.x * 0.01) *
+					Quaternion(cam.global_basis.x, mm.relative.y * 0.01))
+			else:
+				_move_bone_world((cam.global_basis.x * mm.relative.x - cam.global_basis.y * mm.relative.y) * 0.0006)
+		elif _is_reload_t():
 			if mm.shift_pressed:
 				_rotate_bone_world(Quaternion(cam.global_basis.y, mm.relative.x * 0.01) *
 					Quaternion(cam.global_basis.x, mm.relative.y * 0.01))
@@ -1395,6 +1622,8 @@ func _resolve_bone(n: String) -> Array:
 	return [sk, sk.find_bone(bone)]
 
 func _bone_world(n: String) -> Transform3D:
+	if _is_reload_t(n):
+		return _reload_world(n)
 	if n.begins_with("part:"):
 		var pn: Node3D = vm.part_node(n) if fp and vm else null
 		return pn.global_transform if pn else Transform3D()
@@ -1441,6 +1670,8 @@ func _bone_label(n: String) -> String:
 
 ## Rotates the selected bone by a world-space rotation (converted into its local offset).
 func _rotate_bone_world(dq: Quaternion) -> void:
+	if sel_bone == "&LEFT":
+		return
 	var g := _bone_world(sel_bone).basis.orthonormalized().get_rotation_quaternion()
 	var x := g.inverse() * dq * g
 	var v := _target_values()
@@ -1451,6 +1682,9 @@ func _rotate_bone_world(dq: Quaternion) -> void:
 
 ## Moves the selected bone by a world-space amount (in its parent's space).
 func _move_bone_world(d: Vector3) -> void:
+	if _is_reload_t():
+		_move_reload_world(d)
+		return
 	if sel_bone.begins_with("part:"):
 		var pn: Node3D = vm.part_node(sel_bone) if fp and vm else null
 		if pn:
@@ -1535,6 +1769,12 @@ func _fill_targets() -> void:
 		target_list.set_item_metadata(i, g)
 		target_list.set_item_custom_fg_color(i, Color(1, 0.75, 0.4) if g == "@GripR" else Color(0.45, 0.9, 1))
 		if g == sel_bone:
+			target_list.select(i)
+	for n in _reload_targets():
+		i = target_list.add_item("⟳  " + RELOAD_LABELS[n])
+		target_list.set_item_metadata(i, n)
+		target_list.set_item_custom_fg_color(i, Color(0.55, 1, 0.7))
+		if n == sel_bone:
 			target_list.select(i)
 	for n in _visible_targets():
 		i = target_list.add_item(("•  " if _bone_edited(n) else "    ") + _bone_label(n))
@@ -1626,7 +1866,7 @@ func _hits_weapon(p: Vector2) -> bool:
 func _pick_bone(p: Vector2) -> String:
 	var best := ""
 	var best_d := 11.0
-	for n in _grip_targets() + _visible_targets():
+	for n in _grip_targets() + _reload_targets() + _visible_targets():
 		var w := _bone_world(n).origin
 		if cam.is_position_behind(w):
 			continue
@@ -1645,6 +1885,16 @@ func _draw_overlay() -> void:
 	_draw_weapon_handle()
 	if not show_bones:
 		return
+	for n in _reload_targets():
+		var rw := _bone_world(n).origin
+		if cam.is_position_behind(rw):
+			continue
+		var rsp := cam.unproject_position(rw)
+		var rc := Color(0.55, 1, 0.7)
+		if n == sel_bone:
+			overlay.draw_arc(rsp, 11.0, 0, TAU, 24, Color(1, 1, 1), 1.5)
+			rc = Color(1, 0.6, 0.1)
+		overlay.draw_polyline(PackedVector2Array([rsp + Vector2(0, -6), rsp + Vector2(6, 0), rsp + Vector2(0, 6), rsp + Vector2(-6, 0), rsp + Vector2(0, -6)]), rc, 2.0)
 	for n in _visible_targets():
 		if n.begins_with("part:"):
 			var pw := _bone_world(n).origin
@@ -2080,6 +2330,34 @@ func _build_ui() -> void:
 	urow.add_child(redo_btn)
 	rv.add_child(urow)
 	_update_undo_btns()
+	# ---- reload system (first person, hand-IK weapons)
+	mag_box = VBoxContainer.new()
+	mag_box.add_theme_constant_override("separation", 6)
+	mag_box.add_child(_header("RELOAD (MAG / PARTS)"))
+	mag_info = _small("")
+	mag_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mag_box.add_child(mag_info)
+	mag_box.add_child(_small("Events on the reload timeline (green marks). Click one to jump there, drag a mark to retime it."))
+	mag_list = ItemList.new()
+	mag_list.custom_minimum_size.y = 120
+	mag_list.item_selected.connect(_select_mag_event)
+	mag_box.add_child(mag_list)
+	var erow := HBoxContainer.new()
+	var ev_opt := OptionButton.new()
+	for k in MAG_EVENTS:
+		ev_opt.add_item(k.to_upper())
+	erow.add_child(ev_opt)
+	erow.add_child(_btn("ADD AT PLAYHEAD", func() -> void: _add_mag_event(MAG_EVENTS[ev_opt.selected])))
+	mag_box.add_child(erow)
+	var erow2 := HBoxContainer.new()
+	erow2.add_child(_btn("MOVE TO PLAYHEAD", _move_mag_event_here))
+	erow2.add_child(_btn("DELETE EVENT", _delete_mag_event))
+	mag_box.add_child(erow2)
+	var mtips := _small("GRAB: the prop leaves the gun in the left hand. DROP: it falls. NEW: a fresh one appears in the hand. SEAT: it goes into its slot. EJECT: spent ones pop out. HIDE: gone.\n" +
+		"Pick LEFT HAND PATH in TARGET to key where the left hand goes (Reach 0 = on its grip, 1 = at the point). RELOAD PROP targets place it in the gun / in the hand. GUN PART targets are the moving pieces split off the model: key them like bones.")
+	mtips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mag_box.add_child(mtips)
+	rv.add_child(mag_box)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(spacer)
@@ -2160,6 +2438,7 @@ func _spin(lo: float, hi: float, step: float) -> SpinBox:
 class Timeline extends Control:
 	var editor
 	var _drag_key := -1
+	var _drag_ev := -1
 	var _scrubbing := false
 
 	func _x(time: float) -> float:
@@ -2194,6 +2473,13 @@ class Timeline extends Control:
 			var r := 8.0 if mine or i == editor.sel_key else 5.0
 			var y := size.y * 0.55
 			draw_colored_polygon(PackedVector2Array([Vector2(x, y - r), Vector2(x + r * 0.9, y), Vector2(x, y + r), Vector2(x - r * 0.9, y)]), c)
+		if editor._mag_on_timeline():
+			var evs: Array = editor._mag_events()
+			for i in evs.size():
+				var ex := _x(float(evs[i][0]))
+				var ec := UiTheme.ORANGE if i == editor.mag_event else Color(0.4, 1, 0.6)
+				draw_colored_polygon(PackedVector2Array([Vector2(ex - 6, 18), Vector2(ex + 6, 18), Vector2(ex, 28)]), ec)
+				draw_string(font, Vector2(ex + 7, 30), String(evs[i][1]).substr(0, 4).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ec)
 		var px := _x(editor.t)
 		draw_line(Vector2(px, 0), Vector2(px, size.y), Color(1, 0.3, 0.3), 2.0)
 
@@ -2202,6 +2488,15 @@ class Timeline extends Control:
 			var mb := e as InputEventMouseButton
 			if mb.pressed:
 				editor._set_playing(false)
+				_drag_ev = -1
+				if editor._mag_on_timeline() and mb.position.y < 32:
+					var evs: Array = editor._mag_events()
+					for i in evs.size():
+						if absf(_x(float(evs[i][0])) - mb.position.x) < 7.0:
+							_drag_ev = i
+					if _drag_ev >= 0:
+						editor._select_mag_event(_drag_ev)
+						return
 				var k: Array = editor._keys()
 				_drag_key = -1
 				for i in k.size():
@@ -2217,10 +2512,19 @@ class Timeline extends Control:
 					editor._pose()
 			else:
 				_drag_key = -1
+				_drag_ev = -1
 				_scrubbing = false
 		elif e is InputEventMouseMotion:
 			var mm := e as InputEventMouseMotion
-			if _drag_key >= 0 and editor.sel_key >= 0:
+			if _drag_ev >= 0 and editor.mag_event >= 0:
+				editor._mag_events()[editor.mag_event][0] = snappedf(_time(mm.position.x), 0.01)
+				editor._sort_mag_events()
+				_drag_ev = editor.mag_event
+				editor.t = float(editor._mag_events()[editor.mag_event][0])
+				editor._mark_dirty()
+				editor._fill_mag_ui()
+				editor._pose()
+			elif _drag_key >= 0 and editor.sel_key >= 0:
 				var nt := snappedf(_time(mm.position.x), 0.01)
 				editor._keys()[editor.sel_key]["t"] = nt
 				editor._sort_keys()

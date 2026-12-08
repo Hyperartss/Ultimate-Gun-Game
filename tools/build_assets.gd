@@ -1383,7 +1383,7 @@ func _weapons() -> void:
 		{"id": "rocket_launcher", "name": "Rocket Launcher", "game": "Quake", "behavior": "projectile", "style": "heavy",
 			"view": func(): return _gun_view(I["rocket_launcher"], "RocketLauncherView", CENTER_ANCHOR, Vector3.ZERO, "rifle", {}, [], 1.8),
 			"world": func(): return _canon_world(I["rocket_launcher"], "RocketLauncherWorld"),
-			"stats": {"damage": 100.0, "fire_rate": 1.25, "magazine": 5, "reload_time": 2.4, "can_aim": false, "projectile_kind": "rocket", "projectile_speed": 26.0,
+			"stats": {"damage": 100.0, "fire_rate": 1.25, "magazine": 4, "reload_time": 2.4, "can_aim": false, "projectile_kind": "rocket", "projectile_speed": 26.0,
 				"splash_damage": 90.0, "splash_radius": 3.2, "recoil": 2.0, "show_tracer": false, "bot_range": 18.0, "fallback_sound": "boom", "sound_pitch": 1.4}},
 		{"id": "flak_cannon", "name": "Flak Cannon", "game": "Unreal Tournament", "behavior": "projectile", "style": "heavy",
 			"view": func(): return _gun_view(I["flak_cannon"], "FlakCannonView", Vector3(0.19, -0.28, -0.44), Vector3(4, 5, 0), "rifle", {}, [], 1.6),
